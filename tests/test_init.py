@@ -31,6 +31,7 @@ async def test_entitaeten(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
 async def test_echte_api(
     hass: HomeAssistant, sauger: str, aioclient_mock: AiohttpClientMocker
 ) -> None:
+    """Die API meldet den ersten Roboter des Add-ons; maßgeblich ist der Sauger selbst."""
     await hass.config.async_update(language="de")
     aioclient_mock.get(
         f"{URL}/api/state",
@@ -42,7 +43,17 @@ async def test_echte_api(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    assert hass.states.get(ONLINE).state == STATE_ON
+
+
+async def test_folgt_dem_sauger(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """Ist der Sauger in MQTT nicht verfügbar, ist der Roboter nicht verbunden."""
+    hass.states.async_set(VACUUM, STATE_UNAVAILABLE)
+    await hass.async_block_till_done()
     assert hass.states.get(ONLINE).state == STATE_OFF
+    hass.states.async_set(VACUUM, "cleaning")
+    await hass.async_block_till_done()
+    assert hass.states.get(ONLINE).state == STATE_ON
 
 
 async def test_ausfall_und_rueckkehr(

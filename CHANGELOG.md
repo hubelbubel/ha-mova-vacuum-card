@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.3.0b2 – 10.12.2026
+
+- Passend zu MOVA Local 0.3.13: Die Wartung zeigt auch die neuen Teile (Flusenwalze, Rollenmopp-Filter, Schmutzwassertank im Roboter, Schienen-, Waschbrett- und Filterreinigung), sobald der Roboter sie meldet.
+- Mehrere Roboter in einem Add-on (`extra_robots`): beide Roboter mit derselben Adresse einrichten. „Roboter verbunden“ folgt jetzt dem jeweiligen Sauger statt der Add-on-API, die nur für den ersten Roboter spricht.
+- Sind raumweise Einstellungen an, erklärt ein Hinweis, warum Modus, Saugkraft und Wasser gesperrt sind.
+- Wechselt der Roboter die Etage, wird die Auswahl von Räumen, Zonen und Punkt geleert.
+
 ## 0.3.0b1 – 10.12.2026
 
 - Unter der Karte umschalten zwischen Räumen, Zone und Punkt.

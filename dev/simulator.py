@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Simulator: MQTT-Broker und Nachbau des Add-ons MOVA Local für zwei Roboter.
+"""Simulator: MQTT-Broker und Nachbau des Add-ons MOVA Local mit zwei Robotern (`extra_robots`).
 
 Veröffentlicht über MQTT-Discovery dieselben Entitäten wie das Add-on (`discovery_set: all`,
 Namen und Themen wie in dessen discovery.py), mit erfundener Wohnung als Kartenbild, und
 reagiert auf Befehle: Start lässt den Roboter durch die Räume fahren, Station wäscht und
-trocknet, Auswahlen ändern ihren Wert. Dazu je Roboter eine Attrappe der HTTP-API
-(GET /api/state).
+trocknet, Auswahlen ändern ihren Wert. Dazu eine Attrappe der HTTP-API (GET /api/state), die wie
+das Add-on ab 0.3.13 nur für den ersten Roboter spricht.
 
 Aufruf (im Hauptordner, in der .venv):  python dev/simulator.py
-Broker: 127.0.0.1:1883 ohne Anmeldung. APIs: E40 auf 8099, E30 auf 8100.
+Broker: 127.0.0.1:1883 ohne Anmeldung. API: 127.0.0.1:8099 für beide Roboter.
 """
 
 from __future__ import annotations
@@ -139,7 +139,6 @@ GENIUS_LOCKED = (
 class Roboter:
     did: str
     name: str
-    port: int
     wohnung: kb.Wohnung
     reinigungsmittel: bool
     resets_aktiv: bool = True
@@ -172,13 +171,12 @@ def neuer_roboter(
     did: str,
     name: str,
     *,
-    port: int,
     wohnung: kb.Wohnung,
     mittel: bool,
     resets: bool = True,
     frischwasser: str = "installed",
 ) -> Roboter:
-    r = Roboter(did, name, port, wohnung, mittel, resets)
+    r = Roboter(did, name, wohnung, mittel, resets)
     r.pose = kb.station_mm(wohnung)
     r.sensoren = {
         "state": "charging_completed",
@@ -299,12 +297,11 @@ def stationsproblem(r: Roboter) -> str | None:
 
 
 ROBOTER = [
-    neuer_roboter("1000000001", "MOVA E40 Ultra", port=8099, wohnung=kb.EG, mittel=True),
+    neuer_roboter("1000000001", "MOVA E40 Ultra", wohnung=kb.EG, mittel=True),
     # Der E30 zeigt die Knöpfe zum Zurücksetzen deaktiviert (wie im Add-on) und wenig Frischwasser.
     neuer_roboter(
         "1000000002",
         "MOVA E30 Ultra",
-        port=8100,
         wohnung=kb.OG,
         mittel=False,
         resets=False,
@@ -535,7 +532,8 @@ class Sim:
             self.pub(f"{r.base}/sensor/{key}/attributes", attrs)
         for suffix in SELECTS:
             self.pub(f"{r.base}/select/{suffix}/state", r.auswahl[suffix])
-            gesperrt = (genius and suffix in GENIUS_LOCKED) or (
+            raumweise = r.schalter.get("customized_cleaning", False)
+            gesperrt = ((genius or raumweise) and suffix in GENIUS_LOCKED) or (
                 suffix == "mop_pad_humidity" and r.auswahl["cleaning_mode"] == "sweeping"
             )
             self.verfuegbar(r, suffix, not gesperrt)
@@ -819,7 +817,12 @@ class Sim:
                         self.zustand(r)
 
 
+API_PORT = 8099
+
+
 async def api(r: Roboter) -> web.AppRunner:
+    """Die API des Add-ons; sie spricht für den ersten Roboter."""
+
     async def state(_: web.Request) -> web.Response:
         return web.json_response(
             {
@@ -835,7 +838,7 @@ async def api(r: Roboter) -> web.AppRunner:
     app.router.add_get("/api/state", state)
     runner = web.AppRunner(app)
     await runner.setup()
-    await web.TCPSite(runner, "127.0.0.1", r.port).start()
+    await web.TCPSite(runner, "127.0.0.1", API_PORT).start()
     return runner
 
 
@@ -852,11 +855,11 @@ async def main() -> None:
         }
     )
     await broker.start()
-    runners = [await api(r) for r in ROBOTER]
+    runners = [await api(ROBOTER[0])]
     sim = Sim()
     sim.client.connect("127.0.0.1", 1883)
     sim.client.loop_start()
-    log.info("Simulator läuft: %s", ", ".join(f"{r.name} (API :{r.port})" for r in ROBOTER))
+    log.info("Simulator läuft: %s, API :%d", ", ".join(r.name for r in ROBOTER), API_PORT)
     try:
         await sim.takt()
     finally:

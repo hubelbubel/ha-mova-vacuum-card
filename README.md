@@ -22,7 +22,7 @@ Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entität
 |---|---|
 | Home Assistant | ab 2026.10, mit MQTT |
 | Add-on MOVA Local | `discovery_set: all`, je Roboter eine Instanz |
-| Mehrere Roboter | je Instanz ein eigener `device_name` (z. B. „MOVA E40 Ultra“, „MOVA E30 Ultra“) und eigene Ports |
+| Mehrere Roboter | ab MOVA Local 0.3.13 in **einem** Add-on über `extra_robots`, jeder mit eigenem `device_name` (z. B. „MOVA E40 Ultra“, „MOVA E30 Ultra“) |
 | Getestet | nur im Sandkasten mit simulierten Robotern (E40 Ultra, E30 Ultra) |
 
 ## Installation
@@ -30,7 +30,7 @@ Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entität
 1. HACS → Benutzerdefinierte Repositories → `https://github.com/hubelbubel/ha-mova-vacuum-card`, Typ „Integration“.
 2. „MOVA Vacuum Card“ installieren, Home Assistant neu starten.
 3. Einstellungen → Geräte & Dienste → Integration hinzufügen → „MOVA Vacuum Card“.
-4. Sauger wählen und die Adresse der Add-on-API angeben. Der zweite Roboter wird genauso als zweiter Eintrag hinzugefügt.
+4. Sauger wählen und die Adresse der Add-on-API angeben. Der zweite Roboter wird genauso als zweiter Eintrag hinzugefügt, mit derselben Adresse, wenn beide im selben Add-on laufen.
 
 | Feld | Bedeutung | Standard |
 |---|---|---|
@@ -74,9 +74,12 @@ Der vollständige Plan steht in `PLAN.md`.
 
 | Entität | Bedeutung |
 |---|---|
-| `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Roboter mit seiner Add-on-Instanz verbunden ist. Nicht verfügbar, wenn die Add-on-API nicht antwortet. Abfrage jede Minute. |
+| `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Sauger vom Add-on als verfügbar gemeldet wird (MQTT, je Roboter). Nicht verfügbar, wenn die Add-on-API nicht antwortet (Abfrage jede Minute). |
 
 ## Bekannte Grenzen
+
+- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Die Karte ist davon nicht betroffen; sie arbeitet über die Entitäten.
+- Sind raumweise Einstellungen an (Customized Cleaning), sperrt das Add-on Modus, Saugkraft und Wasser für die ganze Wohnung; die Karte zeigt dann einen Hinweis.
 
 - Die Knöpfe zum Zurücksetzen der Verschleißteile legt das Add-on deaktiviert an. Die Karte zeigt „Zurücksetzen“ erst, wenn sie am Gerät unter „Entitäten“ aktiviert sind. Der Knopf für den Entkalker ist immer aktiv.
 - Eine Zone muss auf jeder Seite länger als 10 cm sein; die Karte vergrößert kleinere Zonen.
@@ -116,4 +119,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.3.0b1.
+Version 0.3.0b2.

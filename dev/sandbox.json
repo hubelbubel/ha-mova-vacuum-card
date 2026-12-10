@@ -35,7 +35,7 @@
       "steps": [
         {
           "vacuum": "vacuum.mova_e30_ultra",
-          "url": "http://127.0.0.1:8100"
+          "url": "http://127.0.0.1:8099"
         }
       ]
     }
@@ -186,6 +186,24 @@
       ],
       "click": [
         "mova-vacuum-card button[data-dialog='station']"
+      ]
+    },
+    {
+      "name": "handy-raumweise",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "full_page": true,
+      "press": [
+        [
+          "switch",
+          "turn_on",
+          {
+            "entity_id": "switch.mova_e30_ultra_customized_cleaning"
+          }
+        ]
       ]
     },
     {

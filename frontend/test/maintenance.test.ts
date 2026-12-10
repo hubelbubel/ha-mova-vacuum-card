@@ -28,9 +28,10 @@ describe("Wartung", () => {
       ["sensor.e40_main_brush_left", "72"],
       ["button.e40_reset_main_brush", "unknown"],
       ["sensor.e40_antiscalant", "30"],
+      ["sensor.e40_fluffing_roller_dirty_left", "55"],
     ]);
     const list = parts(hass, resolve(hass, "vacuum.e40"));
-    expect(list.map((p) => p.part)).toEqual(["main_brush", "filter", "antiscalant"]);
+    expect(list.map((p) => p.part)).toEqual(["main_brush", "filter", "fluffing_roller", "antiscalant"]);
     expect(list[0].reset).toBe("button.e40_reset_main_brush");
     expect(list[1]).toMatchObject({ percent: 4, hours: 6, level: "due", reset: undefined });
     expect(worst(list)).toBe("due");

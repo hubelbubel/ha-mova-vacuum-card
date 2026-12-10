@@ -20,6 +20,13 @@ export const PARTS: readonly (readonly [part: string, left: string, hours: strin
   ["dirty_water_channel", "dirty_water_channel_dirty_left", "dirty_water_channel_dirty_time_left", "reset_dirty_water_channel"],
   ["deodorizer", "deodorizer_left", "deodorizer_time_left", "reset_deodorizer"],
   ["water_outlet_filter", "water_outlet_filter_dirty_left", "water_outlet_filter_dirty_time_left", "reset_water_outlet_filter"],
+  // Seit MOVA Local 0.3.13, sobald der Roboter das Teil einmal über 0 gezählt hat.
+  ["onboard_dirty_water_tank", "onboard_dirty_water_tank_left", "onboard_dirty_water_tank_time_left", "reset_onboard_dirty_water_tank"],
+  ["fluffing_roller", "fluffing_roller_dirty_left", "fluffing_roller_dirty_time_left", "reset_fluffing_roller"],
+  ["roller_mop_filter", "roller_mop_filter_dirty_left", "roller_mop_filter_dirty_time_left", "reset_roller_mop_filter"],
+  ["track_cleaning", "track_cleaning_left", "track_cleaning_time_left", "reset_track_cleaning"],
+  ["washboard_cleaning", "washboard_cleaning_left", "washboard_cleaning_time_left", "reset_washboard_cleaning"],
+  ["filter_cleaning", "filter_cleaning_left", "filter_cleaning_time_left", "reset_filter_cleaning"],
   ["antiscalant", "antiscalant", "", "reset_antiscalant"],
 ];
 

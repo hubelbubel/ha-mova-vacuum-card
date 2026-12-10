@@ -93,6 +93,7 @@ export class MovaVacuumCard extends LitElement {
   @query("canvas") private _canvas?: HTMLCanvasElement;
   @query("dialog") private _dialogEl?: HTMLDialogElement;
   private _drag?: Drag;
+  private _mapId?: string;
 
   private _robot?: Robot;
   private _robotKey = "";
@@ -353,6 +354,7 @@ export class MovaVacuumCard extends LitElement {
 
   private _map(hass: Hass, map: MapInfo | undefined) {
     if (!map) return html`<div class="map empty">${t(hass, "no_map")}</div>`;
+    this._followMap(map);
     this._painter.load(map.src, map.key, map.rooms, map.toImage, () => {
       this._paintedKey = "";
       this._mapVersion++;
@@ -366,7 +368,21 @@ export class MovaVacuumCard extends LitElement {
     ${this._taskRunning() ? nothing : this._mapTools(hass)}`;
   }
 
-  /** Umschalter Räume / Zone / Punkt in der Ecke der Karte. */
+  /**
+   * Wechselt der Roboter die Karte (andere Etage, MOVA Local folgt seit 0.3.13 der aktuellen),
+   * gelten gewählte Räume, Zonen und Punkt nicht mehr.
+   */
+  private _followMap(map: MapInfo): void {
+    const id = String(map.attrs.map_id ?? "");
+    if (this._mapId !== undefined && id !== this._mapId) {
+      this._selected = [];
+      this._zones = [];
+      this._point = undefined;
+    }
+    this._mapId = id;
+  }
+
+  /** Umschalter Räume / Zone / Punkt unter der Karte. */
   private _mapTools(hass: Hass) {
     const kinds: TargetKind[] = ["rooms", "zones", "point"];
     return html`<div class="segmented targets" role="radiogroup">
@@ -762,6 +778,7 @@ export class MovaVacuumCard extends LitElement {
     const mode = modeId ? hass.states[modeId] : undefined;
     const genius = this._state("cleangenius");
     const geniusOn = genius !== undefined && genius !== "off";
+    const customOn = this._state("customized_cleaning") === "on";
     const modeLocked = !mode || UNAVAILABLE.has(mode.state);
     const sweepingOnly = mode?.state === "sweeping";
     const maxId = this._id("max_suction_power");
@@ -783,8 +800,10 @@ export class MovaVacuumCard extends LitElement {
             )}
           </div>`
         : nothing}
-      ${this._segmented(hass, "cleangenius", "cleangenius")}
-      ${geniusOn
+      ${customOn ? nothing : this._segmented(hass, "cleangenius", "cleangenius")}
+      ${customOn
+        ? html`<div class="note"><ha-icon icon="mdi:floor-plan"></ha-icon>${t(hass, "customized_active")}</div>`
+        : geniusOn
         ? html`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
         : html`${this._segmented(hass, "suction", "suction_level", {
             extra: maxId ? { value: "max", label: t(hass, "max"), on: maxOn } : undefined,

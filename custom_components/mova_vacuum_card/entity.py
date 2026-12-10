@@ -25,5 +25,4 @@ class MovaVacuumCardEntity(CoordinatorEntity[MovaVacuumCardCoordinator]):
             translation_key="verbindung",
             translation_placeholders={"name": entry.title},
             manufacturer="MOVA Local",
-            sw_version=coordinator.data.firmware,
         )
