@@ -34,8 +34,10 @@ Gerät des Saugers, man gibt nur `entity: vacuum.…` an.
    Robot-Protokoll kann es je Raum (`[raum, wiederholungen, saugkraft, wasser, 1]`), das Add-on reicht es aber
    nicht durch. Siehe offene Frage 1.
 2. **Raumeinstellungen, Zeitpläne, Kurzbefehle anlegen, Reinigungsreihenfolge:** gibt es nur als HTTP-API des
-   Add-ons (`/api/rooms/…`, `/api/extras/schedule`, `/api/shortcuts`). Aus dem Browser kommt die Karte nur über
-   Ingress dran, und das darf nur ein HA-Admin. Lesen geht über die Sensoren.
+   Add-ons (`/api/rooms/…`, `/api/extras/schedule`, `/api/shortcuts`). Das Add-on lässt dort nur Loopback, HA Core
+   und den Ingress-Proxy zu. Aus dem Browser käme die Karte nur über Ingress dran, und das darf nur ein HA-Admin.
+   Deshalb baut die Integration aus der Vorlage (Abschnitt 4) diese Aufrufe als Dienste nach, die aus HA Core
+   laufen.
 3. **CleanGenius an:** Modus, Saugkraft, Wasser, Route und Mopp-Temperatur sind dann `unavailable`. Die Karte zeigt
    die Werte nur an ("von CleanGenius gesteuert") und bietet einen Schalter zum Ausschalten.
 4. **Kartenbild:** nur Räume, Wände und Boden. Kein Fahrweg, keine No-Go-Zonen, keine Teppiche. Roboter, Station,
@@ -95,47 +97,80 @@ gedämpft. Umrechnung Pixel ↔ Roboter-mm über die drei `calibration_points` (
 rechnet aufgezogene Zonen in mm für `clean_zone` um. Das Bild wird nur neu geladen, wenn sich `updated_at` ändert;
 die Roboterposition kommt aus den Attributen.
 
-## 4. Technik
+## 4. Aufbau des Repos: Integration mit eingebauter Karte
 
-- TypeScript + [Lit](https://lit.dev), gebaut mit Rollup zu einer Datei `dist/mova-vacuum-card.js`.
-- HACS-Frontend-Plugin (`hacs.json`), Release mit angehängter JS-Datei durch GitHub Actions, Beta-Versionen
-  (`0.1.0b1`) zum Testen an der Anlage.
-- Visueller Editor: Sauger auswählen, alles andere wird erkannt. Optional: Räume ausblenden, Standardansicht,
-  Akzentfarbe, Kompaktmodus.
-- Sprachen: Deutsch und Englisch, Raumtypen und Zustände übersetzt.
-- Tests: Vitest für Logik (Entitätserkennung, Koordinaten, Befehle, Statusableitung).
-- Demo-Seite mit simuliertem `hass` und einer synthetischen Wohnung (Zustände umschaltbar). Damit entstehen bei jeder
-  Oberflächenänderung Screenshots für Handy (390×844) und Tablet (820×1180) per Playwright, ohne echtes Gerät.
-- Konfiguration:
+Grundlage ist die Vorlage `hubelbubel/ha-integration-vorlage`. Statt einer reinen Frontend-Karte wird das Repo
+eine kleine Integration (Domain `mova_vacuum_card`, Name „MOVA Vacuum Card“), die die Karte mitbringt. Die
+Roboter-Entitäten bleiben die des Add-ons; die Integration legt keine eigenen Sauger-Entitäten an.
+
+Warum Integration statt reiner Karte:
+
+| | Reine Karte (HACS „Plugin“) | Integration mit Karte (Vorlage) |
+|---|---|---|
+| Installation | HACS, Ressource wird eingetragen | HACS, dann Gerät hinzufügen; Karte wird automatisch geladen |
+| Raumeinstellungen, Reihenfolge, Zeitpläne, Kurzbefehle anlegen | nur als HA-Admin über Ingress | als Dienste aus HA Core, für jeden Benutzer |
+| Screenshots im echten HA (`dev/ha_sandbox.py`) | müsste neu gebaut werden | vorhanden, wird um Simulator und Dashboard erweitert |
+| CI, Releases, Beta, CHANGELOG, Version-Test, Sitzungsstart | müsste neu gebaut werden | vorhanden, wird um Node-Build und Node-Tests ergänzt |
+
+### Teile
+
+- **Einrichtung (config_flow):** Sauger des Add-ons auswählen (Entitätsauswahl, nur `vacuum` aus MQTT) und
+  Adresse der Add-on-API (Vorgabe `http://127.0.0.1:8099`). Vor dem Anlegen wird beides geprüft; `reconfigure`
+  zum Ändern.
+- **Bibliothek ohne HA-Importe (`geraet/`):** HTTP-Client für die Add-on-API (Räume, Reihenfolge, Zeitpläne,
+  Kurzbefehle, Nicht stören), mit Demo-Modus für Tests.
+- **Karte registrieren:** Die gebaute JS-Datei liegt in `custom_components/mova_vacuum_card/frontend/`. Die
+  Integration stellt sie bereit und lädt sie im Frontend (`add_extra_js_url`), mit Version in der URL gegen alte
+  Stände im Browser-Cache.
+- **Dienste (ab Phase 4):** etwa `mova_vacuum_card.raum_einstellungen`, `raum_reihenfolge`, `zeitplan_speichern`,
+  `kurzbefehl_speichern`. Lesende Dienste geben Antwortdaten zurück, die die Karte anzeigt.
+- **Diagnose:** Erreichbarkeit der Add-on-API, gefundene Entitäten, Versionen.
+- **Karte (`frontend/`):** TypeScript + [Lit](https://lit.dev), gebaut mit Rollup. Die gebaute Datei wird
+  mitcommittet, weil HACS bei Integrationen den Repo-Inhalt lädt; ein Test prüft, dass sie zum Quelltext passt.
+  Visueller Editor (Sauger wählen, Räume ausblenden, Standardansicht, Akzentfarbe). Sprachen Deutsch und Englisch.
+  Die Karte funktioniert auch ohne die Dienste; dann fehlen nur die Bearbeiten-Knöpfe von Phase 4.
 
 ```yaml
 type: custom:mova-vacuum-card
 entity: vacuum.mova_v50_ultra
 ```
 
+### Entwicklung und Prüfung
+
+- `dev/setup.sh` richtet zusätzlich Node und die Frontend-Pakete ein.
+- Tests: `pytest` für die Integration, Vitest für die Logik der Karte (Entitätserkennung, Koordinaten, Befehle,
+  Statusableitung). Ruff, mypy, Hassfest und HACS-Prüfung wie in der Vorlage.
+- **Simulator** (`dev/sandbox.json` → `simulator`): ein MQTT-Broker und ein Nachbau des Add-ons, der dieselben
+  Discovery-Entitäten veröffentlicht (gleiche Namen, synthetische Wohnung als Kartenbild) und auf Befehle reagiert
+  (Start → Roboter fährt durch die Räume, Station wäscht, Fehler auf Knopfdruck). Dazu eine Attrappe der Add-on-API.
+- **Sandkasten:** `dev/ha_sandbox.py` richtet MQTT und die Integration per Config-Flow ein, legt ein Dashboard mit
+  der Karte an und macht Screenshots für Handy (390×844) und Tablet (820×1180), auch von geöffneten Dialogen.
+- **Vorschau:** eine Seite mit simuliertem `hass` zum schnellen Ausprobieren, ebenfalls mit Screenshots.
+
 ## 5. Phasen
 
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
-| 0 | Gerüst: Build, HACS, CI, Demo-Seite, Screenshots, Entitätserkennung | leere Karte, die alle Entitäten findet |
+| 0 | Vorlage übernehmen (`dev/neu.py`), Config-Flow, Karte registrieren, Frontend-Build, Simulator, Sandkasten mit Dashboard, CI um Node erweitert, Icon | Integration lässt sich einrichten, leere Karte findet alle Entitäten |
 | 1 | Kopf mit Status und Akku, Karte mit Räumen, Roboter und Station, Modus, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station, Raumauswahl mit ×1–3, Fortschritt, Fehlerbanner | Alltag ohne App möglich, erste Beta |
 | 2 | Zonen aufziehen, Punkt anfahren, Spot; Wartungs-Dialog mit Zurücksetzen; Stations-Dialog | |
 | 3 | Statistik-Dialog mit Verlauf und Diagrammen | |
-| 4 | Raumeinstellungen und Reihenfolge, Zeitpläne, Kurzbefehle, Nicht stören, weitere Einstellungen; Live-Kamera und Fernsteuerung, falls der Video-Hub läuft; letztes Foto | volle App-Abdeckung |
+| 4 | Dienste für die Add-on-API; Raumeinstellungen und Reihenfolge, Zeitpläne, Kurzbefehle, Nicht stören, weitere Einstellungen; Live-Kamera und Fernsteuerung, falls der Video-Hub läuft; letztes Foto | volle App-Abdeckung |
 
-Jede Phase endet mit Screenshots an dich und einer Beta, die du an der Anlage prüfst.
+Jede Phase endet mit Screenshots an dich und einer Beta (`0.x.0b1`), die du an der Anlage prüfst.
 
 ## 6. Offene Fragen
 
-1. **Unterschiedliche Wiederholungen je Raum** (z. B. Küche ×2, Flur ×1): Das Add-on kann das heute nicht in einem
+1. **Integration mit eingebauter Karte** (Abschnitt 4) statt reiner Karte: einverstanden? Domain
+   `mova_vacuum_card`, Name „MOVA Vacuum Card“?
+2. **Unterschiedliche Wiederholungen je Raum** (z. B. Küche ×2, Flur ×1): Das Add-on kann das heute nicht in einem
    Auftrag. Möglichkeiten:
    - a) In Phase 1 ein Wert für alle gewählten Räume; wählt man verschiedene, fragt die Karte nach.
-   - b) Über "Individuelle Reinigung" (Raumeinstellungen bleiben am Roboter gespeichert, wie in der App), über die
-     Add-on-API per Ingress. Nur für HA-Admins.
+   - b) Über „Individuelle Reinigung“ (Raumeinstellungen bleiben am Roboter gespeichert, wie in der App), über die
+     Dienste der Integration.
    - c) Beim Add-on einen Wunsch (Issue) einreichen: `repeats` je Raum in `clean_segment`. Das Protokoll kann es.
 
    Vorschlag: a jetzt, c parallel, b in Phase 4.
-2. **Gerätename:** Welchen `device_name` hast du im Add-on gesetzt, und ist `camera.<P>_map` bei dir vorhanden?
-   Ein Screenshot der Entitätenliste des Geräts hilft für die Demo-Daten.
-3. **Video-Hub:** Läuft bei dir Live-Video (`hub: true`)? Sonst lasse ich Kamera und Fernsteuerung weg.
-4. **HA-Benutzer:** Nutzt du das Dashboard als Admin? Davon hängen Raumeinstellungen und Zeitpläne (Phase 4) ab.
+3. **Gerätename:** Welchen `device_name` hast du im Add-on gesetzt, und ist `camera.<P>_map` bei dir vorhanden?
+   Ein Screenshot der Entitätenliste des Geräts hilft für den Simulator.
+4. **Video-Hub:** Läuft bei dir Live-Video (`hub: true`)? Sonst lasse ich Kamera und Fernsteuerung weg.
