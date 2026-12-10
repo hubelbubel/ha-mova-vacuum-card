@@ -8,6 +8,7 @@
 - Wartung (Schraubenschlüssel oben): alle Verschleißteile mit Prozent und Reststunden, fällige Teile zuerst, Zurücksetzen mit Rückfrage. Ein Punkt am Symbol zeigt, wenn etwas fällig ist.
 - Station (Symbol oben): Frisch- und Schmutzwasser, Staubbeutel, Reinigungsmittel, Mopps; Mopps waschen, trocknen, absaugen; Absaugen, Mopp-Wäsche, Wassertemperatur, Trockenzeit und Reinigungsmittel einstellen.
 - Warnungen der Station (etwa wenig Frischwasser) erscheinen als deutscher Hinweis.
+- Dank an das Add-on MOVA Local von JustAnotherPU in README, Einrichtung und Karten-Editor.
 
 ## 0.2.0b1 – 10.12.2026
 

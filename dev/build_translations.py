@@ -37,8 +37,10 @@ CONFIG: dict[str, Any] = {
         "user": {
             "title": ("Roboter verbinden", "Connect robot"),
             "description": (
-                "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.",
-                "One entry per robot. Add the card to a dashboard afterwards.",
+                "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.\n\n"
+                "Steuerung und Daten kommen vom Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von JustAnotherPU.",
+                "One entry per robot. Add the card to a dashboard afterwards.\n\n"
+                "Control and data come from the [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) add-on by JustAnotherPU.",
             ),
         },
         "reconfigure": {"title": ("Verbindung ändern", "Change connection")},

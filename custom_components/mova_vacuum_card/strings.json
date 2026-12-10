@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect robot",
-        "description": "One entry per robot. Add the card to a dashboard afterwards.",
+        "description": "One entry per robot. Add the card to a dashboard afterwards.\n\nControl and data come from the [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) add-on by JustAnotherPU.",
         "data": {
           "vacuum": "Vacuum",
           "url": "Add-on API address"

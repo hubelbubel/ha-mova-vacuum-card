@@ -1,5 +1,5 @@
 /** Visueller Editor: Sauger wählen, optional einen Namen. */
-import { LitElement, html } from "lit";
+import { LitElement, css, html } from "lit";
 import { property, state } from "lit/decorators.js";
 import type { Hass } from "./hass";
 import { t, type UiKey } from "./i18n";
@@ -27,8 +27,24 @@ export class MovaVacuumCardEditor extends LitElement {
       .schema=${SCHEMA}
       .computeLabel=${(s: { name: string }) => t(this.hass, LABELS[s.name])}
       @value-changed=${this._changed}
-    ></ha-form>`;
+    ></ha-form>
+    <p class="credit">
+      ${t(this.hass, "credit")}
+      <a href="https://github.com/JustAnotherPU/mova-local-ha" target="_blank" rel="noreferrer">MOVA Local</a>
+      (JustAnotherPU)
+    </p>`;
   }
+
+  static styles = css`
+    .credit {
+      margin: 16px 0 0;
+      font-size: 0.85rem;
+      color: var(--secondary-text-color);
+    }
+    .credit a {
+      color: var(--primary-color);
+    }
+  `;
 
   private _changed(ev: CustomEvent<{ value: CardConfig }>): void {
     const config = { ...ev.detail.value };

@@ -2,6 +2,9 @@
 
 Dashboard-Karte für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in einer Karte – Karte der Wohnung, Reinigungsart, Räume und Zonen, Station, Wartung und Statistik.
 
+> [!TIP]
+> **Ohne MOVA Local gäbe es diese Karte nicht.** Die ganze Arbeit, die MOVA-Roboter ohne Cloud und ohne App mit Home Assistant sprechen zu lassen – Protokoll, Entitäten, Kartenbild, Befehle für Räume, Zonen und Station –, steckt im Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von [JustAnotherPU](https://github.com/JustAnotherPU). Diese Karte ist nur die Oberfläche darauf. Wenn dir die Karte gefällt, lass dort einen ⭐ da.
+
 > [!WARNING]
 > **Nutzung auf eigene Gefahr.** Privates, inoffizielles Projekt, nicht verbunden mit MOVA, Dreame oder dem Add-on MOVA Local. Für Probleme, Fehlfunktionen oder Schäden an Geräten, Anlagen, Gebäuden oder anderen Dingen, die durch die Nutzung entstehen, wird keine Haftung und keine Verantwortung übernommen. Es gilt die MIT-Lizenz ohne jede Gewährleistung (siehe `LICENSE`).
 
@@ -92,6 +95,11 @@ Der vollständige Plan steht in `PLAN.md`.
 | Karte: „Noch keine Karte“ | Der Roboter hat seine gespeicherte Karte noch nicht hochgeladen. |
 
 Diagnose: Gerät „Add-on-Verbindung …“ → Diagnose herunterladen.
+
+## Dank
+
+- [JustAnotherPU/mova-local-ha](https://github.com/JustAnotherPU/mova-local-ha) – das Add-on MOVA Local, ohne das diese Karte nichts zu steuern hätte. Entitätsnamen, Befehle und Grenzen der Karte folgen seiner Dokumentation (`docs/ENTITIES.md`, `mova_local/tasks.py`, `station.py`).
+- [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) – auf dessen Tabellen das Add-on aufbaut (siehe dort `THIRD_PARTY_NOTICES.md`).
 
 ## Entwicklung
 

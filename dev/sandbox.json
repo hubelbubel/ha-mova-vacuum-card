@@ -195,6 +195,18 @@
         390,
         844
       ]
+    },
+    {
+      "name": "handy-einrichten-dialog",
+      "path": "/config/integrations/dashboard/add?domain=mova_vacuum_card",
+      "size": [
+        390,
+        844
+      ],
+      "wait_ms": 8000,
+      "click": [
+        "text=OK"
+      ]
     }
   ]
 }

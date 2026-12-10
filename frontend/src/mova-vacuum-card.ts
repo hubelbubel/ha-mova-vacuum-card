@@ -1477,7 +1477,7 @@ if (!w.__movaVacuumCard) {
   w.customCards.push({
     type: "mova-vacuum-card",
     name: "MOVA Vacuum Card",
-    description: "Steuerung, Karte, Wartung und Statistik für MOVA-Roboter (Add-on MOVA Local)",
+    description: "Steuerung, Karte, Wartung und Station für MOVA-Roboter – auf Basis des Add-ons MOVA Local von JustAnotherPU",
     preview: false,
     documentationURL: "https://github.com/hubelbubel/ha-mova-vacuum-card",
   } as { type: string });
