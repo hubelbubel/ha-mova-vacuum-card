@@ -1,5 +1,19 @@
 # Änderungen
 
+## 0.4.0 – 10.12.2026
+
+Erste stabile Version. Die Karte ersetzt im Alltag die MOVA-App für Roboter am Add-on MOVA Local (ab 0.3.13, auch mehrere Roboter in einem Add-on).
+
+- Karte der Wohnung in eigenen Farben (hell und dunkel) mit Roboter, Station, erledigten Räumen und Fortschritt.
+- Räume auf der Karte oder als Liste wählen, Zonen aufziehen, Punkt reinigen oder anfahren; ×1 bis ×3 Durchgänge.
+- Reinigungsart, CleanGenius, Saugkraft mit Max und Wassermenge direkt umschalten; Hinweise, wenn CleanGenius oder raumweise Einstellungen sie steuern.
+- Start, Pause, Fortsetzen, Stopp, Zur Station, Finden, Bereich überspringen.
+- Wartung: alle Verschleißteile mit Prozent und Reststunden, fällige zuerst, Zurücksetzen mit Rückfrage.
+- Station: Wasser, Staubbeutel, Reinigungsmittel und Mopps; waschen, trocknen, absaugen; Einstellungen der Station.
+- Statistik: Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen.
+- Fehler und Warnungen der Station als deutscher Hinweis mit „Bestätigen“.
+- Einrichtung über die Oberfläche, je Roboter ein Eintrag; die Karte wird automatisch geladen.
+
 ## 0.4.0b1 – 10.12.2026
 
 - Statistik (Balkensymbol oben): Reinigungen, Fläche und Zeit gesamt, erste Reinigung, Durchschnitt von Fläche und Dauer.

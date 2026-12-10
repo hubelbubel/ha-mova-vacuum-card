@@ -121,4 +121,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.4.0b1.
+Version 0.4.0.
