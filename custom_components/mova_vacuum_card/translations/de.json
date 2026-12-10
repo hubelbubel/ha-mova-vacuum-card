@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Roboter verbinden",
-        "description": "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.\n\nSteuerung und Daten kommen vom Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von JustAnotherPU.",
+        "description": "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.\n\nSteuerung und Daten kommen vom Add-on [MOVA Local]({addon_url}) von JustAnotherPU.",
         "data": {
           "vacuum": "Sauger",
           "url": "Adresse der Add-on-API"

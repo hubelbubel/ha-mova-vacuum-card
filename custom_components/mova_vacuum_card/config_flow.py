@@ -25,6 +25,7 @@ from .const import CONF_URL, CONF_VACUUM, DEFAULT_URL, DOMAIN
 from .geraet import DEMO, AddonApi, AddonFehler
 
 FALLBACK_TITLE = "MOVA"
+ADDON_URL = "https://github.com/JustAnotherPU/mova-local-ha"
 
 
 def _schema(defaults: Mapping[str, Any]) -> probatio.Schema:
@@ -76,7 +77,10 @@ class MovaVacuumCardConfigFlow(ConfigFlow, domain=DOMAIN):
                     title=self._title(user_input[CONF_VACUUM]), data=user_input
                 )
         return self.async_show_form(
-            step_id="user", data_schema=_schema(user_input or {}), errors=errors
+            step_id="user",
+            data_schema=_schema(user_input or {}),
+            errors=errors,
+            description_placeholders={"addon_url": ADDON_URL},
         )
 
     async def async_step_reconfigure(
