@@ -242,17 +242,27 @@ def neuer_roboter(
     r.zahlen = {"volume": 60, "wetness_level": 16}
     jetzt = time.time()
     verlauf = {}
-    for i in range(6):
-        start = jetzt - (i + 1) * 86400 - 3600 * (i % 3)
+    arten = ["Cleaning", "Room cleaning", "Room cleaning", "Zone cleaning", "Cleaning"]
+    verfahren = [
+        "Default mode",
+        "Default mode",
+        "Cleangenius",
+        "Default mode",
+        "Customized cleaning",
+    ]
+    for i in range(20):
+        start = jetzt - (i + 1) * 64800 - 3600 * (i % 4)
         key = time.strftime("%m-%d %H:%M", time.localtime(start))
+        ganz = arten[i % 5] == "Cleaning"
+        flaeche = (52 if mittel else 38) + (i * 7) % 11 if ganz else 8 + (i * 13) % 21
         verlauf[key] = {
             "timestamp": start,
-            "cleaning_time": f"{42 - i * 3} min",
-            "cleaned_area": f"{58 - i * 4} m²",
-            "status": "Cleaning",
-            "completed": i != 2,
-            "cleanup_method": "Default mode",
-            "blocked_rooms": {"2": "Restricted"} if i == 4 else {},
+            "cleaning_time": f"{int(flaeche * 0.8) + i % 6} min",
+            "cleaned_area": f"{flaeche} m²",
+            "status": arten[i % 5],
+            "completed": i not in (3, 11),
+            "cleanup_method": verfahren[i % 5],
+            "blocked_rooms": {"2": "Restricted"} if i == 6 else {},
             "multiple_cleaning_time": 1,
             "pet": False,
         }

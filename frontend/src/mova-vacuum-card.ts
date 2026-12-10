@@ -21,7 +21,7 @@ import {
   type Target,
   type Zone,
 } from "./actions";
-import { dialogStyles, maintenanceDialog, stationDialog, type DialogHost } from "./dialogs";
+import { dialogStyles, maintenanceDialog, stationDialog, statsDialog, type DialogHost } from "./dialogs";
 import { MovaVacuumCardEditor } from "./editor";
 import { GROUPS, REQUIRED, candidates, resolve, type Group, type Key, type Robot } from "./entities";
 import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
@@ -52,6 +52,7 @@ const MODE_ICONS: Record<string, string> = {
 };
 
 type TargetKind = Target["kind"];
+type DialogKind = "maintenance" | "station" | "statistics";
 
 const TARGET_ICONS: Record<TargetKind, string> = {
   rooms: "mdi:floor-plan",
@@ -88,7 +89,8 @@ export class MovaVacuumCard extends LitElement {
   @state() private _target: TargetKind = "rooms";
   @state() private _zones: Zone[] = [];
   @state() private _point?: { x: number; y: number };
-  @state() private _dialog?: "maintenance" | "station";
+  @state() private _dialog?: DialogKind;
+  @state() private _selectedRun?: number;
   @state() private _confirmReset?: string;
   @query("canvas") private _canvas?: HTMLCanvasElement;
   @query("dialog") private _dialogEl?: HTMLDialogElement;
@@ -232,15 +234,15 @@ export class MovaVacuumCard extends LitElement {
         <div class="name">${name}</div>
         <div class="status">
           <span class="dot ${tone}"></span>
-          <span>${stateLabel(hass, detail ?? vacuum.state)}</span>
+          <span class="state-text">${stateLabel(hass, detail ?? vacuum.state)}</span>
+          ${battery === undefined
+            ? nothing
+            : html`<span class="battery" title=${t(hass, "battery")}>
+                <ha-icon .icon=${icon}></ha-icon>${battery} %
+              </span>`}
         </div>
       </div>
       ${this._headerTools(hass, robot)}
-      ${battery === undefined
-        ? nothing
-        : html`<div class="battery" title=${t(hass, "battery")}>
-            <ha-icon .icon=${icon}></ha-icon><span>${battery} %</span>
-          </div>`}
     </div>`;
   }
 
@@ -275,11 +277,23 @@ export class MovaVacuumCard extends LitElement {
             ${care ? html`<span class="badge soon"></span>` : nothing}
           </button>`
         : nothing}
+      ${robot.ids.cleaning_count || robot.ids.cleaning_history
+        ? html`<button
+            class="tool"
+            data-dialog="statistics"
+            title=${t(hass, "statistics")}
+            aria-label=${t(hass, "statistics")}
+            @click=${() => this._open("statistics")}
+          >
+            <ha-icon icon="mdi:chart-bar"></ha-icon>
+          </button>`
+        : nothing}
     </div>`;
   }
 
-  private _open(dialog: "maintenance" | "station"): void {
+  private _open(dialog: DialogKind): void {
     this._confirmReset = undefined;
+    this._selectedRun = undefined;
     this._dialog = dialog;
   }
 
@@ -294,10 +308,13 @@ export class MovaVacuumCard extends LitElement {
       confirm: this._confirmReset,
       setConfirm: (part) => (this._confirmReset = part),
       openDevice: () => this._openDevice(),
+      selectedRun: this._selectedRun,
+      selectRun: (i) => (this._selectedRun = i),
     };
     return html`<dialog @close=${() => (this._dialog = undefined)} @click=${this._backdrop}>
       ${this._dialog === "maintenance" ? maintenanceDialog(host) : nothing}
       ${this._dialog === "station" ? stationDialog(host) : nothing}
+      ${this._dialog === "statistics" ? statsDialog(host) : nothing}
     </dialog>`;
   }
 
@@ -1000,18 +1017,21 @@ export class MovaVacuumCard extends LitElement {
     .dot.error {
       background: var(--error-color, #db4437);
     }
+    .state-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .battery {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px 10px 4px 6px;
-      border-radius: 999px;
-      background: var(--mvc-surface);
-      font-weight: 500;
-      font-size: 0.9rem;
+      gap: 2px;
+      margin-left: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .battery ha-icon {
-      --mdc-icon-size: 20px;
+      --mdc-icon-size: 18px;
       color: var(--success-color, #43a047);
     }
     .problem {

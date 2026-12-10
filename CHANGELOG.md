@@ -1,5 +1,12 @@
 # Änderungen
 
+## 0.4.0b1 – 10.12.2026
+
+- Statistik (Balkensymbol oben): Reinigungen, Fläche und Zeit gesamt, erste Reinigung, Durchschnitt von Fläche und Dauer.
+- Diagramm der gereinigten Fläche der letzten 20 Reinigungen; abgebrochene sind schraffiert, Antippen zeigt Datum, Fläche, Dauer und Art.
+- Liste der letzten Reinigungen mit Art (ganze Wohnung, Räume, Zone), Verfahren, abgebrochen und nicht erreichten Räumen.
+- Der Akkustand steht jetzt in der Statuszeile, damit Name und Symbole auch auf dem Handy Platz haben.
+
 ## 0.3.0b2 – 10.12.2026
 
 - Passend zu MOVA Local 0.3.13: Die Wartung zeigt auch die neuen Teile (Flusenwalze, Rollenmopp-Filter, Schmutzwassertank im Roboter, Schienen-, Waschbrett- und Filterreinigung), sobald der Roboter sie meldet.

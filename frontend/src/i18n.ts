@@ -38,6 +38,23 @@ const UI = {
     locked: "Während der Reinigung gesperrt",
     failed: "Befehl fehlgeschlagen: {error}",
     problem: "Problem",
+    statistics: "Statistik",
+    stat_count: "Reinigungen",
+    stat_area: "Fläche gesamt",
+    stat_time: "Zeit gesamt",
+    stat_since: "Erste Reinigung",
+    avg_area: "Ø Fläche",
+    avg_time: "Ø Dauer",
+    avg_note: "Mittel aus {count} vollständigen Reinigungen",
+    chart_title: "Gereinigte Fläche der letzten {count} Reinigungen (m²)",
+    chart_hint: "Balken antippen für Details",
+    aborted_legend: "Schraffiert: abgebrochen",
+    recent: "Letzte Reinigungen",
+    aborted: "Abgebrochen",
+    finished: "Fertig",
+    blocked_one: "1 Raum nicht erreicht",
+    blocked_many: "{count} Räume nicht erreicht",
+    no_history: "Noch keine Reinigungen gespeichert.",
     target_rooms: "Räume",
     target_zones: "Zone",
     target_point: "Punkt",
@@ -121,6 +138,23 @@ const UI = {
     locked: "Locked while cleaning",
     failed: "Command failed: {error}",
     problem: "Problem",
+    statistics: "Statistics",
+    stat_count: "Cleanings",
+    stat_area: "Total area",
+    stat_time: "Total time",
+    stat_since: "First cleaning",
+    avg_area: "Avg. area",
+    avg_time: "Avg. duration",
+    avg_note: "Average of {count} complete cleanings",
+    chart_title: "Area cleaned in the last {count} cleanings (m²)",
+    chart_hint: "Tap a bar for details",
+    aborted_legend: "Hatched: aborted",
+    recent: "Recent cleanings",
+    aborted: "Aborted",
+    finished: "Done",
+    blocked_one: "1 room not reached",
+    blocked_many: "{count} rooms not reached",
+    no_history: "No cleanings stored yet.",
     target_rooms: "Rooms",
     target_zones: "Zone",
     target_point: "Point",
@@ -355,6 +389,34 @@ const PART_NAMES: Record<Lang, Record<string, string>> = {
 
 export function partLabel(hass: Hass | undefined, key: string): string {
   return PART_NAMES[lang(hass)][key] ?? humanize(key);
+}
+
+/** Art und Verfahren einer Reinigung im Verlauf (Schlüssel aus den Texten des Add-ons). */
+const RUN_NAMES: Record<Lang, Record<string, string>> = {
+  de: {
+    cleaning: "Ganze Wohnung",
+    room_cleaning: "Räume",
+    zone_cleaning: "Zone",
+    spot_cleaning: "Punkt",
+    fast_mapping: "Kartierung",
+    default_mode: "Standard",
+    customized_cleaning: "Raumweise",
+    cleangenius: "CleanGenius",
+    water_stain_cleaning: "Wasserflecken",
+    other: "Sonstiges",
+  },
+  en: {
+    cleaning: "Whole home",
+    room_cleaning: "Rooms",
+    zone_cleaning: "Zone",
+    spot_cleaning: "Spot",
+    default_mode: "Standard",
+    customized_cleaning: "Per room",
+  },
+};
+
+export function runLabel(hass: Hass | undefined, key: string): string {
+  return RUN_NAMES[lang(hass)][key] ?? humanize(key);
 }
 
 /** Werte der Stationssensoren. */

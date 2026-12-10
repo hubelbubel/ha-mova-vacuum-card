@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "mova_vacuum_card"
-VERSION: Final = "0.3.0b2"
+VERSION: Final = "0.4.0b1"
 SCAN_INTERVAL: Final = timedelta(seconds=60)
 
 CONF_VACUUM: Final = "vacuum"

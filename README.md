@@ -55,7 +55,7 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 
 | Funktion | Stand |
 |---|---|
-| Status, Akku, Fehlermeldung mit „Bestätigen“ | vorhanden |
+| Status, Akku, Fehlermeldung mit „Bestätigen“; Symbole für Wartung, Station und Statistik | vorhanden |
 | Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
 | Räume auf der Karte oder als Chips wählen, Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
 | Reinigungsart, CleanGenius, Saugkraft (mit Max), Wasser | vorhanden |
@@ -65,7 +65,7 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Zonen aufziehen (bis zu 10, verschieben, Größe ändern), Punkt reinigen oder anfahren | vorhanden |
 | Wartung: Verschleißteile in % und Stunden, fällige Teile markiert, Zurücksetzen | vorhanden |
 | Station: Wasser, Staubbeutel, Reinigungsmittel, Mopps; waschen, trocknen, absaugen; Einstellungen | vorhanden |
-| Statistik | Phase 3 |
+| Statistik: Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen | vorhanden |
 | Raumeinstellungen, Zeitpläne, Kurzbefehle, weitere Einstellungen | Phase 4 |
 
 Der vollständige Plan steht in `PLAN.md`.
@@ -77,6 +77,8 @@ Der vollständige Plan steht in `PLAN.md`.
 | `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Sauger vom Add-on als verfügbar gemeldet wird (MQTT, je Roboter). Nicht verfügbar, wenn die Add-on-API nicht antwortet (Abfrage jede Minute). |
 
 ## Bekannte Grenzen
+
+- Die Statistik zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen.
 
 - Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Die Karte ist davon nicht betroffen; sie arbeitet über die Entitäten.
 - Sind raumweise Einstellungen an (Customized Cleaning), sperrt das Add-on Modus, Saugkraft und Wasser für die ganze Wohnung; die Karte zeigt dann einen Hinweis.
@@ -119,4 +121,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.3.0b2.
+Version 0.4.0b1.

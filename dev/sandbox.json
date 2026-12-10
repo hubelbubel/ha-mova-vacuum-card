@@ -189,6 +189,41 @@
       ]
     },
     {
+      "name": "handy-statistik",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card button[data-dialog='statistics']",
+        "mova-vacuum-card .chart .bar[data-run='17'] .hit"
+      ]
+    },
+    {
+      "name": "tablet-statistik",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        820,
+        1180
+      ],
+      "click": [
+        "mova-vacuum-card button[data-dialog='statistics']"
+      ]
+    },
+    {
+      "name": "handy-statistik-dunkel",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true,
+      "click": [
+        "mova-vacuum-card button[data-dialog='statistics']"
+      ]
+    },
+    {
       "name": "handy-raumweise",
       "path": "/mova-sauger/sauger",
       "size": [
