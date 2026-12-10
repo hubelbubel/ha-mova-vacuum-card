@@ -59,7 +59,9 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
 | Fortschritt mit Fläche, Zeit, aktuellem Raum, „Bereich überspringen“ | vorhanden |
 | Übersicht, welche Entitäten gefunden wurden | nur wenn wichtige fehlen |
-| Zonen, Punkt anfahren, Wartung, Station | Phase 2 |
+| Zonen aufziehen (bis zu 10, verschieben, Größe ändern), Punkt reinigen oder anfahren | vorhanden |
+| Wartung: Verschleißteile in % und Stunden, fällige Teile markiert, Zurücksetzen | vorhanden |
+| Station: Wasser, Staubbeutel, Reinigungsmittel, Mopps; waschen, trocknen, absaugen; Einstellungen | vorhanden |
 | Statistik | Phase 3 |
 | Raumeinstellungen, Zeitpläne, Kurzbefehle, weitere Einstellungen | Phase 4 |
 
@@ -72,6 +74,9 @@ Der vollständige Plan steht in `PLAN.md`.
 | `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Roboter mit seiner Add-on-Instanz verbunden ist. Nicht verfügbar, wenn die Add-on-API nicht antwortet. Abfrage jede Minute. |
 
 ## Bekannte Grenzen
+
+- Die Knöpfe zum Zurücksetzen der Verschleißteile legt das Add-on deaktiviert an. Die Karte zeigt „Zurücksetzen“ erst, wenn sie am Gerät unter „Entitäten“ aktiviert sind. Der Knopf für den Entkalker ist immer aktiv.
+- Eine Zone muss auf jeder Seite länger als 10 cm sein; die Karte vergrößert kleinere Zonen.
 
 - Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
 - Bei eingeschaltetem CleanGenius sind Modus, Saugkraft und Wasser gesperrt (Vorgabe des Add-ons).
@@ -103,4 +108,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.2.0b1.
+Version 0.3.0b1.

@@ -1,17 +1,32 @@
 /**
  * MOVA Vacuum Card: Dashboard-Karte für Roboter am Add-on MOVA Local.
  *
- * Phase 1: Kopfzeile mit Status und Akku, Karte mit antippbaren Räumen, Roboter und Station,
+ * Kopfzeile mit Status, Akku, Wartung und Station; Karte mit antippbaren Räumen, Zonen und Zielpunkt;
  * Modus, CleanGenius, Saugkraft, Wasser, Durchgänge, Start/Pause/Stopp/Station, Fortschritt und
- * Fehlermeldung. Wartung, Statistik und Zonen folgen (siehe PLAN.md).
+ * Fehlermeldung. Wartung und Station als Dialog (`dialogs.ts`). Statistik folgt (siehe PLAN.md).
  */
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
-import { RUNNING, clampRepeats, primaryAction, segmentList, serviceFor, toggleRoom, type Primary } from "./actions";
+import {
+  MAX_ZONES,
+  RUNNING,
+  clampRepeats,
+  gotoAction,
+  normZone,
+  primaryAction,
+  segmentList,
+  serviceFor,
+  toggleRoom,
+  type Primary,
+  type Target,
+  type Zone,
+} from "./actions";
+import { dialogStyles, maintenanceDialog, stationDialog, type DialogHost } from "./dialogs";
 import { MovaVacuumCardEditor } from "./editor";
 import { GROUPS, REQUIRED, candidates, resolve, type Group, type Key, type Robot } from "./entities";
 import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
 import { optionLabel, stateLabel, t, toneOf, type UiKey } from "./i18n";
+import { parts, stationNeedsCare, worst } from "./maintenance";
 import { affineFrom, apply, mix, parseColour, type Affine, type CalibrationPoint, type Palette, type Rgb } from "./map";
 import { MapPainter } from "./map-painter";
 import type { CardConfig, Pose, Room } from "./types";
@@ -36,9 +51,29 @@ const MODE_ICONS: Record<string, string> = {
   mopping_after_sweeping: "mdi:debug-step-over",
 };
 
+type TargetKind = Target["kind"];
+
+const TARGET_ICONS: Record<TargetKind, string> = {
+  rooms: "mdi:floor-plan",
+  zones: "mdi:selection-drag",
+  point: "mdi:map-marker-radius-outline",
+};
+
+/** Seitenlänge einer angetippten (nicht aufgezogenen) Zone in mm. */
+const TAP_ZONE_MM = 1500;
+
+interface Drag {
+  mode: "new" | "move" | "resize";
+  index: number;
+  start: { x: number; y: number };
+  orig: Zone;
+  moved: boolean;
+}
+
 interface MapInfo {
   rooms: Room[];
   toImage: Affine;
+  toMm: Affine;
   src: string;
   key: string;
   attrs: Record<string, any>;
@@ -50,7 +85,14 @@ export class MovaVacuumCard extends LitElement {
   @state() private _selected: number[] = [];
   @state() private _repeats = 1;
   @state() private _mapVersion = 0;
+  @state() private _target: TargetKind = "rooms";
+  @state() private _zones: Zone[] = [];
+  @state() private _point?: { x: number; y: number };
+  @state() private _dialog?: "maintenance" | "station";
+  @state() private _confirmReset?: string;
   @query("canvas") private _canvas?: HTMLCanvasElement;
+  @query("dialog") private _dialogEl?: HTMLDialogElement;
+  private _drag?: Drag;
 
   private _robot?: Robot;
   private _robotKey = "";
@@ -69,7 +111,11 @@ export class MovaVacuumCard extends LitElement {
     if (!config || typeof config.entity !== "string" || !config.entity.startsWith("vacuum.")) {
       throw new Error("entity: vacuum.… fehlt / missing");
     }
-    if (config.entity !== this._config?.entity) this._selected = [];
+    if (config.entity !== this._config?.entity) {
+      this._selected = [];
+      this._zones = [];
+      this._point = undefined;
+    }
     this._config = config;
     this._robotKey = "";
   }
@@ -127,13 +173,17 @@ export class MovaVacuumCard extends LitElement {
     if (id) void this._call("button", "press", { entity_id: id });
   }
 
+  private _pressId(entityId: string): void {
+    void this._call("button", "press", { entity_id: entityId });
+  }
+
   private _vacuum(service: string): void {
     void this._call("vacuum", service, { entity_id: this._config!.entity });
   }
 
   private _primary(action: Primary): void {
     const call = serviceFor(this._config!.entity, action);
-    void this._call(call.domain, call.service, call.data);
+    if (call) void this._call(call.domain, call.service, call.data);
   }
 
   private _suction(option: string): void {
@@ -161,7 +211,7 @@ export class MovaVacuumCard extends LitElement {
     return html`<ha-card>
       ${this._header(hass, robot)} ${this._problem(hass)} ${this._map(hass, map)} ${this._rooms(hass, map)}
       ${this._progress(hass, vacuum.state)} ${this._controls(hass)} ${this._actions(hass, vacuum.state)}
-      ${this._coverage(hass, robot)}
+      ${this._coverage(hass, robot)} ${this._dialogs(hass, robot)}
     </ha-card>`;
   }
 
@@ -184,12 +234,87 @@ export class MovaVacuumCard extends LitElement {
           <span>${stateLabel(hass, detail ?? vacuum.state)}</span>
         </div>
       </div>
+      ${this._headerTools(hass, robot)}
       ${battery === undefined
         ? nothing
         : html`<div class="battery" title=${t(hass, "battery")}>
             <ha-icon .icon=${icon}></ha-icon><span>${battery} %</span>
           </div>`}
     </div>`;
+  }
+
+  /** Wartung und Station; ein Punkt zeigt, dass etwas fällig ist. */
+  private _headerTools(hass: Hass, robot: Robot) {
+    const items = parts(hass, robot);
+    const level = worst(items);
+    const station = robot.ids.self_wash_base_status || robot.ids.dust_bag_status || robot.ids.clean_water_tank_status;
+    const care = station ? stationNeedsCare(hass, robot) : false;
+    return html`<div class="tools">
+      ${items.length
+        ? html`<button
+            class="tool"
+            data-dialog="maintenance"
+            title=${t(hass, "maintenance")}
+            aria-label=${t(hass, "maintenance")}
+            @click=${() => this._open("maintenance")}
+          >
+            <ha-icon icon="mdi:wrench-outline"></ha-icon>
+            ${level !== "ok" ? html`<span class="badge ${level}"></span>` : nothing}
+          </button>`
+        : nothing}
+      ${station
+        ? html`<button
+            class="tool"
+            data-dialog="station"
+            title=${t(hass, "station")}
+            aria-label=${t(hass, "station")}
+            @click=${() => this._open("station")}
+          >
+            <ha-icon icon="mdi:washing-machine"></ha-icon>
+            ${care ? html`<span class="badge soon"></span>` : nothing}
+          </button>`
+        : nothing}
+    </div>`;
+  }
+
+  private _open(dialog: "maintenance" | "station"): void {
+    this._confirmReset = undefined;
+    this._dialog = dialog;
+  }
+
+  private _dialogs(hass: Hass, robot: Robot) {
+    const host: DialogHost = {
+      hass,
+      robot,
+      close: () => (this._dialog = undefined),
+      press: (id) => this._pressId(id),
+      select: (id, option) => void this._call("select", "select_option", { entity_id: id, option }),
+      toggle: (id, on) => void this._call("switch", on ? "turn_on" : "turn_off", { entity_id: id }),
+      confirm: this._confirmReset,
+      setConfirm: (part) => (this._confirmReset = part),
+      openDevice: () => this._openDevice(),
+    };
+    return html`<dialog @close=${() => (this._dialog = undefined)} @click=${this._backdrop}>
+      ${this._dialog === "maintenance" ? maintenanceDialog(host) : nothing}
+      ${this._dialog === "station" ? stationDialog(host) : nothing}
+    </dialog>`;
+  }
+
+  /** Klick neben den Dialog (auf den Hintergrund) schließt ihn. */
+  private _backdrop(ev: MouseEvent): void {
+    const dialog = ev.currentTarget as HTMLDialogElement;
+    const box = dialog.getBoundingClientRect();
+    const inside =
+      ev.clientX >= box.left && ev.clientX <= box.right && ev.clientY >= box.top && ev.clientY <= box.bottom;
+    if (!inside && ev.target === dialog) this._dialog = undefined;
+  }
+
+  private _openDevice(): void {
+    const device = this.hass?.entities?.[this._config!.entity]?.device_id;
+    if (!device) return;
+    this._dialog = undefined;
+    history.pushState(null, "", `/config/devices/device/${device}`);
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 
   /** Fehler des Roboters oder Warnung der Station, mit „Bestätigen“. */
@@ -199,8 +324,8 @@ export class MovaVacuumCard extends LitElement {
     const problem = problemId ? hass.states[problemId] : undefined;
     const hasError = error !== undefined && error !== "no_error" && error !== "none";
     if (!hasError && problem?.state !== "on") return nothing;
-    const type = problem?.attributes.type as string | undefined;
-    const text = hasError ? stateLabel(hass, error) : type ? stateLabel(hass, type) : t(hass, "problem");
+    const code = (problem?.attributes.code ?? problem?.attributes.type) as string | undefined;
+    const text = hasError ? stateLabel(hass, error) : code ? stateLabel(hass, code) : t(hass, "problem");
     const clear = this._id("clear_warning");
     return html`<div class="problem" role="alert">
       <ha-icon icon="mdi:alert-circle"></ha-icon>
@@ -217,12 +342,13 @@ export class MovaVacuumCard extends LitElement {
     if (!camera || !picture || UNAVAILABLE.has(camera.state)) return undefined;
     const attrs = camera.attributes;
     const toImage = affineFrom(attrs.calibration_points as CalibrationPoint[] | undefined);
-    if (!toImage) return undefined;
+    const toMm = affineFrom(attrs.calibration_points as CalibrationPoint[] | undefined, true);
+    if (!toImage || !toMm) return undefined;
     const rooms = Object.values((attrs.rooms ?? {}) as Record<string, Room>);
     const version = `${attrs.map_id ?? ""}|${attrs.updated_at ?? ""}`;
     const src = `${picture}${picture.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
     const key = `${robot.ids.map}|${version}|${JSON.stringify(rooms.map((r) => [r.room_id, r.x, r.y]))}`;
-    return { rooms, toImage, src, key, attrs };
+    return { rooms, toImage, toMm, src, key, attrs };
   }
 
   private _map(hass: Hass, map: MapInfo | undefined) {
@@ -236,7 +362,34 @@ export class MovaVacuumCard extends LitElement {
     return html`<div class="map" style="aspect-ratio: ${ratio}">
       <canvas></canvas>
       ${p.ready ? this._overlay(map) : nothing}
+    </div>
+    ${this._taskRunning() ? nothing : this._mapTools(hass)}`;
+  }
+
+  /** Umschalter Räume / Zone / Punkt in der Ecke der Karte. */
+  private _mapTools(hass: Hass) {
+    const kinds: TargetKind[] = ["rooms", "zones", "point"];
+    return html`<div class="segmented targets" role="radiogroup">
+      ${kinds.map(
+        (k) => html`<button
+          role="radio"
+          data-target=${k}
+          aria-checked=${this._target === k}
+          class=${this._target === k ? "on" : ""}
+          title=${t(hass, `target_${k}` as UiKey)}
+          aria-label=${t(hass, `target_${k}` as UiKey)}
+          @click=${() => (this._target = k)}
+        >
+          <ha-icon icon=${TARGET_ICONS[k]}></ha-icon><span>${t(hass, `target_${k}` as UiKey)}</span>
+        </button>`,
+      )}
     </div>`;
+  }
+
+  private _currentTarget(): Target {
+    if (this._target === "zones") return { kind: "zones", zones: this._zones };
+    if (this._target === "point") return { kind: "point", point: this._point };
+    return { kind: "rooms", rooms: this._selected };
   }
 
   /** Gewählte Räume: in einer Aufgabe die offenen Segmente des Roboters, sonst die Auswahl. */
@@ -245,7 +398,7 @@ export class MovaVacuumCard extends LitElement {
     if (running && map) {
       return { selected: segmentList(map.attrs.pending_segments), done: segmentList(map.attrs.completed_segments) };
     }
-    return { selected: this._selected, done: [] };
+    return { selected: this._target === "rooms" ? this._selected : [], done: [] };
   }
 
   private _taskRunning(): boolean {
@@ -259,11 +412,16 @@ export class MovaVacuumCard extends LitElement {
     const { selected } = this._highlighted(map);
     const pose = map.attrs.vacuum_position as Pose | null | undefined;
     const charger = map.attrs.charger_position as Pose | null | undefined;
+    const editing = !this._taskRunning() && this._target === "zones";
     return html`<svg
-      class="overlay"
+      class="overlay ${editing ? "drawing" : ""}"
       viewBox="0 0 ${w} ${h}"
       preserveAspectRatio="xMidYMid meet"
       @click=${(ev: MouseEvent) => this._mapClick(ev, map)}
+      @pointerdown=${(ev: PointerEvent) => this._pointerDown(ev, map)}
+      @pointermove=${(ev: PointerEvent) => this._pointerMove(ev, map)}
+      @pointerup=${(ev: PointerEvent) => this._pointerUp(ev)}
+      @pointercancel=${(ev: PointerEvent) => this._pointerUp(ev)}
     >
       ${map.rooms.map((room) => {
         const p = apply(map.toImage, { x: room.x, y: room.y });
@@ -280,8 +438,119 @@ export class MovaVacuumCard extends LitElement {
         </g>`;
       })}
       ${charger ? this._charger(map.toImage, charger, scale) : nothing}
+      ${this._target === "zones" && !this._taskRunning() ? this._zoneShapes(map, scale) : nothing}
+      ${this._target === "point" && this._point && !this._taskRunning() ? this._pointMarker(map, scale) : nothing}
       ${pose ? this._robotMarker(map.toImage, pose, scale) : nothing}
     </svg>`;
+  }
+
+  /** Zone in Bildpixeln (das Bild ist gespiegelt, daher min/max). */
+  private _zoneRect(map: MapInfo, z: Zone) {
+    const a = apply(map.toImage, { x: z[0], y: z[1] });
+    const b = apply(map.toImage, { x: z[2], y: z[3] });
+    return { x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), w: Math.abs(b.x - a.x), h: Math.abs(b.y - a.y) };
+  }
+
+  private _zoneShapes(map: MapInfo, scale: number) {
+    const r = 7 * scale;
+    return this._zones.map((z, i) => {
+      const box = this._zoneRect(map, z);
+      return svg`<g class="zone">
+        <rect x=${box.x} y=${box.y} width=${box.w} height=${box.h} data-zone=${i}></rect>
+        <circle class="handle" cx=${box.x + box.w} cy=${box.y + box.h} r=${r} data-resize=${i}></circle>
+        <g class="delete" data-delete=${i}>
+          <circle cx=${box.x + box.w} cy=${box.y} r=${r} data-delete=${i}></circle>
+          <path d="M ${box.x + box.w - r * 0.4} ${box.y - r * 0.4} L ${box.x + box.w + r * 0.4} ${box.y + r * 0.4} M ${box.x + box.w + r * 0.4} ${box.y - r * 0.4} L ${box.x + box.w - r * 0.4} ${box.y + r * 0.4}"></path>
+        </g>
+        <text class="zone-label" x=${box.x + 4 * scale} y=${box.y + 8 * scale} font-size=${9 * scale}>${i + 1}</text>
+      </g>`;
+    });
+  }
+
+  private _pointMarker(map: MapInfo, scale: number) {
+    const p = apply(map.toImage, this._point!);
+    const s = scale;
+    return svg`<g class="target">
+      <circle class="ring" cx=${p.x} cy=${p.y} r=${14 * s}></circle>
+      <path d="M ${p.x} ${p.y} l ${-6 * s} ${-14 * s} a ${6.5 * s} ${6.5 * s} 0 1 1 ${12 * s} 0 z"></path>
+      <circle class="dot" cx=${p.x} cy=${p.y - 15 * s} r=${2.4 * s}></circle>
+    </g>`;
+  }
+
+  /** Bildpunkt und mm-Punkt eines Zeigerereignisses. */
+  private _eventPoint(ev: MouseEvent, map: MapInfo) {
+    const svgEl = ev.currentTarget as SVGSVGElement;
+    const ctm = svgEl.getScreenCTM();
+    if (!ctm) return undefined;
+    const px = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctm.inverse());
+    return { px: { x: px.x, y: px.y }, mm: apply(map.toMm, { x: px.x, y: px.y }) };
+  }
+
+  private _pointerDown(ev: PointerEvent, map: MapInfo): void {
+    if (this._taskRunning() || this._target !== "zones" || ev.button > 0) return;
+    const at = this._eventPoint(ev, map);
+    if (!at) return;
+    const el = ev.target as Element;
+    const del = el.closest("[data-delete]")?.getAttribute("data-delete");
+    if (del != null) {
+      this._zones = this._zones.filter((_, i) => i !== Number(del));
+      ev.preventDefault();
+      return;
+    }
+    const resize = el.getAttribute("data-resize");
+    const move = el.getAttribute("data-zone");
+    let drag: Drag;
+    if (resize != null) {
+      const i = Number(resize);
+      drag = { mode: "resize", index: i, start: at.mm, orig: this._zones[i], moved: false };
+    } else if (move != null) {
+      const i = Number(move);
+      drag = { mode: "move", index: i, start: at.mm, orig: this._zones[i], moved: false };
+    } else {
+      if (this._zones.length >= MAX_ZONES) return;
+      const z: Zone = [at.mm.x, at.mm.y, at.mm.x, at.mm.y];
+      this._zones = [...this._zones, z];
+      drag = { mode: "new", index: this._zones.length - 1, start: at.mm, orig: z, moved: false };
+    }
+    this._drag = drag;
+    (ev.currentTarget as Element).setPointerCapture(ev.pointerId);
+    ev.preventDefault();
+  }
+
+  private _pointerMove(ev: PointerEvent, map: MapInfo): void {
+    const drag = this._drag;
+    if (!drag) return;
+    const at = this._eventPoint(ev, map);
+    if (!at) return;
+    const dx = at.mm.x - drag.start.x;
+    const dy = at.mm.y - drag.start.y;
+    if (Math.hypot(dx, dy) > 150) drag.moved = true;
+    const o = drag.orig;
+    let z: Zone;
+    if (drag.mode === "move") z = [o[0] + dx, o[1] + dy, o[2] + dx, o[3] + dy];
+    else if (drag.mode === "new") z = [o[0], o[1], at.mm.x, at.mm.y];
+    else {
+      // Die Ecke unten rechts im Bild; welche Koordinate das in mm ist, hängt von der Spiegelung ab.
+      const corner = this._zoneRect(map, o);
+      const fixed = apply(map.toMm, { x: corner.x, y: corner.y });
+      z = [fixed.x, fixed.y, at.mm.x, at.mm.y];
+    }
+    this._zones = this._zones.map((old, i) => (i === drag.index ? z : old));
+  }
+
+  private _pointerUp(ev: PointerEvent): void {
+    const drag = this._drag;
+    if (!drag) return;
+    this._drag = undefined;
+    (ev.currentTarget as Element).releasePointerCapture?.(ev.pointerId);
+    let z = this._zones[drag.index];
+    if (!z) return;
+    if (drag.mode === "new" && !drag.moved) {
+      // Antippen: eine Zone fester Größe um den Punkt.
+      const half = TAP_ZONE_MM / 2;
+      z = [drag.start.x - half, drag.start.y - half, drag.start.x + half, drag.start.y + half];
+    }
+    this._zones = this._zones.map((old, i) => (i === drag.index ? normZone(z) : old));
   }
 
   private _charger(toImage: Affine, pose: Pose, scale: number) {
@@ -315,12 +584,14 @@ export class MovaVacuumCard extends LitElement {
   }
 
   private _mapClick(ev: MouseEvent, map: MapInfo): void {
-    if (this._taskRunning()) return;
-    const svgEl = ev.currentTarget as SVGSVGElement;
-    const ctm = svgEl.getScreenCTM();
-    if (!ctm) return;
-    const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctm.inverse());
-    const index = this._painter.roomAt(pt.x, pt.y);
+    if (this._taskRunning() || this._target === "zones") return;
+    const at = this._eventPoint(ev, map);
+    if (!at) return;
+    if (this._target === "point") {
+      if (this._painter.roomAt(at.px.x, at.px.y) >= 0) this._point = at.mm;
+      return;
+    }
+    const index = this._painter.roomAt(at.px.x, at.px.y);
     if (index < 0 || !map.rooms[index]) return;
     this._selected = toggleRoom(this._selected, map.rooms[index].room_id);
   }
@@ -328,6 +599,9 @@ export class MovaVacuumCard extends LitElement {
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
     this._paint();
+    const dialog = this._dialogEl;
+    if (dialog && this._dialog && !dialog.open) dialog.showModal();
+    else if (dialog && !this._dialog && dialog.open) dialog.close();
   }
 
   private _palette(map: MapInfo): { palette: Palette; key: string } {
@@ -368,6 +642,21 @@ export class MovaVacuumCard extends LitElement {
   private _rooms(hass: Hass, map: MapInfo | undefined) {
     if (!map || !map.rooms.length) return nothing;
     const running = this._taskRunning();
+    if (!running && this._target === "zones") {
+      return html`<div class="rooms">
+        <span class="hint-line"><ha-icon icon="mdi:gesture-tap"></ha-icon>${t(hass, "zone_hint")}</span>
+        ${this._zones.length
+          ? html`<button class="chip clear-zones" @click=${() => (this._zones = [])}>
+              <ha-icon icon="mdi:delete-outline"></ha-icon>${t(hass, "zones_clear")}
+            </button>`
+          : nothing}
+      </div>`;
+    }
+    if (!running && this._target === "point") {
+      return html`<div class="rooms">
+        <span class="hint-line"><ha-icon icon="mdi:gesture-tap"></ha-icon>${t(hass, "point_hint")}</span>
+      </div>`;
+    }
     const { selected, done } = this._highlighted(map);
     return html`<div class="rooms">
       <button
@@ -502,7 +791,7 @@ export class MovaVacuumCard extends LitElement {
             onPick: (v) => this._suction(v),
           })}
           ${sweepingOnly ? nothing : this._segmented(hass, "water", "mop_pad_humidity")}`}
-      ${this._selected.length && !this._taskRunning()
+      ${this._showRepeats()
         ? html`<div class="row">
             <div class="row-title">${t(hass, "repeats")}</div>
             <div class="segmented" role="radiogroup" data-key="repeats">
@@ -522,25 +811,50 @@ export class MovaVacuumCard extends LitElement {
     </div>`;
   }
 
+  private _showRepeats(): boolean {
+    if (this._taskRunning()) return false;
+    if (this._target === "rooms") return this._selected.length > 0;
+    return true;
+  }
+
+  private _label(hass: Hass, action: Primary): string {
+    switch (action.kind) {
+      case "pause":
+        return t(hass, "pause");
+      case "resume":
+        return t(hass, "resume");
+      case "clean_all":
+        return t(hass, "clean_all");
+      case "clean_rooms":
+        return action.segments.length === 1
+          ? t(hass, "clean_room")
+          : t(hass, "clean_rooms", { count: action.segments.length });
+      case "clean_zones":
+        return action.zones.length === 1 ? t(hass, "clean_zone") : t(hass, "clean_zones", { count: action.zones.length });
+      case "clean_spot":
+        return t(hass, "clean_spot");
+      case "goto":
+        return t(hass, "goto");
+      case "none":
+        return t(hass, action.need === "zone" ? "need_zone" : "need_point");
+    }
+  }
+
   private _actions(hass: Hass, vacuumState: string) {
-    const action = primaryAction(vacuumState, this._selected, this._repeats);
-    const label =
-      action.kind === "pause"
-        ? t(hass, "pause")
-        : action.kind === "resume"
-          ? t(hass, "resume")
-          : action.kind === "clean_all"
-            ? t(hass, "clean_all")
-            : action.segments.length === 1
-              ? t(hass, "clean_room")
-              : t(hass, "clean_rooms", { count: action.segments.length });
+    const action = primaryAction(vacuumState, this._currentTarget(), this._repeats);
     const icon = action.kind === "pause" ? "mdi:pause" : "mdi:play";
     const busy = this._taskRunning();
     const docked = vacuumState === "docked";
+    const goto = !busy && this._target === "point" && this._point ? gotoAction(this._point) : undefined;
     return html`<div class="actions">
-      <button class="primary" @click=${() => this._primary(action)}>
-        <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+      <button class="primary" ?disabled=${action.kind === "none"} @click=${() => this._primary(action)}>
+        <ha-icon icon=${icon}></ha-icon><span>${this._label(hass, action)}</span>
       </button>
+      ${goto
+        ? html`<button class="secondary" @click=${() => this._primary(goto)}>
+            <ha-icon icon="mdi:map-marker-path"></ha-icon><span>${t(hass, "goto")}</span>
+          </button>`
+        : nothing}
       ${busy
         ? html`<button class="icon" title=${t(hass, "stop")} aria-label=${t(hass, "stop")} @click=${() => this._vacuum("stop")}>
             <ha-icon icon="mdi:stop"></ha-icon>
@@ -555,9 +869,11 @@ export class MovaVacuumCard extends LitElement {
       >
         <ha-icon icon="mdi:home-import-outline"></ha-icon>
       </button>
-      <button class="icon" title=${t(hass, "locate")} aria-label=${t(hass, "locate")} @click=${() => this._vacuum("locate")}>
-        <ha-icon icon="mdi:map-marker-question-outline"></ha-icon>
-      </button>
+      ${goto
+        ? nothing
+        : html`<button class="icon" title=${t(hass, "locate")} aria-label=${t(hass, "locate")} @click=${() => this._vacuum("locate")}>
+            <ha-icon icon="mdi:map-marker-question-outline"></ha-icon>
+          </button>`}
     </div>`;
   }
 
@@ -588,7 +904,9 @@ export class MovaVacuumCard extends LitElement {
     </details>`;
   }
 
-  static styles = css`
+  static styles = [
+    dialogStyles,
+    css`
     :host {
       --mvc-accent: var(--primary-color, #03a9f4);
       --mvc-radius: var(--ha-card-border-radius, 16px);
@@ -1014,11 +1332,122 @@ export class MovaVacuumCard extends LitElement {
       font-size: 0.75rem;
       opacity: 0.7;
     }
+    .tools {
+      display: flex;
+      gap: 4px;
+    }
+    button.tool {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--mvc-surface);
+    }
+    button.tool ha-icon {
+      --mdc-icon-size: 20px;
+    }
+    button.tool .badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--card-background-color, #fff);
+      background: var(--warning-color, #ffa000);
+    }
+    button.tool .badge.due {
+      background: var(--error-color, #db4437);
+    }
+    .segmented.targets {
+      margin: 0 16px 8px;
+    }
+    .segmented.targets button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .segmented.targets ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    .overlay.drawing {
+      touch-action: none;
+      cursor: crosshair;
+    }
+    .overlay .zone rect {
+      fill: color-mix(in srgb, var(--mvc-accent) 22%, transparent);
+      stroke: var(--mvc-accent);
+      stroke-width: 2px;
+      stroke-dasharray: 6 4;
+      cursor: move;
+    }
+    .overlay .zone circle {
+      pointer-events: all;
+      fill: var(--mvc-accent);
+      stroke: #fff;
+      stroke-width: 2px;
+      cursor: nwse-resize;
+    }
+    .overlay .zone .delete circle {
+      fill: var(--error-color, #db4437);
+      cursor: pointer;
+    }
+    .overlay .zone .delete path {
+      stroke: #fff;
+      stroke-width: 2px;
+      stroke-linecap: round;
+      pointer-events: none;
+    }
+    .overlay text.zone-label {
+      text-anchor: start;
+      fill: var(--mvc-accent);
+    }
+    .overlay .target path {
+      fill: var(--error-color, #db4437);
+      stroke: #fff;
+      stroke-width: 1.5px;
+    }
+    .overlay .target circle.dot {
+      fill: #fff;
+    }
+    .overlay .target circle.ring {
+      fill: color-mix(in srgb, var(--error-color, #db4437) 18%, transparent);
+      stroke: var(--error-color, #db4437);
+      stroke-width: 1.5px;
+      stroke-dasharray: 4 3;
+    }
+    .hint-line {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      font-size: 0.875rem;
+      color: var(--secondary-text-color);
+      white-space: normal;
+    }
+    button.secondary {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--mvc-accent) 14%, transparent);
+      color: var(--mvc-accent);
+      font-weight: 600;
+    }
     .warning {
       padding: 12px 16px;
       color: var(--error-color, #db4437);
     }
-  `;
+  `,
+  ];
 }
 
 /**

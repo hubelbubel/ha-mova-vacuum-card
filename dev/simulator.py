@@ -142,6 +142,7 @@ class Roboter:
     port: int
     wohnung: kb.Wohnung
     reinigungsmittel: bool
+    resets_aktiv: bool = True
     sensoren: dict[str, Any] = field(default_factory=dict)
     attribute: dict[str, dict[str, Any]] = field(default_factory=dict)
     auswahl: dict[str, str] = field(default_factory=dict)
@@ -152,6 +153,8 @@ class Roboter:
     bahn: list[tuple[int, int, int]] = field(default_factory=list)  # x, y, Raum-ID (0 = Heimweg)
     auftrag: list[int] = field(default_factory=list)
     erledigt: list[int] = field(default_factory=list)
+    gesamt: int = 1  # Punkte der Bahn bei Start, für den Fortschritt
+    ziel_fahrt: bool = False
     start_zeit: float = 0.0
     station_bis: float = 0.0
     station_art: str = "idle"
@@ -165,8 +168,17 @@ class Roboter:
         return f"{BASE}/{self.did}"
 
 
-def neuer_roboter(did: str, name: str, *, port: int, wohnung: kb.Wohnung, mittel: bool) -> Roboter:
-    r = Roboter(did, name, port, wohnung, mittel)
+def neuer_roboter(
+    did: str,
+    name: str,
+    *,
+    port: int,
+    wohnung: kb.Wohnung,
+    mittel: bool,
+    resets: bool = True,
+    frischwasser: str = "installed",
+) -> Roboter:
+    r = Roboter(did, name, port, wohnung, mittel, resets)
     r.pose = kb.station_mm(wohnung)
     r.sensoren = {
         "state": "charging_completed",
@@ -178,7 +190,7 @@ def neuer_roboter(did: str, name: str, *, port: int, wohnung: kb.Wohnung, mittel
         "cleaned_area": 0,
         "current_room": None,
         "error": "no_error",
-        "clean_water_tank_status": "installed",
+        "clean_water_tank_status": frischwasser,
         "dirty_water_tank_status": "installed",
         "dust_bag_status": "installed",
         "detergent_status": "installed" if mittel else "disabled",
@@ -257,9 +269,47 @@ def neuer_roboter(did: str, name: str, *, port: int, wohnung: kb.Wohnung, mittel
     return r
 
 
+def zonenbahn(x0: int, y0: int, x1: int, y1: int, abstand: int = 400) -> list[tuple[int, int, int]]:
+    """Mähroboter-Bahn durch ein Rechteck in mm (Raum-ID -1)."""
+    x0, x1 = sorted((int(x0), int(x1)))
+    y0, y1 = sorted((int(y0), int(y1)))
+    punkte = []
+    for i, y in enumerate(range(y0 + 150, max(y0 + 151, y1 - 149), abstand)):
+        xs = (x0 + 150, x1 - 150)
+        for x in xs if i % 2 == 0 else xs[::-1]:
+            punkte.append((x, y, -1))
+    return punkte
+
+
+PROBLEME = {
+    "clean_water_tank_status": ("not_installed", "low_water"),
+    "dirty_water_tank_status": ("not_installed_or_full",),
+    "detergent_status": ("low_detergent",),
+    "dust_bag_status": ("not_installed", "check"),
+}
+
+
+def stationsproblem(r: Roboter) -> str | None:
+    """Code wie `binary_sensor.problem` des Add-ons für Probleme der Station, sonst None."""
+    for sensor, werte in PROBLEME.items():
+        wert = r.sensoren.get(sensor)
+        if wert in werte:
+            return f"{sensor.removesuffix('_status')}_{wert}"
+    return None
+
+
 ROBOTER = [
     neuer_roboter("1000000001", "MOVA E40 Ultra", port=8099, wohnung=kb.EG, mittel=True),
-    neuer_roboter("1000000002", "MOVA E30 Ultra", port=8100, wohnung=kb.OG, mittel=False),
+    # Der E30 zeigt die Knöpfe zum Zurücksetzen deaktiviert (wie im Add-on) und wenig Frischwasser.
+    neuer_roboter(
+        "1000000002",
+        "MOVA E30 Ultra",
+        port=8100,
+        wohnung=kb.OG,
+        mittel=False,
+        resets=False,
+        frischwasser="low_water",
+    ),
 ]
 
 
@@ -379,15 +429,14 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
             },
         )
     for suffix, name in BUTTONS.items():
-        add(
-            "button",
-            suffix,
-            {
-                "name": name,
-                "command_topic": f"{r.base}/button/{suffix}/press",
-                "payload_press": "press",
-            },
-        )
+        cfg = {
+            "name": name,
+            "command_topic": f"{r.base}/button/{suffix}/press",
+            "payload_press": "press",
+        }
+        if suffix.startswith("reset_") and suffix != "reset_antiscalant":
+            cfg |= {"entity_category": "config", "enabled_by_default": r.resets_aktiv}
+        add("button", suffix, cfg)
     add(
         "binary_sensor",
         "problem",
@@ -501,8 +550,12 @@ class Sim:
             self.verfuegbar(r, suffix, True)
         for suffix in BUTTONS:
             self.verfuegbar(r, suffix, suffix != "skip_current_area" or r.vacuum == "cleaning")
-        self.pub(f"{r.base}/binary_sensor/problem/state", "off")
-        self.pub(f"{r.base}/binary_sensor/problem/attributes", {"type": None, "code": None})
+        problem = stationsproblem(r)
+        self.pub(f"{r.base}/binary_sensor/problem/state", "on" if problem else "off")
+        self.pub(
+            f"{r.base}/binary_sensor/problem/attributes",
+            {"type": "dock" if problem else None, "code": problem},
+        )
         faellig = [k.removesuffix("_left") for k in ("filter_left",) if r.sensoren[k] <= 5]
         self.pub(f"{r.base}/binary_sensor/maintenance/state", "ON" if faellig else "OFF")
         self.pub(f"{r.base}/binary_sensor/maintenance/attributes", {"items": faellig})
@@ -582,11 +635,24 @@ class Sim:
                 data = json.loads(text)
             except ValueError:
                 data = {"command": text}
-            if data.get("command") == "clean_segment":
+            befehl = data.get("command")
+            if befehl == "clean_segment":
                 seg = data.get("segments")
                 self.starten(r, [seg] if isinstance(seg, int) else list(seg or []))
-            elif data.get("command") == "clean_zone":
-                self.starten(r, [r.wohnung.raeume[0].room_id])
+            elif befehl == "clean_zone":
+                zonen = data.get("zones") or []
+                if zonen and isinstance(zonen[0], int):
+                    zonen = [zonen]
+                self.losfahren(r, [p for z in zonen for p in zonenbahn(*z)])
+            elif befehl == "clean_spot":
+                punkte = data.get("points") or []
+                if punkte and isinstance(punkte[0], int):
+                    punkte = [punkte]
+                self.losfahren(
+                    r, [p for x, y in punkte for p in zonenbahn(x - 600, y - 600, x + 600, y + 600)]
+                )
+            elif befehl == "goto":
+                self.losfahren(r, [(int(data["x"]), int(data["y"]), -2)], ziel=True)
 
     def knopf(self, r: Roboter, suffix: str) -> None:
         if suffix.startswith("reset_"):
@@ -629,7 +695,22 @@ class Sim:
         if not raeume:
             return
         r.auftrag, r.erledigt = raeume, []
-        r.bahn = [(x, y, rid) for rid in raeume for (x, y) in kb.bahn(r.wohnung, bekannt[rid])]
+        bahn = [(x, y, rid) for rid in raeume for (x, y) in kb.bahn(r.wohnung, bekannt[rid])]
+        self.losfahren(r, bahn, auftrag=raeume)
+
+    def losfahren(
+        self,
+        r: Roboter,
+        bahn: list[tuple[int, int, int]],
+        *,
+        auftrag: list[int] | None = None,
+        ziel: bool = False,
+    ) -> None:
+        """Startet eine Fahrt; Raum-ID 0 = Heimweg, -1 = Zone oder Punkt, -2 = Ziel."""
+        if not bahn:
+            return
+        r.auftrag, r.erledigt = auftrag or [], []
+        r.bahn, r.gesamt, r.ziel_fahrt = bahn, len(bahn), ziel
         r.vacuum, r.start_zeit = "cleaning", time.monotonic()
         r.sensoren.update(
             state=self.modus_zustand(r),
@@ -663,7 +744,7 @@ class Sim:
             if dist <= SCHRITT_MM:
                 r.pose = {"x": ziel_x, "y": ziel_y, "a": r.pose.get("a", 0)}
                 r.bahn.pop(0)
-                if rid and not any(p[2] == rid for p in r.bahn):
+                if rid > 0 and not any(p[2] == rid for p in r.bahn):
                     r.erledigt.append(rid)
             else:
                 r.pose = {
@@ -672,8 +753,8 @@ class Sim:
                     "a": int(math.degrees(math.atan2(dy, dx))),
                 }
             if r.vacuum == "cleaning":
-                gesamt = sum(1 for _ in r.auftrag) or 1
-                r.sensoren["cleaning_progress"] = min(99, int(100 * len(r.erledigt) / gesamt + 3))
+                fertig = r.gesamt - len(r.bahn)
+                r.sensoren["cleaning_progress"] = min(99, int(100 * fertig / max(1, r.gesamt) + 3))
                 r.sensoren["cleaned_area"] = int(r.sensoren["cleaned_area"]) + (
                     1 if jetzt % 2 < TICK else 0
                 )
@@ -685,7 +766,10 @@ class Sim:
                     (x for x in r.wohnung.raeume if r.bahn and x.room_id == r.bahn[0][2]), None
                 )
                 r.sensoren["current_room"] = aktuell.name if aktuell else None
-                if not r.bahn:
+                if not r.bahn and r.ziel_fahrt:
+                    r.vacuum, r.ziel_fahrt = "idle", False
+                    r.sensoren.update(state="idle", task_status="completed", current_room=None)
+                elif not r.bahn:
                     r.sensoren["cleaning_progress"] = 100
                     self.heimweg(r)
             elif not r.bahn:

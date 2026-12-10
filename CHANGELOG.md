@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.3.0b1 – 10.12.2026
+
+- Unter der Karte umschalten zwischen Räumen, Zone und Punkt.
+- Zonen auf der Karte aufziehen oder antippen, verschieben, in der Größe ändern und löschen; bis zu 10 Zonen mit ×1 bis ×3.
+- Punkt antippen: dort reinigen oder den Roboter hinfahren lassen.
+- Wartung (Schraubenschlüssel oben): alle Verschleißteile mit Prozent und Reststunden, fällige Teile zuerst, Zurücksetzen mit Rückfrage. Ein Punkt am Symbol zeigt, wenn etwas fällig ist.
+- Station (Symbol oben): Frisch- und Schmutzwasser, Staubbeutel, Reinigungsmittel, Mopps; Mopps waschen, trocknen, absaugen; Absaugen, Mopp-Wäsche, Wassertemperatur, Trockenzeit und Reinigungsmittel einstellen.
+- Warnungen der Station (etwa wenig Frischwasser) erscheinen als deutscher Hinweis.
+
 ## 0.2.0b1 – 10.12.2026
 
 - Steuerung in der Karte: Reinigungsart, CleanGenius, Saugkraft mit Max und Wassermenge direkt umschalten.

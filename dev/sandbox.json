@@ -103,6 +103,30 @@
       ]
     },
     {
+      "name": "handy-zone",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card [data-target='zones']",
+        "mova-vacuum-card svg.overlay"
+      ]
+    },
+    {
+      "name": "handy-punkt",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card [data-target='point']",
+        "mova-vacuum-card svg.overlay"
+      ]
+    },
+    {
       "name": "handy-reinigt",
       "path": "/mova-sauger/sauger",
       "size": [
@@ -119,6 +143,50 @@
         ]
       ],
       "wait_ms": 12000
+    },
+    {
+      "name": "handy-wartung",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card button[data-dialog='maintenance']"
+      ]
+    },
+    {
+      "name": "handy-wartung-e30",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card >> nth=1 >> button[data-dialog='maintenance']"
+      ]
+    },
+    {
+      "name": "handy-station",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card >> nth=1 >> button[data-dialog='station']"
+      ]
+    },
+    {
+      "name": "tablet-station",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        820,
+        1180
+      ],
+      "click": [
+        "mova-vacuum-card button[data-dialog='station']"
+      ]
     },
     {
       "name": "handy-einrichtung",

@@ -113,26 +113,37 @@ export function objectId(entityId: string): string {
   return entityId.slice(entityId.indexOf(".") + 1);
 }
 
-export function resolve(hass: Hass, vacuum: string): Robot {
-  const prefix = objectId(vacuum);
+/** Entitäten auf demselben Gerät wie der Sauger. */
+function deviceEntities(hass: Hass, vacuum: string): string[] {
   const deviceId = hass.entities?.[vacuum]?.device_id;
-  const sameDevice = deviceId
-    ? Object.values(hass.entities ?? {}).filter((e) => e.device_id === deviceId).map((e) => e.entity_id)
+  return deviceId
+    ? Object.values(hass.entities ?? {})
+        .filter((e) => e.device_id === deviceId)
+        .map((e) => e.entity_id)
     : [];
+}
+
+/** Eine Entität `<domain>.<P>_<suffix>`, sonst eine des Geräts mit dieser Endung. */
+export function lookup(hass: Hass, robot: Pick<Robot, "prefix" | "vacuum">, domain: string, suffix: string): string | undefined {
+  const direct = `${domain}.${robot.prefix}_${suffix}`;
+  if (direct in hass.states) return direct;
+  return deviceEntities(hass, robot.vacuum).find(
+    (id) => id.startsWith(`${domain}.`) && id.endsWith(`_${suffix}`) && id in hass.states,
+  );
+}
+
+export function resolve(hass: Hass, vacuum: string): Robot {
+  const robot = { vacuum, prefix: objectId(vacuum) };
   const ids: Partial<Record<Key, string>> = {};
   const missing: Key[] = [];
   for (const group of Object.values(GROUPS) as Record<string, Def>[]) {
     for (const [key, [domain, suffix]] of Object.entries(group)) {
-      const direct = `${domain}.${prefix}_${suffix}`;
-      const found =
-        direct in hass.states
-          ? direct
-          : sameDevice.find((id) => id.startsWith(`${domain}.`) && id.endsWith(`_${suffix}`));
+      const found = lookup(hass, robot, domain, suffix);
       if (found) ids[key as Key] = found;
       else missing.push(key as Key);
     }
   }
-  return { vacuum, prefix, ids, missing };
+  return { ...robot, ids, missing };
 }
 
 /** Sauger-Entitäten, die wie die des Add-ons aussehen (eine Kartenkamera daneben). */
