@@ -1,0 +1,82 @@
+# Selbsteinschätzung. Die Doku-Regeln beziehen sich auf die README (keine Seite auf home-assistant.io).
+rules:
+  # Bronze
+  action-setup:
+    status: exempt
+    comment: Noch keine eigenen Aktionen (kommen in Phase 4).
+  appropriate-polling: done
+  brands: done
+  common-modules: done
+  config-flow-test-coverage: done
+  config-flow: done
+  dependency-transparency: done
+  docs-actions:
+    status: exempt
+    comment: Noch keine eigenen Aktionen.
+  docs-high-level-description: done
+  docs-installation-instructions: done
+  docs-removal-instructions: done
+  entity-event-setup:
+    status: exempt
+    comment: Nur CoordinatorEntity, keine eigenen Abonnements.
+  entity-unique-id: done
+  has-entity-name: done
+  runtime-data: done
+  test-before-configure: done
+  test-before-setup: done
+  unique-config-entry: done
+  # Silber
+  action-exceptions: done
+  config-entry-unloading: done
+  docs-configuration-parameters:
+    status: exempt
+    comment: Kein Optionsfluss.
+  docs-installation-parameters: done
+  entity-unavailable: done
+  integration-owner: done
+  log-when-unavailable: done
+  parallel-updates: done
+  reauthentication-flow:
+    status: exempt
+    comment: Die Add-on-API hat keine Anmeldung (nur Loopback und HA Core).
+  test-coverage: done
+  # Gold
+  devices: done
+  diagnostics: done
+  discovery:
+    status: exempt
+    comment: Das Add-on meldet sich nicht im Netz; der Sauger wird ausgewählt.
+  discovery-update-info:
+    status: exempt
+    comment: Keine Erkennung.
+  docs-data-update: done
+  docs-examples:
+    status: done
+    comment: Beispiel-Konfiguration der Karte in der README.
+  docs-known-limitations: done
+  docs-supported-devices: done
+  docs-supported-functions: done
+  docs-troubleshooting: done
+  docs-use-cases: done
+  dynamic-devices:
+    status: exempt
+    comment: Ein Eintrag ist genau eine Add-on-Verbindung.
+  entity-category: done
+  entity-device-class: done
+  entity-disabled-by-default:
+    status: exempt
+    comment: Nur eine Diagnose-Entität je Eintrag.
+  entity-translations: done
+  exception-translations: done
+  icon-translations: done
+  reconfiguration-flow: done
+  repair-issues:
+    status: exempt
+    comment: Noch keine Reparaturhinweise.
+  stale-devices:
+    status: exempt
+    comment: Ein Eintrag ist genau eine Add-on-Verbindung.
+  # Platin
+  async-dependency: done
+  inject-websession: done
+  strict-typing: done

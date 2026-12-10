@@ -1,0 +1,21 @@
+"""Diagnose-Download: Eintrag und letzte Antwort des Add-ons."""
+
+from __future__ import annotations
+
+from dataclasses import asdict
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+
+from .const import VERSION
+from .coordinator import MovaVacuumCardConfigEntry
+
+
+async def async_get_config_entry_diagnostics(
+    hass: HomeAssistant, entry: MovaVacuumCardConfigEntry
+) -> dict[str, Any]:
+    return {
+        "version": VERSION,
+        "entry": dict(entry.data),
+        "data": asdict(entry.runtime_data.data),
+    }

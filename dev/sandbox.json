@@ -1,0 +1,118 @@
+{
+  "domain": "mova_vacuum_card",
+  "simulator": [
+    "dev/simulator.py"
+  ],
+  "flows": [
+    {
+      "domain": "mqtt",
+      "steps": [
+        {
+          "broker": "127.0.0.1",
+          "port": 1883,
+          "protocol": "3.1.1",
+          "other_settings": {
+            "set_client_cert": false,
+            "set_ca_cert": "off",
+            "transport": "tcp"
+          }
+        }
+      ]
+    },
+    {
+      "domain": "mova_vacuum_card",
+      "wait_for": "vacuum.mova_e40_ultra",
+      "steps": [
+        {
+          "vacuum": "vacuum.mova_e40_ultra",
+          "url": "http://127.0.0.1:8099"
+        }
+      ]
+    },
+    {
+      "domain": "mova_vacuum_card",
+      "wait_for": "vacuum.mova_e30_ultra",
+      "steps": [
+        {
+          "vacuum": "vacuum.mova_e30_ultra",
+          "url": "http://127.0.0.1:8100"
+        }
+      ]
+    }
+  ],
+  "dashboard": {
+    "url_path": "mova-sauger",
+    "title": "Sauger",
+    "views": [
+      {
+        "title": "Sauger",
+        "path": "sauger",
+        "type": "masonry",
+        "cards": [
+          {
+            "type": "custom:mova-vacuum-card",
+            "entity": "vacuum.mova_e40_ultra"
+          },
+          {
+            "type": "custom:mova-vacuum-card",
+            "entity": "vacuum.mova_e30_ultra"
+          }
+        ]
+      }
+    ]
+  },
+  "settle_s": 4,
+  "shots": [
+    {
+      "name": "handy-karte",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "tablet-karte",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        820,
+        1180
+      ]
+    },
+    {
+      "name": "handy-karte-dunkel",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true
+    },
+    {
+      "name": "handy-reinigt",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "press": [
+        [
+          "vacuum",
+          "start",
+          {
+            "entity_id": "vacuum.mova_e40_ultra"
+          }
+        ]
+      ],
+      "wait_ms": 9000
+    },
+    {
+      "name": "handy-einrichtung",
+      "path": "/config/integrations/integration/mova_vacuum_card",
+      "size": [
+        390,
+        844
+      ]
+    }
+  ]
+}

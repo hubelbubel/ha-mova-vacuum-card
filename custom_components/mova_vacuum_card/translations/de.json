@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Roboter verbinden",
+        "description": "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.",
+        "data": {
+          "vacuum": "Sauger",
+          "url": "Adresse der Add-on-API"
+        },
+        "data_description": {
+          "vacuum": "Sauger-Entität, die das Add-on MOVA Local über MQTT anlegt (etwa vacuum.mova_e40_ultra).",
+          "url": "Adresse der Add-on-Instanz dieses Roboters, Standard http://127.0.0.1:8099 (Option web_port). „demo“ liefert Beispielwerte."
+        }
+      },
+      "reconfigure": {
+        "title": "Verbindung ändern",
+        "data": {
+          "vacuum": "Sauger",
+          "url": "Adresse der Add-on-API"
+        },
+        "data_description": {
+          "vacuum": "Sauger-Entität, die das Add-on MOVA Local über MQTT anlegt (etwa vacuum.mova_e40_ultra).",
+          "url": "Adresse der Add-on-Instanz dieses Roboters, Standard http://127.0.0.1:8099 (Option web_port). „demo“ liefert Beispielwerte."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Das Add-on antwortet unter dieser Adresse nicht.",
+      "vacuum_missing": "Diese Entität gibt es nicht."
+    },
+    "abort": {
+      "already_configured": "Dieser Roboter ist schon verbunden.",
+      "reconfigure_successful": "Die Verbindung wurde geändert.",
+      "unique_id_mismatch": "Das ist ein anderer Sauger als bisher."
+    }
+  },
+  "device": {
+    "verbindung": {
+      "name": "Add-on-Verbindung {name}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "roboter_online": {
+        "name": "Roboter verbunden"
+      }
+    }
+  },
+  "exceptions": {
+    "read_failed": {
+      "message": "Add-on nicht erreichbar: {error}"
+    }
+  }
+}

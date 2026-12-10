@@ -1,0 +1,55 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect robot",
+        "description": "One entry per robot. Add the card to a dashboard afterwards.",
+        "data": {
+          "vacuum": "Vacuum",
+          "url": "Add-on API address"
+        },
+        "data_description": {
+          "vacuum": "Vacuum entity created by the MOVA Local add-on over MQTT (for example vacuum.mova_e40_ultra).",
+          "url": "Address of this robot's add-on instance, default http://127.0.0.1:8099 (option web_port). “demo” returns sample values."
+        }
+      },
+      "reconfigure": {
+        "title": "Change connection",
+        "data": {
+          "vacuum": "Vacuum",
+          "url": "Add-on API address"
+        },
+        "data_description": {
+          "vacuum": "Vacuum entity created by the MOVA Local add-on over MQTT (for example vacuum.mova_e40_ultra).",
+          "url": "Address of this robot's add-on instance, default http://127.0.0.1:8099 (option web_port). “demo” returns sample values."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "The add-on does not answer at this address.",
+      "vacuum_missing": "This entity does not exist."
+    },
+    "abort": {
+      "already_configured": "This robot is already connected.",
+      "reconfigure_successful": "The connection was changed.",
+      "unique_id_mismatch": "This is a different vacuum than before."
+    }
+  },
+  "device": {
+    "verbindung": {
+      "name": "Add-on connection {name}"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "roboter_online": {
+        "name": "Robot connected"
+      }
+    }
+  },
+  "exceptions": {
+    "read_failed": {
+      "message": "Add-on not reachable: {error}"
+    }
+  }
+}

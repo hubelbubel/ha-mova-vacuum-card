@@ -1,0 +1,104 @@
+# MOVA Vacuum Card
+
+Dashboard-Karte für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in einer Karte – Karte der Wohnung, Reinigungsart, Räume und Zonen, Station, Wartung und Statistik.
+
+> [!WARNING]
+> **Nutzung auf eigene Gefahr.** Privates, inoffizielles Projekt, nicht verbunden mit MOVA, Dreame oder dem Add-on MOVA Local. Für Probleme, Fehlfunktionen oder Schäden an Geräten, Anlagen, Gebäuden oder anderen Dingen, die durch die Nutzung entstehen, wird keine Haftung und keine Verantwortung übernommen. Es gilt die MIT-Lizenz ohne jede Gewährleistung (siehe `LICENSE`).
+
+## Was es ist
+
+Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on über MQTT. Die Integration
+
+- lädt die Karte automatisch im Frontend (keine Ressource von Hand eintragen),
+- verbindet je Roboter den Sauger mit der HTTP-API seiner Add-on-Instanz (für Raumeinstellungen, Zeitpläne und Kurzbefehle in späteren Versionen),
+- meldet als Diagnose, ob der Roboter mit dem Add-on verbunden ist.
+
+## Voraussetzungen
+
+| Was | Wert |
+|---|---|
+| Home Assistant | ab 2026.10, mit MQTT |
+| Add-on MOVA Local | `discovery_set: all`, je Roboter eine Instanz |
+| Mehrere Roboter | je Instanz ein eigener `device_name` (z. B. „MOVA E40 Ultra“, „MOVA E30 Ultra“) und eigene Ports |
+| Getestet | nur im Sandkasten mit simulierten Robotern (E40 Ultra, E30 Ultra) |
+
+## Installation
+
+1. HACS → Benutzerdefinierte Repositories → `https://github.com/hubelbubel/ha-mova-vacuum-card`, Typ „Integration“.
+2. „MOVA Vacuum Card“ installieren, Home Assistant neu starten.
+3. Einstellungen → Geräte & Dienste → Integration hinzufügen → „MOVA Vacuum Card“.
+4. Sauger wählen und die Adresse der Add-on-API angeben. Der zweite Roboter wird genauso als zweiter Eintrag hinzugefügt.
+
+| Feld | Bedeutung | Standard |
+|---|---|---|
+| Sauger | Sauger-Entität des Add-ons, z. B. `vacuum.mova_e40_ultra` | – |
+| Adresse der Add-on-API | Adresse der Add-on-Instanz aus Sicht von Home Assistant (Option `web_port` des Add-ons) | `http://127.0.0.1:8099` |
+
+Die Einrichtung prüft beides. Ändern über „Neu konfigurieren“ am Eintrag. Entfernen: Eintrag löschen, dann in HACS deinstallieren.
+
+## Karte
+
+Im Dashboard „Karte hinzufügen“ → „MOVA Vacuum Card“, Sauger auswählen. Je Roboter eine Karte. In YAML:
+
+```yaml
+type: custom:mova-vacuum-card
+entity: vacuum.mova_e40_ultra
+name: Erdgeschoss   # optional
+```
+
+Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain>.<P>_<suffix>`, wobei `<P>` der Objekt-Teil des Saugers ist (`vacuum.mova_e40_ultra` → `sensor.mova_e40_ultra_battery_level`). Umbenannte Entitäten findet sie über das Gerät.
+
+### Stand der Karte
+
+| Funktion | Stand |
+|---|---|
+| Status, Akku | vorhanden |
+| Karte mit Räumen, Roboter und Station | vorhanden |
+| Übersicht, welche Entitäten gefunden wurden | vorhanden (nur vorübergehend) |
+| Reinigungsart, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station | Phase 1 |
+| Räume wählen mit Wiederholungen (ein Wert für alle Räume) | Phase 1 |
+| Zonen, Punkt anfahren, Wartung, Station | Phase 2 |
+| Statistik | Phase 3 |
+| Raumeinstellungen, Zeitpläne, Kurzbefehle, weitere Einstellungen | Phase 4 |
+
+Der vollständige Plan steht in `PLAN.md`.
+
+## Entitäten der Integration
+
+| Entität | Bedeutung |
+|---|---|
+| `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Roboter mit seiner Add-on-Instanz verbunden ist. Nicht verfügbar, wenn die Add-on-API nicht antwortet. Abfrage jede Minute. |
+
+## Bekannte Grenzen
+
+- Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
+- Bei eingeschaltetem CleanGenius sind Modus, Saugkraft und Wasser gesperrt (Vorgabe des Add-ons).
+- Das Kartenbild des Add-ons zeigt nur Räume, Wände und Boden; keine Fahrspur, keine Sperrzonen.
+
+## Fehlersuche
+
+| Meldung | Ursache |
+|---|---|
+| „Das Add-on antwortet unter dieser Adresse nicht.“ | Add-on läuft nicht, falscher Port (`web_port`), oder die Adresse ist aus Sicht von Home Assistant nicht erreichbar. |
+| Karte: „Entität … nicht gefunden“ | Falscher Sauger in der Kartenkonfiguration. |
+| Karte: „Wichtige Entitäten fehlen“ | Add-on läuft mit `discovery_set: extras` statt `all`. |
+| Karte: „Noch keine Karte“ | Der Roboter hat seine gespeicherte Karte noch nicht hochgeladen. |
+
+Diagnose: Gerät „Add-on-Verbindung …“ → Diagnose herunterladen.
+
+## Entwicklung
+
+```bash
+bash dev/setup.sh && source .venv/bin/activate   # macht der Sitzungsstart von selbst
+pytest tests -q
+ruff check custom_components tests dev && ruff format --check custom_components tests && mypy
+(cd frontend && npm run check && npm test && npm run build)
+python dev/build_translations.py
+python dev/brand.py
+python dev/ha_sandbox.py /tmp/ha-shots   # echtes HA mit Simulator, Screenshots
+python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei Roboter)
+```
+
+## Stand
+
+Version 0.1.0b1.

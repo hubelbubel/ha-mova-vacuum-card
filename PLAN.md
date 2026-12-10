@@ -26,7 +26,7 @@ Gerät des Saugers, man gibt nur `entity: vacuum.…` an.
 | Statistik | `sensor.cleaning_count`, `total_cleaned_area`, `total_cleaning_time` (alle `total_increasing`, also mit HA-Langzeitstatistik), `first_cleaning_date`, `cleaning_history` (letzte 20 Reinigungen mit Dauer, Fläche, Abschluss, Art, blockierten Räumen) | |
 | Während der Reinigung | `button.skip_current_area`, `button.mop_again_dirty_areas`, `sensor.second_clean_status` | |
 | Komfort | `sensor.shortcuts` (Kurzbefehle), `sensor.schedules` (Zeitpläne), `switch.dnd` + `text.dnd_start/end`, `number.volume`, `switch.child_lock`, `select.auto_empty_mode`, `select.drying_time`, `select.washing_mode`, `select.water_temperature` | `send_command` `start_shortcut` |
-| Kamera (optional) | Live-Bild über den Video-Hub des Add-ons (eigene Kamera-Entität, siehe VIDEO.md des Add-ons), `image.last_photo`, `button.take_photo`, `send_command` `remote_control_move_step` | |
+| Kamera (entfällt, die Roboter haben keine) | Live-Bild über den Video-Hub des Add-ons (eigene Kamera-Entität, siehe VIDEO.md des Add-ons), `image.last_photo`, `button.take_photo`, `send_command` `remote_control_move_step` | |
 
 ## 2. Grenzen, die die Karte berücksichtigen muss
 
@@ -151,26 +151,20 @@ entity: vacuum.mova_v50_ultra
 
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
-| 0 | Vorlage übernehmen (`dev/neu.py`), Config-Flow, Karte registrieren, Frontend-Build, Simulator, Sandkasten mit Dashboard, CI um Node erweitert, Icon | Integration lässt sich einrichten, leere Karte findet alle Entitäten |
+| 0 ✓ | Vorlage übernehmen (`dev/neu.py`), Config-Flow, Karte registrieren, Frontend-Build, Simulator, Sandkasten mit Dashboard, CI um Node erweitert, Icon | Integration lässt sich einrichten, leere Karte findet alle Entitäten |
 | 1 | Kopf mit Status und Akku, Karte mit Räumen, Roboter und Station, Modus, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station, Raumauswahl mit ×1–3, Fortschritt, Fehlerbanner | Alltag ohne App möglich, erste Beta |
 | 2 | Zonen aufziehen, Punkt anfahren, Spot; Wartungs-Dialog mit Zurücksetzen; Stations-Dialog | |
 | 3 | Statistik-Dialog mit Verlauf und Diagrammen | |
-| 4 | Dienste für die Add-on-API; Raumeinstellungen und Reihenfolge, Zeitpläne, Kurzbefehle, Nicht stören, weitere Einstellungen; Live-Kamera und Fernsteuerung, falls der Video-Hub läuft; letztes Foto | volle App-Abdeckung |
+| 4 | Dienste für die Add-on-API; Raumeinstellungen und Reihenfolge, Zeitpläne, Kurzbefehle, Nicht stören, weitere Einstellungen | volle App-Abdeckung |
 
 Jede Phase endet mit Screenshots an dich und einer Beta (`0.x.0b1`), die du an der Anlage prüfst.
 
-## 6. Offene Fragen
+## 6. Entscheidungen
 
-1. **Integration mit eingebauter Karte** (Abschnitt 4) statt reiner Karte: einverstanden? Domain
-   `mova_vacuum_card`, Name „MOVA Vacuum Card“?
-2. **Unterschiedliche Wiederholungen je Raum** (z. B. Küche ×2, Flur ×1): Das Add-on kann das heute nicht in einem
-   Auftrag. Möglichkeiten:
-   - a) In Phase 1 ein Wert für alle gewählten Räume; wählt man verschiedene, fragt die Karte nach.
-   - b) Über „Individuelle Reinigung“ (Raumeinstellungen bleiben am Roboter gespeichert, wie in der App), über die
-     Dienste der Integration.
-   - c) Beim Add-on einen Wunsch (Issue) einreichen: `repeats` je Raum in `clean_segment`. Das Protokoll kann es.
-
-   Vorschlag: a jetzt, c parallel, b in Phase 4.
-3. **Gerätename:** Welchen `device_name` hast du im Add-on gesetzt, und ist `camera.<P>_map` bei dir vorhanden?
-   Ein Screenshot der Entitätenliste des Geräts hilft für den Simulator.
-4. **Video-Hub:** Läuft bei dir Live-Video (`hub: true`)? Sonst lasse ich Kamera und Fernsteuerung weg.
+| Frage | Entscheidung (10.12.2026) |
+|---|---|
+| Aufbau | Integration mit eingebauter Karte, Domain `mova_vacuum_card`, Name „MOVA Vacuum Card“ |
+| Wiederholungen je Raum | ein Wert für alle gewählten Räume |
+| Gerät | wird je Karte hinterlegt (`entity: vacuum.…`); je Roboter ein Eintrag der Integration mit eigener Add-on-Adresse |
+| Roboter | MOVA E40 Ultra (mit Reinigungsmittelfach) und MOVA E30 Ultra, je eine Add-on-Instanz |
+| Kamera | keine; Live-Bild, Fotos und Fernsteuerung entfallen |

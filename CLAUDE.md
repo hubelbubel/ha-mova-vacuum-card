@@ -1,0 +1,53 @@
+# CLAUDE.md
+
+Home-Assistant-Integration (Domain `mova_vacuum_card`, per HACS installierbar), die eine Dashboard-Karte für MOVA-Roboter am Add-on MOVA Local mitbringt. Entstanden aus der Vorlage `hubelbubel/ha-integration-vorlage`. Beschreibung für Nutzer: `README.md`, Plan und Phasen: `PLAN.md`.
+
+## Aufbau
+
+- `custom_components/mova_vacuum_card/`: Integration. Liefert die gebaute Karte aus (`frontend/mova-vacuum-card.js`, per `add_extra_js_url`), ein Eintrag je Roboter (Sauger + Adresse der Add-on-API). Die Roboter-Entitäten kommen vom Add-on über MQTT, nicht von hier.
+- `geraet/`: Client für die HTTP-API des Add-ons (nur aus HA Core erreichbar, nicht aus dem Browser).
+- `frontend/`: Karte in TypeScript + Lit, `npm run build` schreibt die gebaute Datei in die Integration. Die gebaute Datei wird mitcommittet; die CI prüft, dass sie aktuell ist.
+- `dev/simulator.py` + `dev/kartenbild.py`: MQTT-Broker und Nachbau des Add-ons (zwei Roboter, erfundene Wohnungen, Attrappe der API). Entitätsnamen und Themen wie in `discovery.py` des Add-ons halten.
+- Quelle für die Entitäten des Add-ons: `JustAnotherPU/mova-local-ha`, `docs/ENTITIES.md` und `mova_local/discovery.py`, `entities.py`, `station.py`, `settings.py`, `tasks.py`.
+- Die Elemente der Karte werden erst angemeldet, wenn das Frontend steht (`home-assistant` definiert): Das Frontend ersetzt beim Start `window.customElements`, früher angemeldete Elemente gehen sonst verloren.
+
+## Wer und wie
+
+- Der Nutzer arbeitet vom Handy aus. Claude Code läuft in der Cloud und erreicht weder sein Home Assistant noch seine Geräte.
+- Rückmeldungen von der echten Anlage kommen als Diagnose-Datei oder Screenshot im Chat. Daraus werden Testdaten.
+- Neue Funktionen zum Ausprobieren erst als Beta-Version (`0.2.0b1`), stabile Version nach seiner Rückmeldung.
+- Keine Pull Requests: Änderungen direkt auf `main`. Gepusht wird erst nach ausdrücklichem „pushen“.
+- Zu jeder Änderung an Oberflächen (Panel, Einrichtung, Entitäten) Screenshots schicken: Handy 390×844, Tablet 820×1180, aus `dev/ha_sandbox.py` (echtes HA) und, falls es ein Panel gibt, aus der Vorschau.
+
+## Sprache und Stil
+
+- Alles deutsch: Texte, README, Kommentare, Docstrings, Testnamen, Commit-Messages. Bezeichner im Code und Zustandsschlüssel der Entitäten englisch oder deutsch ohne Umlaute, immer klein mit Unterstrich.
+- README sachlich, Schwellen und Bereiche als Tabellen mit echten Zahlen. Ganz oben der Hinweis „Nutzung auf eigene Gefahr“.
+
+## Regeln für Home Assistant
+
+- Einrichtung nur über die Oberfläche (`config_flow`), mit Prüfung vor dem Anlegen und Neu-Konfigurieren (`reconfigure`). Keine YAML-Konfiguration.
+- Gerätelogik in einer eigenen Bibliothek ohne HA-Importe (`geraet/`); für Core müsste sie auf PyPI.
+- `DataUpdateCoordinator`, `entry.runtime_data`, `has_entity_name`, Namen über `translation_key`, auch der Gerätename. Unique ID aus einer Seriennummer, wenn das Gerät eine liefert.
+- Fehler als `UpdateFailed` bzw. `HomeAssistantError` mit `translation_key`. Zähler mit `TOTAL_INCREASING` behalten ihren Wert bei Ausfall (`RestoreSensor`).
+- Selten Gebrauchtes `entity_registry_enabled_default=False`, Technisches `EntityCategory.DIAGNOSTIC`, Einstellungen `EntityCategory.CONFIG`, `PARALLEL_UPDATES` je Plattform.
+- Diagnose mit geschwärzten Zugangsdaten. `quality_scale.yaml` ehrlich halten.
+- Teilt sich das Gerät eine Verbindung mit anderen (Modbus), die gemeinsame Verbindung von HA nutzen (`homeassistant.components.modbus.async_get_unit`).
+
+## Feste Abläufe
+
+- **Texte** nur in `dev/build_translations.py`, dann `python dev/build_translations.py` und alle JSON committen. Ein Test prüft das.
+- **Icon:** Motiv in `dev/brand.py`, dann `python dev/brand.py` und `brand/` committen.
+- **Version** in `const.py`, `manifest.json`, `frontend/src/version.ts`, `frontend/package.json` und README „Stand“, dazu „## x.y.z – TT.MM.JJJJ“ in `CHANGELOG.md` mit Punkten für Nutzer (deutsch, ohne Interna). Die CI legt daraus das Release an.
+- **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, beide Roboter), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher).
+
+## Prüfen (vor jedem Commit)
+
+```bash
+pytest tests -q
+ruff check custom_components tests dev && ruff format --check custom_components tests && mypy
+(cd frontend && npm run check && npm test && npm run build)
+python dev/ha_sandbox.py /tmp/ha-shots
+```
+
+Grüne Tests heißen nicht „funktioniert an der Anlage“. Sag dem Nutzer, was er an der echten Anlage prüfen soll.

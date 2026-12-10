@@ -1,0 +1,7 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "roboter_online": { "default": "mdi:robot-vacuum" }
+    }
+  }
+}
