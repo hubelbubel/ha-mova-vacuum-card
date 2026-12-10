@@ -152,7 +152,7 @@ entity: vacuum.mova_v50_ultra
 | Phase | Inhalt | Ergebnis |
 |---|---|---|
 | 0 ✓ | Vorlage übernehmen (`dev/neu.py`), Config-Flow, Karte registrieren, Frontend-Build, Simulator, Sandkasten mit Dashboard, CI um Node erweitert, Icon | Integration lässt sich einrichten, leere Karte findet alle Entitäten |
-| 1 | Kopf mit Status und Akku, Karte mit Räumen, Roboter und Station, Modus, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station, Raumauswahl mit ×1–3, Fortschritt, Fehlerbanner | Alltag ohne App möglich, erste Beta |
+| 1 ✓ | Kopf mit Status und Akku, Karte mit Räumen, Roboter und Station, Modus, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station, Raumauswahl mit ×1–3, Fortschritt, Fehlerbanner | Alltag ohne App möglich, erste Beta |
 | 2 | Zonen aufziehen, Punkt anfahren, Spot; Wartungs-Dialog mit Zurücksetzen; Stations-Dialog | |
 | 3 | Statistik-Dialog mit Verlauf und Diagrammen | |
 | 4 | Dienste für die Add-on-API; Raumeinstellungen und Reihenfolge, Zeitpläne, Kurzbefehle, Nicht stören, weitere Einstellungen | volle App-Abdeckung |

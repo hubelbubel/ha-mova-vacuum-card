@@ -6,7 +6,8 @@ Integration aus diesem Repo starten, Onboarding per API, Einrichtungen per Confi
 (`flows`, jeweils optional erst warten, bis eine Entität da ist), Dashboard aus `dashboard`
 speichern, dann mit Playwright angemeldet die Seiten aus dev/sandbox.json fotografieren.
 Ein Bild kann vorher Knöpfe drücken (`press`: Liste von [Domain, Dienst, Daten]) und
-Elemente anklicken (`click`: CSS-Selektoren, auch durch Shadow-DOM).
+Elemente anklicken (`click`: CSS-Selektoren, auch durch Shadow-DOM); `full_page` nimmt die
+ganze Seite auf.
 
 Aufruf (im Hauptordner, in der .venv):  python dev/ha_sandbox.py /tmp/ha-shots
 Mit --offen bleibt HA nach den Screenshots laufen (http://127.0.0.1:8123, claude / sandkasten).
@@ -214,7 +215,9 @@ def screenshots(cfg: dict[str, Any], tokens: dict[str, Any], out: Path) -> list[
             for selector in shot.get("click", []):
                 page.locator(selector).first.click()
                 page.wait_for_timeout(800)
-            page.screenshot(path=str(out / f"{shot['name']}.png"))
+            page.screenshot(
+                path=str(out / f"{shot['name']}.png"), full_page=shot.get("full_page", False)
+            )
             context.close()
         browser.close()
     return errors

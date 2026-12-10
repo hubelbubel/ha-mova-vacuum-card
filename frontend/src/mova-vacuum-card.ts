@@ -1,26 +1,61 @@
 /**
  * MOVA Vacuum Card: Dashboard-Karte für Roboter am Add-on MOVA Local.
  *
- * Stand Phase 0: Kopfzeile mit Status und Akku, Kartenbild mit Roboter, Station und Raumnamen,
- * Übersicht der gefundenen Entitäten. Die Steuerung folgt in Phase 1 (siehe PLAN.md).
+ * Phase 1: Kopfzeile mit Status und Akku, Karte mit antippbaren Räumen, Roboter und Station,
+ * Modus, CleanGenius, Saugkraft, Wasser, Durchgänge, Start/Pause/Stopp/Station, Fortschritt und
+ * Fehlermeldung. Wartung, Statistik und Zonen folgen (siehe PLAN.md).
  */
-import { LitElement, css, html, nothing, svg } from "lit";
-import { property, state } from "lit/decorators.js";
+import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
+import { property, query, state } from "lit/decorators.js";
+import { RUNNING, clampRepeats, primaryAction, segmentList, serviceFor, toggleRoom, type Primary } from "./actions";
 import { MovaVacuumCardEditor } from "./editor";
-import { GROUPS, REQUIRED, candidates, resolve, type Group, type Robot } from "./entities";
-import { numberOf, stateOf, type Hass } from "./hass";
-import { stateLabel, t, toneOf, type UiKey } from "./i18n";
-import { affineFrom, apply, type CalibrationPoint } from "./map";
+import { GROUPS, REQUIRED, candidates, resolve, type Group, type Key, type Robot } from "./entities";
+import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
+import { optionLabel, stateLabel, t, toneOf, type UiKey } from "./i18n";
+import { affineFrom, apply, mix, parseColour, type Affine, type CalibrationPoint, type Palette, type Rgb } from "./map";
+import { MapPainter } from "./map-painter";
 import type { CardConfig, Pose, Room } from "./types";
 import { VERSION } from "./version";
+
+const LIGHT = {
+  rooms: ["#dfe7f2", "#e3eedf", "#f0e6da", "#e8e0f0"],
+  wall: "#9aa3ad",
+  floor: "#eceff2",
+};
+const DARK = {
+  rooms: ["#3a4555", "#3a4a3e", "#4c4236", "#463e50"],
+  wall: "#6b737d",
+  floor: "#2d3238",
+};
+const DONE: Rgb = [67, 160, 71];
+
+const MODE_ICONS: Record<string, string> = {
+  sweeping: "mdi:robot-vacuum",
+  mopping: "mdi:water",
+  sweeping_and_mopping: "mdi:robot-vacuum-variant",
+  mopping_after_sweeping: "mdi:debug-step-over",
+};
+
+interface MapInfo {
+  rooms: Room[];
+  toImage: Affine;
+  src: string;
+  key: string;
+  attrs: Record<string, any>;
+}
 
 export class MovaVacuumCard extends LitElement {
   @property({ attribute: false }) hass?: Hass;
   @state() private _config?: CardConfig;
-  @state() private _imageSize?: { w: number; h: number };
+  @state() private _selected: number[] = [];
+  @state() private _repeats = 1;
+  @state() private _mapVersion = 0;
+  @query("canvas") private _canvas?: HTMLCanvasElement;
 
   private _robot?: Robot;
   private _robotKey = "";
+  private _painter = new MapPainter();
+  private _paintedKey = "";
 
   static getConfigElement(): HTMLElement {
     return document.createElement("mova-vacuum-card-editor");
@@ -34,12 +69,13 @@ export class MovaVacuumCard extends LitElement {
     if (!config || typeof config.entity !== "string" || !config.entity.startsWith("vacuum.")) {
       throw new Error("entity: vacuum.… fehlt / missing");
     }
+    if (config.entity !== this._config?.entity) this._selected = [];
     this._config = config;
     this._robotKey = "";
   }
 
   getCardSize(): number {
-    return 8;
+    return 12;
   }
 
   getGridOptions() {
@@ -56,6 +92,62 @@ export class MovaVacuumCard extends LitElement {
     return this._robot;
   }
 
+  private _id(key: Key): string | undefined {
+    return this._robot?.ids[key];
+  }
+
+  private _state(key: Key): string | undefined {
+    return this.hass ? stateOf(this.hass, this._id(key)) : undefined;
+  }
+
+  // Dienste
+
+  private async _call(domain: string, service: string, data: Record<string, unknown>): Promise<void> {
+    try {
+      await this.hass!.callService(domain, service, data);
+    } catch (err) {
+      const error = (err as { message?: string })?.message ?? String(err);
+      this.dispatchEvent(
+        new CustomEvent("hass-notification", {
+          detail: { message: t(this.hass, "failed", { error }) },
+          bubbles: true,
+          composed: true,
+        }),
+      );
+    }
+  }
+
+  private _select(key: Key, option: string): void {
+    const id = this._id(key);
+    if (id) void this._call("select", "select_option", { entity_id: id, option });
+  }
+
+  private _press(key: Key): void {
+    const id = this._id(key);
+    if (id) void this._call("button", "press", { entity_id: id });
+  }
+
+  private _vacuum(service: string): void {
+    void this._call("vacuum", service, { entity_id: this._config!.entity });
+  }
+
+  private _primary(action: Primary): void {
+    const call = serviceFor(this._config!.entity, action);
+    void this._call(call.domain, call.service, call.data);
+  }
+
+  private _suction(option: string): void {
+    const max = this._id("max_suction_power");
+    if (option === "max") {
+      if (max) void this._call("switch", "turn_on", { entity_id: max });
+      return;
+    }
+    if (max && this._state("max_suction_power") === "on") void this._call("switch", "turn_off", { entity_id: max });
+    this._select("suction_level", option);
+  }
+
+  // Darstellung
+
   protected render() {
     const hass = this.hass;
     const config = this._config;
@@ -65,8 +157,11 @@ export class MovaVacuumCard extends LitElement {
       return html`<ha-card><div class="warning">${t(hass, "entity_missing", { entity: config.entity })}</div></ha-card>`;
     }
     const robot = this._resolved(hass);
+    const map = this._mapInfo(hass, robot);
     return html`<ha-card>
-      ${this._header(hass, robot)} ${this._map(hass, robot)} ${this._coverage(hass, robot)}
+      ${this._header(hass, robot)} ${this._problem(hass)} ${this._map(hass, map)} ${this._rooms(hass, map)}
+      ${this._progress(hass, vacuum.state)} ${this._controls(hass)} ${this._actions(hass, vacuum.state)}
+      ${this._coverage(hass, robot)}
     </ha-card>`;
   }
 
@@ -97,59 +192,387 @@ export class MovaVacuumCard extends LitElement {
     </div>`;
   }
 
-  private _map(hass: Hass, robot: Robot) {
-    const camera = robot.ids.map ? hass.states[robot.ids.map] : undefined;
-    const picture = camera?.attributes.entity_picture as string | undefined;
-    if (!camera || !picture || camera.state === "unavailable") {
-      return html`<div class="map empty">${t(hass, "no_map")}</div>`;
-    }
-    const attrs = camera.attributes;
-    const version = (attrs.updated_at as string | undefined) ?? "";
-    const src = `${picture}${picture.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
-    return html`<div class="map">
-      <img src=${src} alt="" @load=${this._imageLoaded} />
-      ${this._imageSize ? this._overlay(attrs) : nothing}
+  /** Fehler des Roboters oder Warnung der Station, mit „Bestätigen“. */
+  private _problem(hass: Hass) {
+    const error = this._state("error");
+    const problemId = this._id("problem");
+    const problem = problemId ? hass.states[problemId] : undefined;
+    const hasError = error !== undefined && error !== "no_error" && error !== "none";
+    if (!hasError && problem?.state !== "on") return nothing;
+    const type = problem?.attributes.type as string | undefined;
+    const text = hasError ? stateLabel(hass, error) : type ? stateLabel(hass, type) : t(hass, "problem");
+    const clear = this._id("clear_warning");
+    return html`<div class="problem" role="alert">
+      <ha-icon icon="mdi:alert-circle"></ha-icon>
+      <span>${text}</span>
+      ${clear && stateOf(hass, clear) !== undefined
+        ? html`<button class="text" @click=${() => this._press("clear_warning")}>${t(hass, "clear_warning")}</button>`
+        : nothing}
     </div>`;
   }
 
-  private _imageLoaded(ev: Event): void {
-    const img = ev.target as HTMLImageElement;
-    const size = { w: img.naturalWidth, h: img.naturalHeight };
-    if (size.w !== this._imageSize?.w || size.h !== this._imageSize?.h) this._imageSize = size;
+  private _mapInfo(hass: Hass, robot: Robot): MapInfo | undefined {
+    const camera = robot.ids.map ? hass.states[robot.ids.map] : undefined;
+    const picture = camera?.attributes.entity_picture as string | undefined;
+    if (!camera || !picture || UNAVAILABLE.has(camera.state)) return undefined;
+    const attrs = camera.attributes;
+    const toImage = affineFrom(attrs.calibration_points as CalibrationPoint[] | undefined);
+    if (!toImage) return undefined;
+    const rooms = Object.values((attrs.rooms ?? {}) as Record<string, Room>);
+    const version = `${attrs.map_id ?? ""}|${attrs.updated_at ?? ""}`;
+    const src = `${picture}${picture.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
+    const key = `${robot.ids.map}|${version}|${JSON.stringify(rooms.map((r) => [r.room_id, r.x, r.y]))}`;
+    return { rooms, toImage, src, key, attrs };
   }
 
-  private _overlay(attrs: Record<string, any>) {
-    const { w, h } = this._imageSize!;
-    const toImage = affineFrom(attrs.calibration_points as CalibrationPoint[] | undefined);
-    if (!toImage) return nothing;
-    const rooms = Object.values((attrs.rooms ?? {}) as Record<string, Room>);
-    const robotPose = attrs.vacuum_position as Pose | null | undefined;
-    const charger = attrs.charger_position as Pose | null | undefined;
-    const scale = Math.max(w, h) / 400;
-    const marker = (pose: Pose, cls: string, r: number) => {
-      const p = apply(toImage, pose);
-      return svg`<circle class=${cls} cx=${p.x} cy=${p.y} r=${r * scale}></circle>`;
-    };
-    return html`<svg class="overlay" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">
-      ${rooms.map((room) => {
-        const p = apply(toImage, { x: room.x, y: room.y });
-        return svg`<text class="room" x=${p.x} y=${p.y} font-size=${11 * scale}>${room.name}</text>`;
+  private _map(hass: Hass, map: MapInfo | undefined) {
+    if (!map) return html`<div class="map empty">${t(hass, "no_map")}</div>`;
+    this._painter.load(map.src, map.key, map.rooms, map.toImage, () => {
+      this._paintedKey = "";
+      this._mapVersion++;
+    });
+    const p = this._painter;
+    const ratio = p.ready ? `${p.width} / ${p.height}` : "4 / 3";
+    return html`<div class="map" style="aspect-ratio: ${ratio}">
+      <canvas></canvas>
+      ${p.ready ? this._overlay(map) : nothing}
+    </div>`;
+  }
+
+  /** Gewählte Räume: in einer Aufgabe die offenen Segmente des Roboters, sonst die Auswahl. */
+  private _highlighted(map: MapInfo | undefined): { selected: number[]; done: number[] } {
+    const running = this._taskRunning();
+    if (running && map) {
+      return { selected: segmentList(map.attrs.pending_segments), done: segmentList(map.attrs.completed_segments) };
+    }
+    return { selected: this._selected, done: [] };
+  }
+
+  private _taskRunning(): boolean {
+    const s = this.hass?.states[this._config!.entity]?.state ?? "";
+    return RUNNING.has(s) || s === "paused" || s === "returning";
+  }
+
+  private _overlay(map: MapInfo) {
+    const { width: w, height: h } = this._painter;
+    const scale = Math.max(w, h) / 360;
+    const { selected } = this._highlighted(map);
+    const pose = map.attrs.vacuum_position as Pose | null | undefined;
+    const charger = map.attrs.charger_position as Pose | null | undefined;
+    return html`<svg
+      class="overlay"
+      viewBox="0 0 ${w} ${h}"
+      preserveAspectRatio="xMidYMid meet"
+      @click=${(ev: MouseEvent) => this._mapClick(ev, map)}
+    >
+      ${map.rooms.map((room) => {
+        const p = apply(map.toImage, { x: room.x, y: room.y });
+        const order = selected.indexOf(room.room_id);
+        const name = room.custom_name || room.name;
+        return svg`<g class="label ${order >= 0 ? "chosen" : ""}">
+          <text x=${p.x} y=${p.y} font-size=${10 * scale}>${name}</text>
+          ${
+            order >= 0 && !this._taskRunning() && selected.length > 1
+              ? svg`<circle cx=${p.x} cy=${p.y - 13 * scale} r=${7 * scale}></circle>
+                  <text class="badge" x=${p.x} y=${p.y - 13 * scale} font-size=${9 * scale}>${order + 1}</text>`
+              : nothing
+          }
+        </g>`;
       })}
-      ${charger ? marker(charger, "charger", 6) : nothing} ${robotPose ? marker(robotPose, "robot", 8) : nothing}
+      ${charger ? this._charger(map.toImage, charger, scale) : nothing}
+      ${pose ? this._robotMarker(map.toImage, pose, scale) : nothing}
     </svg>`;
   }
 
-  /** Phase 0: zeigt, welche Entitäten des Add-ons gefunden wurden. */
+  private _charger(toImage: Affine, pose: Pose, scale: number) {
+    const p = apply(toImage, pose);
+    const s = 7 * scale;
+    return svg`<g class="charger">
+      <rect x=${p.x - s} y=${p.y - s} width=${2 * s} height=${2 * s} rx=${2.5 * scale}></rect>
+      <path d="M ${p.x + 1.2 * scale} ${p.y - 4.5 * scale} L ${p.x - 2.5 * scale} ${p.y + 0.8 * scale} L ${p.x} ${p.y + 0.8 * scale} L ${p.x - 1.2 * scale} ${p.y + 4.5 * scale} L ${p.x + 2.5 * scale} ${p.y - 0.8 * scale} L ${p.x} ${p.y - 0.8 * scale} Z"></path>
+    </g>`;
+  }
+
+  private _robotMarker(toImage: Affine, pose: Pose, scale: number) {
+    const p = apply(toImage, pose);
+    const r = 8 * scale;
+    let heading = nothing as unknown;
+    if (typeof pose.a === "number") {
+      // Richtung in mm in die Bildebene abbilden (das Bild ist gespiegelt).
+      const rad = (pose.a * Math.PI) / 180;
+      const dx = toImage.a * Math.cos(rad) + toImage.b * Math.sin(rad);
+      const dy = toImage.d * Math.cos(rad) + toImage.e * Math.sin(rad);
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len;
+      const uy = dy / len;
+      heading = svg`<circle class="eye" cx=${p.x + ux * r * 0.45} cy=${p.y + uy * r * 0.45} r=${r * 0.3}></circle>`;
+    }
+    return svg`<g class="robot">
+      <circle class="halo" cx=${p.x} cy=${p.y} r=${r * 1.9}></circle>
+      <circle cx=${p.x} cy=${p.y} r=${r}></circle>
+      ${heading}
+    </g>`;
+  }
+
+  private _mapClick(ev: MouseEvent, map: MapInfo): void {
+    if (this._taskRunning()) return;
+    const svgEl = ev.currentTarget as SVGSVGElement;
+    const ctm = svgEl.getScreenCTM();
+    if (!ctm) return;
+    const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(ctm.inverse());
+    const index = this._painter.roomAt(pt.x, pt.y);
+    if (index < 0 || !map.rooms[index]) return;
+    this._selected = toggleRoom(this._selected, map.rooms[index].room_id);
+  }
+
+  protected updated(changed: PropertyValues): void {
+    super.updated(changed);
+    this._paint();
+  }
+
+  private _palette(map: MapInfo): { palette: Palette; key: string } {
+    const dark = Boolean(this.hass?.themes?.darkMode);
+    const theme = dark ? DARK : LIGHT;
+    const accentText = getComputedStyle(this).getPropertyValue("--primary-color");
+    const accent = parseColour(accentText, [3, 169, 244]);
+    const { selected, done } = this._highlighted(map);
+    const base = map.rooms.map((r, i) => parseColour(theme.rooms[(r.color_index ?? i) % 4], [200, 200, 200]));
+    const colours = map.rooms.map((r, i) => {
+      if (done.includes(r.room_id)) return mix(base[i], DONE, dark ? 0.45 : 0.4);
+      const share = this._taskRunning() ? 0.3 : 0.45;
+      if (selected.includes(r.room_id)) return mix(base[i], accent, dark ? share + 0.1 : share);
+      return base[i];
+    });
+    const palette: Palette = {
+      wall: parseColour(theme.wall, [150, 150, 150]),
+      floor: parseColour(theme.floor, [230, 230, 230]),
+      room: (i) => colours[i] ?? base[0],
+    };
+    return { palette, key: `${dark}|${accentText}|${colours.flat().join(",")}` };
+  }
+
+  private _paint(): void {
+    const canvas = this._canvas;
+    const robot = this._robot;
+    if (!canvas || !this.hass || !robot || !this._painter.ready) return;
+    const map = this._mapInfo(this.hass, robot);
+    if (!map) return;
+    const { palette, key } = this._palette(map);
+    const full = `${this._mapVersion}|${key}`;
+    if (full === this._paintedKey && canvas.width === this._painter.width) return;
+    this._paintedKey = full;
+    this._painter.draw(canvas, palette);
+  }
+
+  /** Auswahl „Ganze Wohnung“ / Räume als Chips. */
+  private _rooms(hass: Hass, map: MapInfo | undefined) {
+    if (!map || !map.rooms.length) return nothing;
+    const running = this._taskRunning();
+    const { selected, done } = this._highlighted(map);
+    return html`<div class="rooms">
+      <button
+        class="chip ${!running && !selected.length ? "on" : ""}"
+        ?disabled=${running}
+        @click=${() => (this._selected = [])}
+      >
+        <ha-icon icon="mdi:home-outline"></ha-icon>${t(hass, "scope_all")}
+      </button>
+      ${map.rooms.map((room) => {
+        const on = selected.includes(room.room_id);
+        const isDone = done.includes(room.room_id);
+        return html`<button
+          class="chip room-chip ${on ? "on" : ""} ${isDone ? "done" : ""}"
+          data-room=${room.room_id}
+          ?disabled=${running}
+          @click=${() => (this._selected = toggleRoom(this._selected, room.room_id))}
+        >
+          ${isDone ? html`<ha-icon icon="mdi:check"></ha-icon>` : nothing}${room.custom_name || room.name}
+        </button>`;
+      })}
+    </div>`;
+  }
+
+  private _progress(hass: Hass, vacuumState: string) {
+    if (!this._taskRunning()) return nothing;
+    const progress = numberOf(hass, this._id("cleaning_progress"));
+    const area = numberOf(hass, this._id("cleaned_area"));
+    const time = numberOf(hass, this._id("cleaning_time"));
+    const room = this._state("current_room");
+    const skip = this._id("skip_current_area");
+    return html`<div class="progress">
+      <div class="progress-line">
+        <span class="value">${progress ?? 0} %</span>
+        <span class="facts">
+          ${area !== undefined ? html`<span><ha-icon icon="mdi:texture-box"></ha-icon>${area} m²</span>` : nothing}
+          ${time !== undefined ? html`<span><ha-icon icon="mdi:timer-outline"></ha-icon>${time} min</span>` : nothing}
+        </span>
+      </div>
+      <div class="bar"><div style="width: ${Math.min(100, Math.max(0, progress ?? 0))}%"></div></div>
+      ${room || (skip && stateOf(hass, skip) !== undefined && vacuumState === "cleaning")
+        ? html`<div class="progress-line small">
+            <span>${room ? t(hass, "now_in", { room }) : ""}</span>
+            ${skip && stateOf(hass, skip) !== undefined && vacuumState === "cleaning"
+              ? html`<button class="text" @click=${() => this._press("skip_current_area")}>
+                  <ha-icon icon="mdi:skip-next"></ha-icon>${t(hass, "skip")}
+                </button>`
+              : nothing}
+          </div>`
+        : nothing}
+    </div>`;
+  }
+
+  /** Segmentierte Auswahl für eine Auswahl-Entität. */
+  private _segmented(
+    hass: Hass,
+    title: UiKey,
+    key: Key,
+    opts: { extra?: { value: string; label: string; on: boolean }; onPick?: (v: string) => void } = {},
+  ) {
+    const id = this._id(key);
+    const entity = id ? hass.states[id] : undefined;
+    if (!entity) return nothing;
+    const options = (entity.attributes.options as string[] | undefined) ?? [];
+    const locked = UNAVAILABLE.has(entity.state);
+    const extraOn = opts.extra?.on ?? false;
+    const pick = opts.onPick ?? ((v: string) => this._select(key, v));
+    return html`<div class="row">
+      <div class="row-title">
+        ${t(hass, title)}
+        ${locked && this._taskRunning() ? html`<span class="hint">${t(hass, "locked")}</span>` : nothing}
+      </div>
+      <div class="segmented ${locked ? "locked" : ""}" role="radiogroup" data-key=${key}>
+        ${options.map(
+          (o) =>
+            html`<button
+              role="radio"
+              aria-checked=${!extraOn && entity.state === o}
+              class=${!extraOn && entity.state === o ? "on" : ""}
+              ?disabled=${locked}
+              @click=${() => pick(o)}
+            >
+              ${optionLabel(hass, o)}
+            </button>`,
+        )}
+        ${opts.extra
+          ? html`<button
+              role="radio"
+              aria-checked=${extraOn}
+              class=${extraOn ? "on" : ""}
+              ?disabled=${locked}
+              @click=${() => pick(opts.extra!.value)}
+            >
+              ${opts.extra.label}
+            </button>`
+          : nothing}
+      </div>
+    </div>`;
+  }
+
+  private _controls(hass: Hass) {
+    const modeId = this._id("cleaning_mode");
+    const mode = modeId ? hass.states[modeId] : undefined;
+    const genius = this._state("cleangenius");
+    const geniusOn = genius !== undefined && genius !== "off";
+    const modeLocked = !mode || UNAVAILABLE.has(mode.state);
+    const sweepingOnly = mode?.state === "sweeping";
+    const maxId = this._id("max_suction_power");
+    const maxOn = this._state("max_suction_power") === "on";
+    return html`<div class="controls">
+      ${mode
+        ? html`<div class="modes" role="radiogroup" data-key="cleaning_mode">
+            ${((mode.attributes.options as string[] | undefined) ?? []).map(
+              (o) => html`<button
+                role="radio"
+                aria-checked=${mode.state === o}
+                class="mode ${mode.state === o ? "on" : ""}"
+                ?disabled=${modeLocked}
+                @click=${() => this._select("cleaning_mode", o)}
+              >
+                <ha-icon icon=${MODE_ICONS[o] ?? "mdi:broom"}></ha-icon>
+                <span>${optionLabel(hass, o)}</span>
+              </button>`,
+            )}
+          </div>`
+        : nothing}
+      ${this._segmented(hass, "cleangenius", "cleangenius")}
+      ${geniusOn
+        ? html`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
+        : html`${this._segmented(hass, "suction", "suction_level", {
+            extra: maxId ? { value: "max", label: t(hass, "max"), on: maxOn } : undefined,
+            onPick: (v) => this._suction(v),
+          })}
+          ${sweepingOnly ? nothing : this._segmented(hass, "water", "mop_pad_humidity")}`}
+      ${this._selected.length && !this._taskRunning()
+        ? html`<div class="row">
+            <div class="row-title">${t(hass, "repeats")}</div>
+            <div class="segmented" role="radiogroup" data-key="repeats">
+              ${[1, 2, 3].map(
+                (n) => html`<button
+                  role="radio"
+                  aria-checked=${this._repeats === n}
+                  class=${this._repeats === n ? "on" : ""}
+                  @click=${() => (this._repeats = clampRepeats(n))}
+                >
+                  ×${n}
+                </button>`,
+              )}
+            </div>
+          </div>`
+        : nothing}
+    </div>`;
+  }
+
+  private _actions(hass: Hass, vacuumState: string) {
+    const action = primaryAction(vacuumState, this._selected, this._repeats);
+    const label =
+      action.kind === "pause"
+        ? t(hass, "pause")
+        : action.kind === "resume"
+          ? t(hass, "resume")
+          : action.kind === "clean_all"
+            ? t(hass, "clean_all")
+            : action.segments.length === 1
+              ? t(hass, "clean_room")
+              : t(hass, "clean_rooms", { count: action.segments.length });
+    const icon = action.kind === "pause" ? "mdi:pause" : "mdi:play";
+    const busy = this._taskRunning();
+    const docked = vacuumState === "docked";
+    return html`<div class="actions">
+      <button class="primary" @click=${() => this._primary(action)}>
+        <ha-icon icon=${icon}></ha-icon><span>${label}</span>
+      </button>
+      ${busy
+        ? html`<button class="icon" title=${t(hass, "stop")} aria-label=${t(hass, "stop")} @click=${() => this._vacuum("stop")}>
+            <ha-icon icon="mdi:stop"></ha-icon>
+          </button>`
+        : nothing}
+      <button
+        class="icon"
+        title=${t(hass, "dock")}
+        aria-label=${t(hass, "dock")}
+        ?disabled=${docked}
+        @click=${() => this._vacuum("return_to_base")}
+      >
+        <ha-icon icon="mdi:home-import-outline"></ha-icon>
+      </button>
+      <button class="icon" title=${t(hass, "locate")} aria-label=${t(hass, "locate")} @click=${() => this._vacuum("locate")}>
+        <ha-icon icon="mdi:map-marker-question-outline"></ha-icon>
+      </button>
+    </div>`;
+  }
+
+  /** Nur wenn wichtige Entitäten fehlen: zeigt, welche gefunden wurden. */
   private _coverage(hass: Hass, robot: Robot) {
+    const requiredMissing = REQUIRED.filter((k) => robot.missing.includes(k));
+    if (!requiredMissing.length) return nothing;
     const total = Object.values(GROUPS).reduce((n, g) => n + Object.keys(g).length, 0);
     const found = total - robot.missing.length;
-    const requiredMissing = REQUIRED.filter((k) => robot.missing.includes(k));
     return html`<details class="coverage">
       <summary>
-        <ha-icon icon=${requiredMissing.length ? "mdi:alert-circle-outline" : "mdi:check-circle-outline"}></ha-icon>
+        <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
         ${t(hass, "entities_found", { found, total })}
       </summary>
-      ${requiredMissing.length ? html`<div class="warning">${t(hass, "required_missing")}</div>` : nothing}
+      <div class="warning">${t(hass, "required_missing")}</div>
       ${(Object.keys(GROUPS) as Group[]).map((group) => {
         const keys = Object.keys(GROUPS[group]);
         const missing = keys.filter((k) => robot.missing.includes(k as never));
@@ -169,9 +592,31 @@ export class MovaVacuumCard extends LitElement {
     :host {
       --mvc-accent: var(--primary-color, #03a9f4);
       --mvc-radius: var(--ha-card-border-radius, 16px);
+      --mvc-surface: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
+      --mvc-on-accent: var(--text-primary-color, #fff);
     }
     ha-card {
       overflow: hidden;
+      padding-bottom: 16px;
+    }
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+    button:focus-visible {
+      outline: 2px solid var(--mvc-accent);
+      outline-offset: 2px;
+    }
+    ha-icon {
+      --mdc-icon-size: 18px;
     }
     .header {
       display: flex;
@@ -224,7 +669,7 @@ export class MovaVacuumCard extends LitElement {
       gap: 4px;
       padding: 4px 10px 4px 6px;
       border-radius: 999px;
-      background: var(--secondary-background-color, rgba(127, 127, 127, 0.12));
+      background: var(--mvc-surface);
       font-weight: 500;
       font-size: 0.9rem;
     }
@@ -232,24 +677,55 @@ export class MovaVacuumCard extends LitElement {
       --mdc-icon-size: 20px;
       color: var(--success-color, #43a047);
     }
-    .map {
-      position: relative;
-      margin: 8px 16px;
-      border-radius: calc(var(--mvc-radius) - 4px);
-      background: var(--secondary-background-color, rgba(127, 127, 127, 0.08));
-      aspect-ratio: 4 / 3;
+    .problem {
       display: flex;
       align-items: center;
-      justify-content: center;
+      gap: 8px;
+      margin: 4px 16px 8px;
+      padding: 8px 8px 8px 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent);
+      color: var(--error-color, #db4437);
+      font-weight: 500;
+    }
+    .problem span {
+      flex: 1;
+    }
+    .problem ha-icon {
+      --mdc-icon-size: 20px;
+    }
+    button.text {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      color: var(--mvc-accent);
+    }
+    .problem button.text {
+      color: inherit;
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+    .map {
+      position: relative;
+      margin: 4px 16px 8px;
+      max-height: 440px;
+      border-radius: calc(var(--mvc-radius) - 4px);
+      background: var(--mvc-surface);
       overflow: hidden;
     }
     .map.empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 4 / 3;
       padding: 24px;
       text-align: center;
       color: var(--secondary-text-color);
       font-size: 0.9rem;
     }
-    .map img,
+    .map canvas,
     .overlay {
       position: absolute;
       inset: 8px;
@@ -257,29 +733,252 @@ export class MovaVacuumCard extends LitElement {
       height: calc(100% - 16px);
       object-fit: contain;
     }
-    .overlay text.room {
-      /* Die Raumflächen des Add-ons sind immer hell, daher dunkle Schrift auch im Dunkelmodus. */
-      fill: #1c1c1c;
+    .overlay {
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .overlay text {
+      fill: var(--primary-text-color);
       text-anchor: middle;
-      dominant-baseline: middle;
+      dominant-baseline: central;
       font-weight: 600;
       paint-order: stroke;
-      stroke: rgba(255, 255, 255, 0.8);
+      stroke: color-mix(in srgb, var(--card-background-color, #fff) 75%, transparent);
       stroke-width: 3px;
       stroke-linejoin: round;
+      pointer-events: none;
     }
-    .overlay .robot {
+    .overlay .chosen text {
+      font-weight: 700;
+    }
+    .overlay circle {
+      pointer-events: none;
+    }
+    .overlay .label circle {
+      fill: var(--mvc-accent);
+    }
+    .overlay text.badge {
+      fill: var(--mvc-on-accent);
+      stroke: none;
+    }
+    .overlay .robot circle {
       fill: var(--mvc-accent);
       stroke: #fff;
-      stroke-width: 3px;
+      stroke-width: 2.5px;
     }
-    .overlay .charger {
+    .overlay .robot circle.halo {
+      fill: color-mix(in srgb, var(--mvc-accent) 22%, transparent);
+      stroke: none;
+    }
+    .overlay .robot circle.eye {
+      fill: #fff;
+      stroke: none;
+    }
+    .overlay .charger rect {
       fill: var(--success-color, #43a047);
       stroke: #fff;
       stroke-width: 2px;
     }
+    .overlay .charger path {
+      fill: #fff;
+    }
+    .rooms {
+      display: flex;
+      gap: 6px;
+      padding: 0 16px 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .rooms::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+      font-size: 0.875rem;
+      white-space: nowrap;
+    }
+    .chip.on {
+      background: var(--mvc-accent);
+      border-color: var(--mvc-accent);
+      color: var(--mvc-on-accent);
+      opacity: 1;
+    }
+    .chip.done {
+      border-color: var(--success-color, #43a047);
+      color: var(--success-color, #43a047);
+      opacity: 1;
+    }
+    .progress {
+      margin: 8px 16px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--mvc-surface);
+    }
+    .progress-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .progress-line.small {
+      margin-top: 6px;
+      font-size: 0.85rem;
+      color: var(--secondary-text-color);
+    }
+    .progress .value {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    .facts {
+      display: flex;
+      gap: 12px;
+      color: var(--secondary-text-color);
+      font-size: 0.9rem;
+    }
+    .facts span {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .bar {
+      height: 6px;
+      margin-top: 6px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--mvc-accent) 18%, transparent);
+      overflow: hidden;
+    }
+    .bar div {
+      height: 100%;
+      border-radius: 3px;
+      background: var(--mvc-accent);
+      transition: width 0.6s ease;
+    }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 12px 16px 4px;
+    }
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+      gap: 6px;
+    }
+    .mode {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px 8px;
+      border-radius: 12px;
+      background: var(--mvc-surface);
+      font-size: 0.78rem;
+      line-height: 1.15;
+      text-align: center;
+    }
+    .mode ha-icon {
+      --mdc-icon-size: 22px;
+    }
+    .mode.on {
+      background: var(--mvc-accent);
+      color: var(--mvc-on-accent);
+      opacity: 1;
+    }
+    .row-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--secondary-text-color);
+      margin-bottom: 4px;
+    }
+    .hint {
+      font-weight: 400;
+      font-size: 0.75rem;
+    }
+    .segmented {
+      display: flex;
+      padding: 3px;
+      gap: 2px;
+      border-radius: 10px;
+      background: var(--mvc-surface);
+    }
+    .segmented button {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 4px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .segmented button.on {
+      background: var(--card-background-color, #fff);
+      color: var(--mvc-accent);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+      opacity: 1;
+    }
+    .segmented.locked button.on {
+      color: inherit;
+    }
+    .note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--mvc-accent) 12%, transparent);
+      font-size: 0.85rem;
+    }
+    .note ha-icon {
+      color: var(--mvc-accent);
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      padding: 12px 16px 0;
+    }
+    button.primary {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: var(--mvc-accent);
+      color: var(--mvc-on-accent);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    button.primary ha-icon {
+      --mdc-icon-size: 20px;
+    }
+    button.icon {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--mvc-surface);
+    }
+    button.icon ha-icon {
+      --mdc-icon-size: 22px;
+    }
     .coverage {
-      margin: 8px 16px 16px;
+      margin: 12px 16px 0;
       font-size: 0.85rem;
       color: var(--secondary-text-color);
     }
@@ -289,9 +988,6 @@ export class MovaVacuumCard extends LitElement {
       align-items: center;
       gap: 6px;
       list-style: none;
-    }
-    .coverage summary ha-icon {
-      --mdc-icon-size: 18px;
     }
     .group {
       display: flex;

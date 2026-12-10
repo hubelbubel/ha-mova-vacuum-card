@@ -45,3 +45,162 @@ export function affineFrom(points: CalibrationPoint[] | undefined, inverse = fal
 export function apply(t: Affine, p: Point): Point {
   return { x: t.a * p.x + t.b * p.y + t.c, y: t.d * p.x + t.e * p.y + t.f };
 }
+
+/** Klassen je Bildpixel: Index des Raums (≥ 0) oder eine dieser Konstanten. */
+export const OUTSIDE = -1;
+export const WALL = -2;
+export const FLOOR = -3;
+
+export interface RoomRef {
+  /** Beschriftungspunkt in mm (liegt im Raum). */
+  x: number;
+  y: number;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
+interface PixelRoom {
+  colour: number;
+  box: { x0: number; y0: number; x1: number; y1: number };
+  label: Point;
+}
+
+const key = (d: Uint8ClampedArray, i: number) => (d[i] << 16) | (d[i + 1] << 8) | d[i + 2];
+const grey = (d: Uint8ClampedArray, i: number) =>
+  Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) < 25;
+
+/**
+ * Ordnet jedem Pixel des Kartenbilds eine Klasse zu. Das Add-on malt jeden Raum in einer von vier
+ * Farben; welche, steht am Beschriftungspunkt des Raums. Bei gleicher Farbe entscheidet die
+ * Raum-Box, sonst der nächste Beschriftungspunkt.
+ */
+export function classify(
+  data: Uint8ClampedArray,
+  width: number,
+  height: number,
+  rooms: RoomRef[],
+  toImage: Affine,
+): Int16Array {
+  const out = new Int16Array(width * height).fill(OUTSIDE);
+  const refs: PixelRoom[] = rooms.map((r) => {
+    const label = apply(toImage, { x: r.x, y: r.y });
+    const a = apply(toImage, { x: r.x0, y: r.y0 });
+    const b = apply(toImage, { x: r.x1, y: r.y1 });
+    return {
+      colour: sampleColour(data, width, height, label),
+      box: { x0: Math.min(a.x, b.x), y0: Math.min(a.y, b.y), x1: Math.max(a.x, b.x), y1: Math.max(a.y, b.y) },
+      label,
+    };
+  });
+  const byColour = new Map<number, number[]>();
+  refs.forEach((r, i) => {
+    if (r.colour < 0) return;
+    byColour.set(r.colour, [...(byColour.get(r.colour) ?? []), i]);
+  });
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const p = y * width + x;
+      const i = p * 4;
+      if (data[i + 3] < 200) continue;
+      if (grey(data, i)) {
+        out[p] = data[i] < 160 ? WALL : FLOOR;
+        continue;
+      }
+      const candidates = byColour.get(key(data, i));
+      if (!candidates) {
+        out[p] = FLOOR;
+        continue;
+      }
+      if (candidates.length === 1) {
+        out[p] = candidates[0];
+        continue;
+      }
+      const inside = candidates.filter((c) => {
+        const bx = refs[c].box;
+        return x >= bx.x0 - 1 && x <= bx.x1 + 1 && y >= bx.y0 - 1 && y <= bx.y1 + 1;
+      });
+      const pool = inside.length ? inside : candidates;
+      let best = pool[0];
+      let bestDist = Infinity;
+      for (const c of pool) {
+        const d = (refs[c].label.x - x) ** 2 + (refs[c].label.y - y) ** 2;
+        if (d < bestDist) [best, bestDist] = [c, d];
+      }
+      out[p] = best;
+    }
+  }
+  return out;
+}
+
+/** Farbe am Punkt, oder die erste farbige in der Nähe (Beschriftung auf einer Wand). */
+function sampleColour(data: Uint8ClampedArray, width: number, height: number, at: Point): number {
+  const cx = Math.round(at.x);
+  const cy = Math.round(at.y);
+  for (let r = 0; r <= 12; r++) {
+    for (let dy = -r; dy <= r; dy++) {
+      for (let dx = -r; dx <= r; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+        const x = cx + dx;
+        const y = cy + dy;
+        if (x < 0 || y < 0 || x >= width || y >= height) continue;
+        const i = (y * width + x) * 4;
+        if (data[i + 3] >= 200 && !grey(data, i)) return key(data, i);
+      }
+    }
+  }
+  return -1;
+}
+
+export type Rgb = readonly [number, number, number];
+
+export interface Palette {
+  wall: Rgb;
+  floor: Rgb;
+  /** Farbe je Raumindex. */
+  room: (index: number) => Rgb;
+}
+
+/** Malt die Klassen in eigenen Farben in ein RGBA-Feld. */
+export function paint(classes: Int16Array, target: Uint8ClampedArray, palette: Palette): void {
+  const cache = new Map<number, Rgb>();
+  for (let p = 0; p < classes.length; p++) {
+    const c = classes[p];
+    const i = p * 4;
+    if (c === OUTSIDE) {
+      target[i + 3] = 0;
+      continue;
+    }
+    let rgb: Rgb;
+    if (c === WALL) rgb = palette.wall;
+    else if (c === FLOOR) rgb = palette.floor;
+    else {
+      rgb = cache.get(c) ?? palette.room(c);
+      cache.set(c, rgb);
+    }
+    target[i] = rgb[0];
+    target[i + 1] = rgb[1];
+    target[i + 2] = rgb[2];
+    target[i + 3] = 255;
+  }
+}
+
+/** "#rrggbb" oder "rgb(r, g, b)" → [r, g, b]; sonst der Ersatz. */
+export function parseColour(text: string, fallback: Rgb): Rgb {
+  const t = text.trim();
+  const hex = /^#([0-9a-f]{6})$/i.exec(t);
+  if (hex) {
+    const n = parseInt(hex[1], 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  const short = /^#([0-9a-f]{3})$/i.exec(t);
+  if (short) return [...short[1]].map((c) => parseInt(c + c, 16)) as unknown as Rgb;
+  const rgb = /^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(t);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+  return fallback;
+}
+
+export function mix(a: Rgb, b: Rgb, share: number): Rgb {
+  return [0, 1, 2].map((k) => Math.round(a[k] * (1 - share) + b[k] * share)) as unknown as Rgb;
+}

@@ -52,11 +52,13 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 
 | Funktion | Stand |
 |---|---|
-| Status, Akku | vorhanden |
-| Karte mit Räumen, Roboter und Station | vorhanden |
-| Übersicht, welche Entitäten gefunden wurden | vorhanden (nur vorübergehend) |
-| Reinigungsart, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station | Phase 1 |
-| Räume wählen mit Wiederholungen (ein Wert für alle Räume) | Phase 1 |
+| Status, Akku, Fehlermeldung mit „Bestätigen“ | vorhanden |
+| Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
+| Räume auf der Karte oder als Chips wählen, Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
+| Reinigungsart, CleanGenius, Saugkraft (mit Max), Wasser | vorhanden |
+| Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
+| Fortschritt mit Fläche, Zeit, aktuellem Raum, „Bereich überspringen“ | vorhanden |
+| Übersicht, welche Entitäten gefunden wurden | nur wenn wichtige fehlen |
 | Zonen, Punkt anfahren, Wartung, Station | Phase 2 |
 | Statistik | Phase 3 |
 | Raumeinstellungen, Zeitpläne, Kurzbefehle, weitere Einstellungen | Phase 4 |
@@ -101,4 +103,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.1.0b1.
+Version 0.2.0b1.

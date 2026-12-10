@@ -69,7 +69,8 @@
       "size": [
         390,
         844
-      ]
+      ],
+      "full_page": true
     },
     {
       "name": "tablet-karte",
@@ -89,6 +90,19 @@
       "dark": true
     },
     {
+      "name": "handy-raeume",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card .room-chip[data-room='2']",
+        "mova-vacuum-card svg.overlay",
+        "mova-vacuum-card [data-key='repeats'] button:nth-child(2)"
+      ]
+    },
+    {
       "name": "handy-reinigt",
       "path": "/mova-sauger/sauger",
       "size": [
@@ -104,7 +118,7 @@
           }
         ]
       ],
-      "wait_ms": 9000
+      "wait_ms": 12000
     },
     {
       "name": "handy-einrichtung",
