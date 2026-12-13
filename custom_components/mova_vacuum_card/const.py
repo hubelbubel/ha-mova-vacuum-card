@@ -6,7 +6,7 @@ from datetime import timedelta
 from typing import Final
 
 DOMAIN: Final = "mova_vacuum_card"
-VERSION: Final = "0.5.0b1"
+VERSION: Final = "0.6.0b1"
 SCAN_INTERVAL: Final = timedelta(seconds=60)
 
 CONF_VACUUM: Final = "vacuum"
@@ -22,3 +22,8 @@ CONF_ZIELE: Final = "ziele"
 """Optionen: Benachrichtigungsdienste (`notify.*`), an die Meldungen gehen."""
 CONF_EREIGNISSE: Final = "ereignisse"
 """Optionen: welche Ereignisse gemeldet werden."""
+
+PANEL_URL: Final = f"/{DOMAIN}/mova-vacuum-panel.js"
+PANEL_FILE: Final = "frontend/mova-vacuum-panel.js"
+PANEL_PFAD: Final = "mova-vacuum"
+"""Adresse der Seitenleiste: /mova-vacuum."""

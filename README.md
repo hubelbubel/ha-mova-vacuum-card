@@ -1,6 +1,6 @@
 # MOVA Vacuum Card
 
-Dashboard-Karte für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in einer Karte – Karte der Wohnung, Reinigungsart, Räume und Zonen, Station, Wartung und Statistik.
+Dashboard-Karte für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – eine Karte zum Bedienen (Karte der Wohnung, Reinigungsart, Räume und Zonen, Station, Wartung, Statistik) und die Seitenleiste „MOVA“ zum Einrichten (Verbrauchsteile, Geräteeinstellungen, Nicht stören).
 
 > [!TIP]
 > **Ohne MOVA Local gäbe es diese Karte nicht.** Die ganze Arbeit, die MOVA-Roboter ohne Cloud und ohne App mit Home Assistant sprechen zu lassen – Protokoll, Entitäten, Kartenbild, Befehle für Räume, Zonen und Station –, steckt im Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von [JustAnotherPU](https://github.com/JustAnotherPU). Diese Karte ist nur die Oberfläche darauf. Wenn dir die Karte gefällt, lass dort einen ⭐ da.
@@ -13,7 +13,9 @@ Dashboard-Karte für MOVA-Saugroboter, die über das Add-on [MOVA Local](https:/
 Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on über MQTT. Die Integration
 
 - lädt die Karte automatisch im Frontend (keine Ressource von Hand eintragen),
-- verbindet je Roboter den Sauger mit der HTTP-API seiner Add-on-Instanz (für Raumeinstellungen, Zeitpläne und Kurzbefehle in späteren Versionen),
+- bringt die Seitenleiste „MOVA“ mit (für alle Benutzer),
+- sammelt ein Archiv der Reinigungen und Teilewechsel,
+- verbindet je Roboter den Sauger mit der HTTP-API seiner Add-on-Instanz (für Raumeinstellungen in einer späteren Version),
 - meldet als Diagnose, ob der Roboter mit dem Add-on verbunden ist.
 
 ## Voraussetzungen
@@ -21,7 +23,7 @@ Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entität
 | Was | Wert |
 |---|---|
 | Home Assistant | ab 2026.10, mit MQTT |
-| Add-on MOVA Local | `discovery_set: all`, je Roboter eine Instanz |
+| Add-on MOVA Local | `discovery_set: all` |
 | Mehrere Roboter | ab MOVA Local 0.3.13 in **einem** Add-on über `extra_robots`, jeder mit eigenem `device_name` (z. B. „MOVA E40 Ultra“, „MOVA E30 Ultra“) |
 | Getestet | nur im Sandkasten mit simulierten Robotern (E40 Ultra, E30 Ultra) |
 
@@ -85,6 +87,35 @@ Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht
 | Ein Lauf, den Home Assistant verpasst hat (etwa Neustart), startet noch bis | 15 Minuten später |
 | Kein Start, wenn der Sauger ist | `cleaning`, `paused`, nicht verfügbar |
 
+## Seitenleiste „MOVA“
+
+Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Oben die Roboter zum Umschalten, darunter drei Reiter. Direkt verlinken: `/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile` (`teile`, `einstellungen`, `statistik`). Aus der Karte führen Wartung und Statistik über „Mehr in der Seitenleiste“ dorthin.
+
+| Reiter | Inhalt |
+|---|---|
+| Verbrauchsteile | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) und alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
+| Einstellungen | Alle Einstellungen des Roboters nach Themen, mit einem Satz Erklärung. Was die Karte schon steuert (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
+| Statistik | Summen und Stand des Archivs. Auswertungen nach Wochen, Räumen und Uhrzeit folgen. |
+
+Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen die Lage eines Teils, nicht genau dein Modell.
+
+| Angabe | Woher |
+|---|---|
+| Fällig etwa am | Reststunden ÷ Minuten Reinigung pro Tag. Gemittelt über die Reinigungen der letzten 30 Tage (Archiv und Verlauf des Add-ons); erst ab Reinigungen an mindestens 3 Tagen. Bei 5 % oder weniger: „Fällig“. |
+| Zuletzt gewechselt am | Die Integration merkt sich, wenn ein Teil um mindestens 20 Prozentpunkte auf 90 % oder mehr springt (Zurücksetzen in der Seitenleiste, der Karte oder der App). Vorher steht hier nichts. |
+| Bald fällig | 20 % oder weniger |
+
+### Archiv
+
+| Was | Wert |
+|---|---|
+| Läufe | jede Reinigung aus dem Verlauf des Add-ons, mit Start, Dauer, Fläche, Art, abgebrochen, nicht erreichten Räumen und den gereinigten Räumen (ab jetzt) |
+| Höchstens | 5000 Läufe je Roboter, danach fallen die ältesten weg |
+| Teilewechsel | die letzten 20 je Teil |
+| Gespeichert | in Home Assistant (`.storage/mova_vacuum_card.<eintrag>.archiv`), gelöscht mit dem Eintrag |
+
+Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on gerade kennt; ältere gibt es nur in den Summen.
+
 ## Benachrichtigungen
 
 Einstellungen → Geräte & Dienste → MOVA Vacuum Card → Zahnrad beim Roboter. „Senden an“: ein oder mehrere `notify.*`-Dienste, etwa `notify.mobile_app_<handy>` der Companion-App. Leer heißt: keine Meldungen.
@@ -134,7 +165,8 @@ data:
 
 ## Bekannte Grenzen
 
-- Die Statistik zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen.
+- Die Statistik der Karte zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen. Das Archiv der Seitenleiste sammelt erst ab dem Einrichten.
+- Nicht stören: Die Seitenleiste zeigt den ersten Zeitraum (Entitäten des Add-ons). Weitere Zeiträume aus der MOVA-App bleiben unverändert und sind hier nicht zu sehen.
 
 - Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Die Karte ist davon nicht betroffen; sie arbeitet über die Entitäten.
 - Sind raumweise Einstellungen an (Customized Cleaning), sperrt das Add-on Modus, Saugkraft und Wasser für die ganze Wohnung; die Karte zeigt dann einen Hinweis.
@@ -171,10 +203,11 @@ ruff check custom_components tests dev && ruff format --check custom_components 
 (cd frontend && npm run check && npm test && npm run build)
 python dev/build_translations.py
 python dev/brand.py
-python dev/ha_sandbox.py /tmp/ha-shots   # echtes HA mit Simulator, Screenshots
+python dev/ha_sandbox.py /tmp/ha-shots   # echtes HA mit Simulator, Screenshots (--nur <name>, --offen)
+python dev/screenshot.py /tmp/shots      # Vorschau der Seitenleiste ohne HA (dev/vorschau/)
 python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei Roboter)
 ```
 
 ## Stand
 
-Version 0.5.0b1 (Beta).
+Version 0.6.0b1 (Beta).

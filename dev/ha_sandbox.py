@@ -258,8 +258,11 @@ def main() -> int:
     parser.add_argument(
         "--offen", action="store_true", help="HA nach den Screenshots laufen lassen"
     )
+    parser.add_argument("--nur", help="nur Aufnahmen, deren Name so beginnt (mit Komma getrennt)")
     args = parser.parse_args()
     cfg = json.loads((ROOT / "dev" / "sandbox.json").read_text())
+    if args.nur:
+        cfg["shots"] = [s for s in cfg["shots"] if s["name"].startswith(tuple(args.nur.split(",")))]
     domain = cfg["domain"]
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)

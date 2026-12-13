@@ -14,6 +14,7 @@ from .const import DOMAIN, SCAN_INTERVAL
 from .geraet import AddonApi, AddonFehler, AddonStatus
 
 if TYPE_CHECKING:
+    from .archiv import Archiv
     from .planer import Planer
     from .waechter import Waechter
 
@@ -27,6 +28,7 @@ class MovaDaten:
     coordinator: MovaVacuumCardCoordinator
     planer: Planer
     waechter: Waechter
+    archiv: Archiv
 
 
 type MovaVacuumCardConfigEntry = ConfigEntry[MovaDaten]

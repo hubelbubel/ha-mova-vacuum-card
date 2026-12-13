@@ -21,4 +21,9 @@ async def async_get_config_entry_diagnostics(
         "optionen": dict(entry.options),
         "favoriten": entry.runtime_data.planer.favoriten,
         "plaene": entry.runtime_data.planer.plaene,
+        "archiv": {
+            "laeufe": len(entry.runtime_data.archiv.laeufe),
+            "letzte_laeufe": entry.runtime_data.archiv.laeufe[-5:],
+            "wechsel": entry.runtime_data.archiv.wechsel,
+        },
     }

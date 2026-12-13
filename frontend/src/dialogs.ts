@@ -17,6 +17,8 @@ export interface DialogHost {
   confirm?: string;
   setConfirm(part: string | undefined): void;
   openDevice(): void;
+  /** Seitenleiste „MOVA“ mit diesem Roboter öffnen. */
+  openPanel(tab: "teile" | "statistik"): void;
   /** Im Diagramm angetippte Reinigung (Index in der Liste, älteste zuerst). */
   selectedRun?: number;
   selectRun(index: number | undefined): void;
@@ -30,6 +32,14 @@ function head(host: DialogHost, icon: string, title: UiKey) {
       <ha-icon icon="mdi:close"></ha-icon>
     </button>
   </div>`;
+}
+
+/** Verweis auf die Seitenleiste mit Zeichnungen, Schätzung und mehr Statistik. */
+function panelLink(host: DialogHost, tab: "teile" | "statistik") {
+  return html`<button class="panel-link" @click=${() => host.openPanel(tab)}>
+    <ha-icon icon="mdi:open-in-app"></ha-icon><span>${t(host.hass, "more_in_panel")}</span>
+    <ha-icon icon="mdi:chevron-right"></ha-icon>
+  </button>`;
 }
 
 function partRow(host: DialogHost, p: Part) {
@@ -77,6 +87,7 @@ export function maintenanceDialog(host: DialogHost) {
             <button class="text" @click=${host.openDevice}>${t(host.hass, "open_device")}</button>
           </div>`
         : nothing}
+      ${panelLink(host, "teile")}
     </div>`;
 }
 
@@ -298,6 +309,7 @@ export function statsDialog(host: DialogHost) {
               })}
             </div>`
         : nothing}
+      ${panelLink(host, "statistik")}
     </div>`;
 }
 
@@ -401,6 +413,21 @@ export const dialogStyles = css`
   button.text.danger {
     color: var(--error-color, #db4437);
     background: color-mix(in srgb, var(--error-color, #db4437) 12%, transparent);
+  }
+  .panel-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary-text-color) 5%, transparent);
+    color: var(--mvc-accent);
+    font-weight: 500;
+    text-align: left;
+  }
+  .panel-link span {
+    flex: 1;
   }
   .dlg-note {
     display: flex;

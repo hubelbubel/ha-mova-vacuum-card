@@ -337,6 +337,7 @@ export class MovaVacuumCard extends LitElement {
       confirm: this._confirmReset,
       setConfirm: (part) => (this._confirmReset = part),
       openDevice: () => this._openDevice(),
+      openPanel: (tab) => this._navigate(`/mova-vacuum?sauger=${encodeURIComponent(this._config!.entity)}&tab=${tab}`),
       selectedRun: this._selectedRun,
       selectRun: (i) => (this._selectedRun = i),
     };
@@ -490,9 +491,12 @@ export class MovaVacuumCard extends LitElement {
 
   private _openDevice(): void {
     const device = this.hass?.entities?.[this._config!.entity]?.device_id;
-    if (!device) return;
+    if (device) this._navigate(`/config/devices/device/${device}`);
+  }
+
+  private _navigate(path: string): void {
     this._dialog = undefined;
-    history.pushState(null, "", `/config/devices/device/${device}`);
+    history.pushState(null, "", path);
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 

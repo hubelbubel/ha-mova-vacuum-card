@@ -152,3 +152,28 @@ export function candidates(hass: Hass): string[] {
     .filter((id) => id.startsWith("vacuum."))
     .sort((a, b) => Number(`camera.${objectId(b)}_map` in hass.states) - Number(`camera.${objectId(a)}_map` in hass.states));
 }
+
+export interface RobotEntry {
+  vacuum: string;
+  name: string;
+  /** In der Integration eingerichtet (es gibt ihren Sensor „Favoriten“ mit `sauger`). */
+  configured: boolean;
+}
+
+/** Roboter für die Seitenleiste: eingerichtete zuerst, dann weitere des Add-ons (mit Kartenkamera). */
+export function robotList(hass: Hass): RobotEntry[] {
+  const configured = new Set<string>();
+  for (const s of Object.values(hass.states)) {
+    const v = s.attributes?.sauger;
+    if (s.entity_id.startsWith("sensor.") && typeof v === "string" && "favoriten" in s.attributes && v in hass.states) {
+      configured.add(v);
+    }
+  }
+  const others = candidates(hass).filter((v) => !configured.has(v) && `camera.${objectId(v)}_map` in hass.states);
+  const name = (v: string) => String(hass.states[v]?.attributes?.friendly_name ?? objectId(v));
+  const byName = (a: string, b: string) => name(a).localeCompare(name(b));
+  return [
+    ...[...configured].sort(byName).map((vacuum) => ({ vacuum, name: name(vacuum), configured: true })),
+    ...others.sort(byName).map((vacuum) => ({ vacuum, name: name(vacuum), configured: false })),
+  ];
+}

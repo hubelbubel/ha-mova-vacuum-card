@@ -196,6 +196,92 @@
       "scroll": "mova-vacuum-card .plans"
     },
     {
+      "name": "handy-seitenleiste-teile",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-teile-2",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "size": [
+        390,
+        844
+      ],
+      "scroll": "mova-vacuum-panel .part[data-part='main_brush']"
+    },
+    {
+      "name": "handy-seitenleiste-zuruecksetzen",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-panel .part[data-part='filter'] .reset"
+      ]
+    },
+    {
+      "name": "tablet-seitenleiste-teile",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "size": [
+        820,
+        1180
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-einstellungen",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-nicht-stoeren",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "size": [
+        390,
+        844
+      ],
+      "scroll": "mova-vacuum-panel [data-group='akku']"
+    },
+    {
+      "name": "tablet-seitenleiste-einstellungen",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "size": [
+        820,
+        1180
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-e30",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e30_ultra&tab=teile",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-statistik",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-dunkel",
+      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true
+    },
+    {
       "name": "handy-reinigt",
       "path": "/mova-sauger/sauger",
       "size": [
@@ -223,6 +309,18 @@
       "click": [
         "mova-vacuum-card button[data-dialog='maintenance']"
       ]
+    },
+    {
+      "name": "handy-wartung-seitenleiste",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card button[data-dialog='maintenance']"
+      ],
+      "scroll": "mova-vacuum-card .panel-link"
     },
     {
       "name": "handy-wartung-e30",

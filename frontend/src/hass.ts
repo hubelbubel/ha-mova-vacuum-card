@@ -13,6 +13,8 @@ export interface HassEntityRegistryDisplayEntry {
   device_id?: string;
   platform?: string;
   hidden?: boolean;
+  entity_category?: "config" | "diagnostic" | null;
+  name?: string | null;
 }
 
 export interface Hass {
@@ -21,7 +23,10 @@ export interface Hass {
   language?: string;
   locale?: { language: string };
   themes?: { darkMode?: boolean };
+  /** Seitenleiste immer ausgeblendet: Das Panel zeigt dann selbst den Menüknopf. */
+  dockedSidebar?: "docked" | "always_hidden" | "auto";
   callService(domain: string, service: string, data?: Record<string, unknown>, target?: Record<string, unknown>): Promise<unknown>;
+  callWS?<T>(msg: Record<string, unknown>): Promise<T>;
   hassUrl?(path?: string): string;
 }
 

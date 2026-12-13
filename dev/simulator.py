@@ -78,6 +78,20 @@ SENSORS: dict[str, tuple[str, str | None, str | None, str | None]] = {
     "schedules": ("Schedules", None, None, None),
     "shortcuts": ("Shortcuts", None, None, None),
 }
+# Weitere Teile wie in station.py des Add-ons: Teil -> (Name, Schlüssel der Sensoren, Lebensdauer in h).
+# Es gibt sie nur, wenn der Roboter sie meldet (Werte in neuer_roboter).
+TEILE: dict[str, tuple[str, str, int]] = {
+    "mop_pad": ("Mop Pad", "mop_pad", 80),
+    "silver_ion": ("Silver Ion", "silver_ion", 365),
+    "tank_filter": ("Tank Filter", "tank_filter", 150),
+    "squeegee": ("Squeegee", "squeegee", 300),
+    "detergent": ("Detergent", "detergent", 60),
+    "dirty_water_channel": ("Dirty Water Channel", "dirty_water_channel_dirty", 30),
+    "deodorizer": ("Deodorizer", "deodorizer", 180),
+    "water_outlet_filter": ("Water Outlet Filter", "water_outlet_filter_dirty", 60),
+}
+# Lebensdauer der Grundteile in h, für das Zurücksetzen.
+LEBENSDAUER = {"main_brush": 300, "side_brush": 200, "filter": 150, "sensor": 30, "wheel": 30}
 SELECTS: dict[str, tuple[str, list[str]]] = {
     "cleangenius": ("CleanGenius", ["off", "routine_cleaning", "deep_cleaning"]),
     "cleaning_mode": (
@@ -96,16 +110,48 @@ SELECTS: dict[str, tuple[str, list[str]]] = {
     "drying_time": ("Drying Time", ["1h", "2h", "3h", "4h"]),
     "washing_mode": ("Washing Mode", ["light", "standard", "deep", "ultra_washing"]),
     "water_temperature": ("Water Temperature", ["normal", "mild", "warm", "hot"]),
+    "carpet_cleaning": ("Carpet Cleaning", ["avoidance", "adaptation", "remove_mop", "cross"]),
+    "self_clean_frequency": (
+        "Self-Clean Frequency",
+        ["by_area", "by_time", "by_room", "intelligent"],
+    ),
+    "battery_charge_level": ("Battery Charge Level", ["80%", "90%", "100%"]),
+    "auto_lds_coverage": ("Auto LDS Coverage", ["off", "security", "extreme"]),
 }
+# Steuert die Karte selbst; alle anderen Auswahlen, Schalter, Zahlen und Texte sind Einstellungen
+# (entity_category config wie in settings.py des Add-ons).
+KARTE = {"cleangenius", "cleaning_mode", "suction_level", "mop_pad_humidity", "max_suction_power"}
 SWITCHES = {
     "auto_mount_mop": "Auto Mop Mounting",
     "max_suction_power": "Max Suction Power",
     "customized_cleaning": "Customized Cleaning",
     "child_lock": "Child Lock",
-    "dnd": "DND",
+    "dnd": "Do Not Disturb",
     "carpet_boost": "Carpet Boost",
+    "resume_cleaning": "Resume Cleaning",
+    "side_reach": "Side Reach",
+    "intensive_carpet_cleaning": "Intensive Carpet Cleaning",
+    "obstacle_avoidance": "Obstacle Avoidance",
+    "ai_obstacle_detection": "AI Obstacle Detection",
+    "ai_pet_detection": "AI Pet Detection",
+    "self_clean_enabled": "Self-Clean",
+    "auto_drying": "Auto Drying",
+    "hot_washing": "Hot Washing",
+    "off_peak_charging": "Off-Peak Charging",
+    "voice_assistant": "Voice Assistant",
 }
-NUMBERS = {"volume": ("Volume", 0, 100, 1), "wetness_level": ("Wetness Level", 1, 32, 1)}
+NUMBERS = {
+    "volume": ("Volume", 0, 100, 1, "%"),
+    "wetness_level": ("Wetness Level", 1, 32, 1, None),
+    "self_clean_area": ("Self-Clean Area", 10, 35, 1, "m²"),
+    "auto_empty_area": ("Auto Empty Area", 5, 15, 1, "m²"),
+}
+TEXTS = {
+    "dnd_start": "DND Start",
+    "dnd_end": "DND End",
+    "off_peak_charging_start": "Off-Peak Charging Start",
+    "off_peak_charging_end": "Off-Peak Charging End",
+}
 BUTTONS = {
     "start_auto_empty": "Start Auto Empty",
     "self_clean": "Self Clean",
@@ -147,6 +193,8 @@ class Roboter:
     auswahl: dict[str, str] = field(default_factory=dict)
     schalter: dict[str, bool] = field(default_factory=dict)
     zahlen: dict[str, int] = field(default_factory=dict)
+    texte: dict[str, str] = field(default_factory=dict)
+    teile: dict[str, tuple[int, int]] = field(default_factory=dict)  # Teil -> (%, h)
     vacuum: str = "docked"
     pose: dict[str, int] = field(default_factory=dict)
     bahn: list[tuple[int, int, int]] = field(default_factory=list)  # x, y, Raum-ID (0 = Heimweg)
@@ -175,8 +223,10 @@ def neuer_roboter(
     mittel: bool,
     resets: bool = True,
     frischwasser: str = "installed",
+    teile: dict[str, tuple[int, int]] | None = None,
 ) -> Roboter:
     r = Roboter(did, name, wohnung, mittel, resets)
+    r.teile = teile or {}
     r.pose = kb.station_mm(wohnung)
     r.sensoren = {
         "state": "charging_completed",
@@ -238,8 +288,31 @@ def neuer_roboter(
         "child_lock": False,
         "dnd": True,
         "carpet_boost": True,
+        "resume_cleaning": True,
+        "side_reach": mittel,
+        "intensive_carpet_cleaning": False,
+        "obstacle_avoidance": True,
+        "ai_obstacle_detection": True,
+        "ai_pet_detection": False,
+        "self_clean_enabled": True,
+        "auto_drying": True,
+        "hot_washing": mittel,
+        "off_peak_charging": False,
+        "voice_assistant": False,
     }
-    r.zahlen = {"volume": 60, "wetness_level": 16}
+    r.auswahl |= {
+        "carpet_cleaning": "adaptation",
+        "self_clean_frequency": "by_area",
+        "battery_charge_level": "100%",
+        "auto_lds_coverage": "security",
+    }
+    r.zahlen = {"volume": 60, "wetness_level": 16, "self_clean_area": 20, "auto_empty_area": 10}
+    r.texte = {
+        "dnd_start": "22:00",
+        "dnd_end": "07:30",
+        "off_peak_charging_start": "23:00",
+        "off_peak_charging_end": "06:00",
+    }
     jetzt = time.time()
     verlauf = {}
     arten = ["Cleaning", "Room cleaning", "Room cleaning", "Zone cleaning", "Cleaning"]
@@ -307,7 +380,22 @@ def stationsproblem(r: Roboter) -> str | None:
 
 
 ROBOTER = [
-    neuer_roboter("1000000001", "MOVA E40 Ultra", wohnung=kb.EG, mittel=True),
+    neuer_roboter(
+        "1000000001",
+        "MOVA E40 Ultra",
+        wohnung=kb.EG,
+        mittel=True,
+        teile={
+            "mop_pad": (17, 14),
+            "silver_ion": (64, 233),
+            "tank_filter": (38, 57),
+            "squeegee": (91, 273),
+            "detergent": (22, 13),
+            "dirty_water_channel": (3, 1),
+            "deodorizer": (55, 99),
+            "water_outlet_filter": (80, 48),
+        },
+    ),
     # Der E30 zeigt die Knöpfe zum Zurücksetzen deaktiviert (wie im Add-on) und wenig Frischwasser.
     neuer_roboter(
         "1000000002",
@@ -316,6 +404,7 @@ ROBOTER = [
         mittel=False,
         resets=False,
         frischwasser="low_water",
+        teile={"mop_pad": (46, 37), "dirty_water_channel": (70, 21)},
     ),
 ]
 
@@ -364,6 +453,27 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
             if value:
                 cfg[key] = value
         add("sensor", suffix, cfg)
+    for teil, (name, key, _) in TEILE.items():
+        if teil not in r.teile:
+            continue
+        for suffix, title, unit, dclass in (
+            (f"{key}_left", name, "%", None),
+            (f"{key}_time_left", f"{name} Time Left", "h", "duration"),
+        ):
+            cfg = {"name": title, "state_topic": f"{r.base}/sensor/{suffix}/state"}
+            cfg |= {"unit_of_measurement": unit} | ({"device_class": dclass} if dclass else {})
+            add("sensor", suffix, cfg)
+        add(
+            "button",
+            f"reset_{teil}",
+            {
+                "name": f"Reset {name}",
+                "command_topic": f"{r.base}/button/reset_{teil}/press",
+                "payload_press": "press",
+                "entity_category": "config",
+                "enabled_by_default": r.resets_aktiv,
+            },
+        )
     add(
         "vacuum",
         "vacuum",
@@ -387,6 +497,10 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
             ],
         },
     )
+
+    def einstellung(suffix: str) -> dict[str, Any]:
+        return {} if suffix in KARTE else {"entity_category": "config"}
+
     for suffix, (name, options) in SELECTS.items():
         add(
             "select",
@@ -396,6 +510,7 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
                 "options": options,
                 "state_topic": f"{r.base}/select/{suffix}/state",
                 "command_topic": f"{r.base}/select/{suffix}/set",
+                **einstellung(suffix),
             },
         )
     for suffix, name in SWITCHES.items():
@@ -408,6 +523,21 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
                 "command_topic": f"{r.base}/switch/{suffix}/set",
                 "payload_on": "on",
                 "payload_off": "off",
+                **einstellung(suffix),
+            },
+        )
+    for suffix, name in TEXTS.items():
+        add(
+            "text",
+            suffix,
+            {
+                "name": name,
+                "state_topic": f"{r.base}/text/{suffix}/state",
+                "command_topic": f"{r.base}/text/{suffix}/set",
+                "pattern": r"^([01]\d|2[0-3]):[0-5]\d$",
+                "min": 5,
+                "max": 5,
+                "entity_category": "config",
             },
         )
     if r.reinigungsmittel:
@@ -420,9 +550,10 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
                 "command_topic": f"{r.base}/switch/detergent_a/set",
                 "payload_on": "on",
                 "payload_off": "off",
+                "entity_category": "config",
             },
         )
-    for suffix, (name, lo, hi, step) in NUMBERS.items():
+    for suffix, (name, lo, hi, step, unit) in NUMBERS.items():
         add(
             "number",
             suffix,
@@ -431,8 +562,11 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
                 "min": lo,
                 "max": hi,
                 "step": step,
+                "mode": "box" if suffix == "wetness_level" else "slider",
                 "state_topic": f"{r.base}/number/{suffix}/state",
                 "command_topic": f"{r.base}/number/{suffix}/set",
+                "entity_category": "config",
+                **({"unit_of_measurement": unit} if unit else {}),
             },
         )
     for suffix, name in BUTTONS.items():
@@ -556,6 +690,15 @@ class Sim:
         for suffix, value in r.zahlen.items():
             self.pub(f"{r.base}/number/{suffix}/state", value)
             self.verfuegbar(r, suffix, True)
+        for suffix, text in r.texte.items():
+            self.pub(f"{r.base}/text/{suffix}/state", text)
+            self.verfuegbar(r, suffix, True)
+        for teil, (prozent, stunden) in r.teile.items():
+            key = TEILE[teil][1]
+            for suffix, value in ((f"{key}_left", prozent), (f"{key}_time_left", stunden)):
+                self.pub(f"{r.base}/sensor/{suffix}/state", value)
+                self.verfuegbar(r, suffix, True)
+            self.verfuegbar(r, f"reset_{teil}", True)
         for suffix in BUTTONS:
             self.verfuegbar(r, suffix, suffix != "skip_current_area" or r.vacuum == "cleaning")
         problem = stationsproblem(r)
@@ -632,6 +775,8 @@ class Sim:
             r.schalter[teile[1]] = text == "on"
         elif teile[0] == "number":
             r.zahlen[teile[1]] = int(float(text))
+        elif teile[0] == "text" and teile[1] in r.texte:
+            r.texte[teile[1]] = text
         elif teile[0] == "button":
             self.knopf(r, teile[1])
         elif teile[:2] == ["vacuum", "command"]:
@@ -668,6 +813,9 @@ class Sim:
             key = {"sensor": "sensor_dirty", "wheel": "wheel_dirty"}.get(teil, teil)
             if f"{key}_left" in r.sensoren:
                 r.sensoren[f"{key}_left"] = 100
+                r.sensoren[f"{key}_time_left"] = LEBENSDAUER.get(teil, 100)
+            if teil in r.teile:
+                r.teile[teil] = (100, TEILE[teil][2])
             if teil == "antiscalant":
                 r.sensoren["antiscalant"] = 100
         elif suffix == "self_clean":
@@ -744,7 +892,9 @@ class Sim:
             "multiple_cleaning_time": 1,
             "pet": False,
         }
-        r.sensoren["cleaning_history"] = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(jetzt))
+        r.sensoren["cleaning_history"] = time.strftime(
+            "%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(jetzt)
+        )
         r.start_zeit = 0
 
     def heimweg(self, r: Roboter) -> None:

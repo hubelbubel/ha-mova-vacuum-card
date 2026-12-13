@@ -155,8 +155,10 @@ entity: vacuum.mova_v50_ultra
 | 1 ✓ | Kopf mit Status und Akku, Karte mit Räumen, Roboter und Station, Modus, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station, Raumauswahl mit ×1–3, Fortschritt, Fehlerbanner | Alltag ohne App möglich, erste Beta |
 | 2 ✓ | Zonen aufziehen, Punkt anfahren, Spot; Wartungs-Dialog mit Zurücksetzen; Stations-Dialog | |
 | 3 ✓ | Statistik-Dialog mit Verlauf und Diagrammen | |
-| 4a (0.5.0b1) | Benachrichtigungen (Optionen der Integration); Favoriten und „Planen für“ (Speicher und Zeitsteuerung in der Integration, Aktionen, Bedienung in der Karte) | |
-| 4b | Seitenleiste „MOVA“ (nur Admins): Geräteeinstellungen und Nicht stören, dann Raumeinstellungen und Reihenfolge über die Add-on-API | volle App-Abdeckung |
+| 4a (0.5.0b1) ✓ | Benachrichtigungen (Optionen der Integration); Favoriten und „Planen für“ (Speicher und Zeitsteuerung in der Integration, Aktionen, Bedienung in der Karte) | |
+| 4b (0.6.0b1) | Seitenleiste „MOVA“ für alle: Verbrauchsteile mit eigenen Zeichnungen, Schätzung und „zuletzt gewechselt“; Geräteeinstellungen nach Themen mit Nicht stören (über die Entitäten, für beide Roboter); Archiv der Läufe, Räume und Teilewechsel beginnt zu sammeln | |
+| 4c (0.6.0b2) | Statistik der Seitenleiste: Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Diagramme aus dem Archiv, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | |
+| 5 (0.7.0b1) | Raumeinstellungen und Reihenfolge über die Add-on-API (nur für den ersten Roboter einer Instanz, siehe Grenzen) | volle App-Abdeckung |
 
 Jede Phase endet mit Screenshots an dich und einer Beta (`0.x.0b1`), die du an der Anlage prüfst.
 
@@ -167,7 +169,9 @@ Jede Phase endet mit Screenshots an dich und einer Beta (`0.x.0b1`), die du an d
 | Aufbau | Integration mit eingebauter Karte, Domain `mova_vacuum_card`, Name „MOVA Vacuum Card“ |
 | Wiederholungen je Raum | ein Wert für alle gewählten Räume |
 | Gerät | wird je Karte hinterlegt (`entity: vacuum.…`); je Roboter ein Eintrag der Integration mit eigener Add-on-Adresse |
-| Roboter | MOVA E40 Ultra (mit Reinigungsmittelfach) und MOVA E30 Ultra, je eine Add-on-Instanz |
+| Roboter | MOVA E40 Ultra (mit Reinigungsmittelfach) und MOVA E30 Ultra, in einer Add-on-Instanz (`extra_robots`) |
 | Kamera | keine; Live-Bild, Fotos und Fernsteuerung entfallen |
 | Bedienen und Einrichten (13.12.2026) | Karte zum Bedienen, Seitenleiste zum Einrichten, Benachrichtigungen im „Konfigurieren“-Dialog |
 | Zeitpläne, Kurzbefehle der App (13.12.2026) | gestrichen; stattdessen Favoriten und einmaliges Planen in Home Assistant |
+| Seitenleiste (13.12.2026) | für alle Benutzer; beide Roboter laufen in einer Add-on-Instanz, deshalb Einstellungen nur über Entitäten (weitere Nicht-stören-Zeiträume und Raumeinstellungen bräuchten die API, die nur den ersten Roboter kennt) |
+| Bilder der Teile (13.12.2026) | eigene schematische Zeichnungen, keine Fotos des Herstellers |

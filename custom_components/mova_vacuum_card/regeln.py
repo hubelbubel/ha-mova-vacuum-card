@@ -233,3 +233,63 @@ def menschlich(key: str) -> str:
     """`wheel_stuck` → `Wheel stuck`, für Codes ohne Übersetzung."""
     text = key.replace("_", " ").strip()
     return text[:1].upper() + text[1:]
+
+
+# Archiv
+
+WECHSEL_SPRUNG = 20
+"""Steigt ein Teil um so viele Prozentpunkte auf mindestens WECHSEL_MIN, gilt es als gewechselt."""
+WECHSEL_MIN = 90
+
+
+def archiv_lauf(v: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Eintrag des Verlaufs als Lauf fürs Archiv; None, wenn er keine Startzeit hat."""
+    if not isinstance(v, Mapping) or not isinstance(v.get("timestamp"), (int, float)):
+        return None
+    out: dict[str, Any] = {
+        "start": round(float(v["timestamp"]), 1),
+        "minuten": _zahl(v.get("cleaning_time")),
+        "flaeche": _zahl(v.get("cleaned_area")),
+        "fertig": bool(v.get("completed", True)),
+        "art": str(v.get("status") or ""),
+        "verfahren": str(v.get("cleanup_method") or ""),
+    }
+    if isinstance(v.get("multiple_cleaning_time"), int) and v["multiple_cleaning_time"] > 1:
+        out["durchgaenge"] = v["multiple_cleaning_time"]
+    gesperrt = v.get("blocked_rooms")
+    if isinstance(gesperrt, Mapping) and gesperrt:
+        out["gesperrt"] = sorted(str(k) for k in gesperrt)
+    return out
+
+
+def archiv_laeufe(attributes: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Alle Läufe aus den Attributen des Verlaufs, älteste zuerst."""
+    laeufe = [lauf for v in attributes.values() if (lauf := archiv_lauf(v)) is not None]
+    return sorted(laeufe, key=lambda lauf: lauf["start"])
+
+
+def gewechselt(alt: str | None, neu: str | None) -> bool:
+    """True, wenn ein Verbrauchsteil gerade zurückgesetzt wurde (Sprung nach oben)."""
+    a, n = prozent(alt), prozent(neu)
+    return a is not None and n is not None and n >= WECHSEL_MIN and n - a >= WECHSEL_SPRUNG
+
+
+def raum_ids(value: Any) -> set[int]:
+    """Segmente aus einem Kartenattribut (Liste von Zahlen)."""
+    if not isinstance(value, (list, tuple)):
+        return set()
+    return {int(v) for v in value if isinstance(v, int) and not isinstance(v, bool)}
+
+
+def raumnamen(rooms: Any) -> dict[str, str]:
+    """Namen der Räume aus dem Kartenattribut `rooms` (dict oder Liste von Räumen)."""
+    werte = (
+        rooms.values() if isinstance(rooms, Mapping) else rooms if isinstance(rooms, list) else []
+    )
+    out: dict[str, str] = {}
+    for r in werte:
+        if isinstance(r, Mapping) and isinstance(r.get("room_id"), int):
+            name = r.get("custom_name") or r.get("name")
+            if name:
+                out[str(r["room_id"])] = str(name)
+    return out

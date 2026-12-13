@@ -1,5 +1,16 @@
 # Änderungen
 
+## 0.6.0b1 – 13.12.2026
+
+- Neue Seitenleiste „MOVA“ für alle Benutzer, mit beiden Robotern zum Umschalten.
+- Verbrauchsteile mit Zeichnung: Zu jedem Teil zeigt eine Skizze von Roboter (unten oder oben) oder Station, wo es sitzt. Dazu Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein kurzer Hinweis und der Knopf „Gewechselt“, „Gereinigt“ oder „Nachgefüllt“ mit Rückfrage.
+- Schätzung „Fällig etwa am …“ aus den Reinigungen der letzten 30 Tage, und „Zuletzt gewechselt am …“, sobald die Integration einen Wechsel gesehen hat.
+- Station auf einen Blick: Frischwasser, Schmutzwasser, Staubbeutel und Reinigungsmittel mit Zeichnung und Zustand.
+- Geräteeinstellungen nach Themen (Reinigung, Teppich, Hindernisse und KI, Station, Nicht stören, Akku und Laden, Roboter), jeweils mit einem Satz Erklärung. Schalter, Auswahl, Schieberegler und Uhrzeit wirken sofort.
+- Nicht stören: an/aus und Zeitraum (von – bis); ebenso der Zeitraum für Laden außerhalb der Spitzenzeit.
+- Archiv: Die Integration sammelt ab jetzt jede Reinigung (auch über die 20 des Add-ons hinaus), die gereinigten Räume und Teilewechsel. Die Statistik der Seitenleiste zeigt vorerst Summen und den Stand des Archivs; Auswertungen folgen.
+- In der Karte führen Wartung und Statistik über „Mehr in der Seitenleiste“ direkt zur Seitenleiste.
+
 ## 0.5.0b1 – 13.12.2026
 
 - Favoriten: Die aktuelle Auswahl (Räume, Zone oder Punkt, Modus, Saugkraft, Wasser, Durchgänge) unter einem Namen speichern. Die Favoriten stehen als Sterne unter den Räumen; Antippen zeigt Starten, Planen und Löschen.
