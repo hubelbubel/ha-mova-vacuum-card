@@ -7,7 +7,9 @@ Integration aus diesem Repo starten, Onboarding per API, Einrichtungen per Confi
 speichern, dann mit Playwright angemeldet die Seiten aus dev/sandbox.json fotografieren.
 Ein Bild kann vorher Knöpfe drücken (`press`: Liste von [Domain, Dienst, Daten]) und
 Elemente anklicken (`click`: CSS-Selektoren, auch durch Shadow-DOM); `full_page` nimmt die
-ganze Seite auf.
+ganze Seite auf. Ein Eintrag in `flows` kann danach Optionen setzen (`options`: Eingaben des
+Options-Flows), `calls` ruft vor den Bildern Dienste auf (`zeitpunkt_in_min` wird zu einer Zeit
+ab jetzt), `configuration` ergänzt die configuration.yaml, `scroll` rollt ein Element ins Bild, `tap` tippt auf Koordinaten.
 
 Aufruf (im Hauptordner, in der .venv):  python dev/ha_sandbox.py /tmp/ha-shots
 Mit --offen bleibt HA nach den Screenshots laufen (http://127.0.0.1:8123, claude / sandkasten).
@@ -128,6 +130,24 @@ def run_flow(domain: str, steps: list[dict[str, Any]], token: str) -> dict[str, 
     return result
 
 
+def run_options(entry_id: str, data: dict[str, Any], token: str) -> None:
+    """Setzt die Optionen eines Eintrags über den Options-Flow."""
+    result = http("POST", "/api/config/config_entries/options/flow", {"handler": entry_id}, token)
+    result = http(
+        "POST", f"/api/config/config_entries/options/flow/{result['flow_id']}", data, token
+    )
+    if result.get("type") != "create_entry":
+        raise SystemExit(f"Optionen nicht gesetzt: {result}")
+
+
+def call(domain: str, service: str, data: dict[str, Any], token: str) -> None:
+    data = dict(data)
+    if (minuten := data.pop("zeitpunkt_in_min", None)) is not None:
+        zeit = time.gmtime(time.time() + float(minuten) * 60)
+        data["zeitpunkt"] = time.strftime("%Y-%m-%dT%H:%M:00+00:00", zeit)
+    http("POST", f"/api/services/{domain}/{service}", data, token)
+
+
 def wait_entity(entity_id: str, token: str, timeout: float = 120) -> None:
     start = time.monotonic()
     while time.monotonic() - start < timeout:
@@ -199,7 +219,10 @@ def screenshots(cfg: dict[str, Any], tokens: dict[str, Any], out: Path) -> list[
         for shot in cfg["shots"]:
             width, height = shot.get("size", [390, 844])
             context = browser.new_context(
-                viewport={"width": width, "height": height}, device_scale_factor=2, locale="de-DE"
+                viewport={"width": width, "height": height},
+                device_scale_factor=2,
+                locale="de-DE",
+                timezone_id="Europe/Berlin",
             )
             context.add_init_script(f"localStorage.setItem('hassTokens', {json.dumps(stored)});")
             if shot.get("dark"):
@@ -215,6 +238,12 @@ def screenshots(cfg: dict[str, Any], tokens: dict[str, Any], out: Path) -> list[
             for selector in shot.get("click", []):
                 page.locator(selector).first.click()
                 page.wait_for_timeout(800)
+            for x, y in shot.get("tap", []):
+                page.mouse.click(x, y)
+                page.wait_for_timeout(1500)
+            if target := shot.get("scroll"):
+                page.locator(target).first.scroll_into_view_if_needed()
+                page.wait_for_timeout(500)
             page.screenshot(
                 path=str(out / f"{shot['name']}.png"), full_page=shot.get("full_page", False)
             )
@@ -245,6 +274,7 @@ def main() -> int:
         "  currency: EUR\n  country: DE\n  language: de\n"
         "frontend:\nconfig:\n"
         f"logger:\n  default: warning\n  logs:\n    custom_components.{domain}: debug\n"
+        + cfg.get("configuration", "")
     )
 
     procs: list[subprocess.Popen[bytes]] = []
@@ -270,8 +300,12 @@ def main() -> int:
                 wait_entity(wait, tokens["access_token"])
             entry = run_flow(flow["domain"], flow["steps"], tokens["access_token"])
             print(f"Eingerichtet: {entry['title']}")
+            if options := flow.get("options"):
+                run_options(entry["result"]["entry_id"], options, tokens["access_token"])
         if dashboard := cfg.get("dashboard"):
             save_dashboard(dashboard, tokens["access_token"])
+        for domain_, service, data in cfg.get("calls", []):
+            call(domain_, service, data, tokens["access_token"])
         time.sleep(cfg.get("settle_s", 5))
         errors = screenshots(cfg, tokens, out)
         problems = [

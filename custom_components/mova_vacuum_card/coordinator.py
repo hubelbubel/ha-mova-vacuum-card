@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import logging
+from typing import TYPE_CHECKING
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -11,9 +13,23 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .const import DOMAIN, SCAN_INTERVAL
 from .geraet import AddonApi, AddonFehler, AddonStatus
 
+if TYPE_CHECKING:
+    from .planer import Planer
+    from .waechter import Waechter
+
 _LOGGER = logging.getLogger(__name__)
 
-type MovaVacuumCardConfigEntry = ConfigEntry[MovaVacuumCardCoordinator]
+
+@dataclass
+class MovaDaten:
+    """Laufzeitdaten eines Eintrags."""
+
+    coordinator: MovaVacuumCardCoordinator
+    planer: Planer
+    waechter: Waechter
+
+
+type MovaVacuumCardConfigEntry = ConfigEntry[MovaDaten]
 
 
 class MovaVacuumCardCoordinator(DataUpdateCoordinator[AddonStatus]):

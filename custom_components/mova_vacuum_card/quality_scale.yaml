@@ -1,24 +1,18 @@
 # Selbsteinschätzung. Die Doku-Regeln beziehen sich auf die README (keine Seite auf home-assistant.io).
 rules:
   # Bronze
-  action-setup:
-    status: exempt
-    comment: Noch keine eigenen Aktionen (kommen in Phase 4).
+  action-setup: done
   appropriate-polling: done
   brands: done
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done
   dependency-transparency: done
-  docs-actions:
-    status: exempt
-    comment: Noch keine eigenen Aktionen.
+  docs-actions: done
   docs-high-level-description: done
   docs-installation-instructions: done
   docs-removal-instructions: done
-  entity-event-setup:
-    status: exempt
-    comment: Nur CoordinatorEntity, keine eigenen Abonnements.
+  entity-event-setup: done
   entity-unique-id: done
   has-entity-name: done
   runtime-data: done
@@ -28,9 +22,7 @@ rules:
   # Silber
   action-exceptions: done
   config-entry-unloading: done
-  docs-configuration-parameters:
-    status: exempt
-    comment: Kein Optionsfluss.
+  docs-configuration-parameters: done
   docs-installation-parameters: done
   entity-unavailable: done
   integration-owner: done
@@ -65,7 +57,7 @@ rules:
   entity-device-class: done
   entity-disabled-by-default:
     status: exempt
-    comment: Nur eine Diagnose-Entität je Eintrag.
+    comment: Die drei Entitäten braucht die Karte.
   entity-translations: done
   exception-translations: done
   icon-translations: done

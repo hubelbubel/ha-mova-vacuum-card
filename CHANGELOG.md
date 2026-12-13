@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.5.0b1 – 13.12.2026
+
+- Favoriten: Die aktuelle Auswahl (Räume, Zone oder Punkt, Modus, Saugkraft, Wasser, Durchgänge) unter einem Namen speichern. Die Favoriten stehen als Sterne unter den Räumen; Antippen zeigt Starten, Planen und Löschen.
+- Planen: Neben „Starten“ öffnet das Kalender-Symbol Datum und Uhrzeit (mit „+1 Std.“, „+3 Std.“, „Morgen 09:00“). Der Lauf startet einmal zu dieser Zeit mit den Einstellungen von jetzt, auch wenn das Dashboard geschlossen ist und nach einem Neustart von Home Assistant. Geplante Läufe stehen unter den Knöpfen und lassen sich löschen.
+- Ist der Roboter zum geplanten Zeitpunkt beschäftigt, entfällt der Lauf (mit Meldung).
+- Benachrichtigungen (Integration → Zahnrad „Konfigurieren“): Ziel wählen, etwa die Companion-App, und die Ereignisse: Reinigung fertig oder abgebrochen (mit Fläche und Dauer), Fehler, Wartung fällig (ab 5 %), Station (Frischwasser, Schmutzwasser, Reinigungsmittel, Staubbeutel), geplanter Lauf, Roboter 10 Minuten nicht erreichbar. Jede Meldung kommt einmal und erst wieder, wenn das Problem zwischendurch behoben war.
+- Neue Aktionen für Automationen: `mova_vacuum_card.starten`, `planen`, `plan_loeschen`, `favorit_speichern`, `favorit_loeschen`.
+- Neue Sensoren je Roboter: „Favoriten“ und „Nächster geplanter Lauf“.
+
 ## 0.4.0 – 10.12.2026
 
 Erste stabile Version. Die Karte ersetzt im Alltag die MOVA-App für Roboter am Add-on MOVA Local (ab 0.3.13, auch mehrere Roboter in einem Add-on).

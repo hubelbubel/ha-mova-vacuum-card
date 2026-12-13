@@ -66,15 +66,71 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Wartung: Verschleißteile in % und Stunden, fällige Teile markiert, Zurücksetzen | vorhanden |
 | Station: Wasser, Staubbeutel, Reinigungsmittel, Mopps; waschen, trocknen, absaugen; Einstellungen | vorhanden |
 | Statistik: Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen | vorhanden |
-| Raumeinstellungen, Zeitpläne, Kurzbefehle, weitere Einstellungen | Phase 4 |
+| Favoriten: Auswahl mit Einstellungen speichern, starten, planen | vorhanden (Beta) |
+| Planen: einmaliger Lauf zu Datum und Uhrzeit, Liste der geplanten Läufe | vorhanden (Beta) |
+| Benachrichtigungen (Integration → Konfigurieren) | vorhanden (Beta) |
+| Seitenleiste: Raumeinstellungen und Reihenfolge, Nicht stören, weitere Einstellungen | geplant |
 
 Der vollständige Plan steht in `PLAN.md`.
+
+### Favoriten und Planen
+
+Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht der Roboter; sie sind deshalb nicht in der MOVA-App zu sehen. Ausgeführt wird zum Startzeitpunkt in Home Assistant: erst die gespeicherten Einstellungen setzen (CleanGenius, Modus, Max, Saugkraft, Wasser), eine Sekunde warten, dann starten.
+
+| Grenze | Wert |
+|---|---|
+| Favoriten je Roboter | 20 |
+| Geplante Läufe je Roboter | 20 |
+| Länge eines Namens | 40 Zeichen |
+| Ein Lauf, den Home Assistant verpasst hat (etwa Neustart), startet noch bis | 15 Minuten später |
+| Kein Start, wenn der Sauger ist | `cleaning`, `paused`, nicht verfügbar |
+
+## Benachrichtigungen
+
+Einstellungen → Geräte & Dienste → MOVA Vacuum Card → Zahnrad beim Roboter. „Senden an“: ein oder mehrere `notify.*`-Dienste, etwa `notify.mobile_app_<handy>` der Companion-App. Leer heißt: keine Meldungen.
+
+| Ereignis | Wann | Beispiel |
+|---|---|---|
+| Reinigung fertig oder abgebrochen | neuer Eintrag im Reinigungsverlauf | „MOVA E40 Ultra: Reinigung fertig – 42 m² in 38 min.“ |
+| Fehler | `binary_sensor.<P>_problem` wird an mit Typ Fehler oder Warnung | „Festgefahren“ |
+| Wartung fällig | ein Verschleißteil fällt von über 5 % auf 5 % oder weniger | „Filter: noch 5 %.“ |
+| Station | Frischwasser fast leer oder fehlt, Schmutzwasser voll, Reinigungsmittel fast leer, Staubbeutel fehlt oder prüfen | „Frischwasser fast leer“ |
+| Geplanter Lauf | gestartet, übersprungen oder verpasst | „Küche, Bad: Der Roboter war beschäftigt …“ |
+| Roboter nicht erreichbar (aus) | Sauger 10 Minuten nicht verfügbar | |
+
+Jede Meldung kommt einmal beim Übergang und erst wieder, wenn der Zustand zwischendurch behoben war. In der Companion-App ersetzt eine neue Meldung zum gleichen Thema die alte.
+
+## Aktionen
+
+Alle mit `sauger: vacuum.…`. Ein Auftrag besteht aus `ziel` (`alles`, `raeume`, `zonen`, `punkt`), `raeume`, `zonen` (`[[x0, y0, x1, y1]]` in mm), `punkt` (`[x, y]`), `wiederholungen` (1–3) und `einstellungen` (ohne: wie gerade am Roboter).
+
+| Aktion | Zweck |
+|---|---|
+| `mova_vacuum_card.starten` | Favorit (`favorit`) oder Auftrag sofort starten |
+| `mova_vacuum_card.planen` | einmal zu `zeitpunkt` starten; gibt die ID des Plans zurück |
+| `mova_vacuum_card.plan_loeschen` | geplanten Lauf löschen (`plan`) |
+| `mova_vacuum_card.favorit_speichern` | Auftrag unter `name` speichern; gleicher Name ersetzt |
+| `mova_vacuum_card.favorit_loeschen` | Favorit löschen (`favorit`) |
+
+```yaml
+action: mova_vacuum_card.starten
+data:
+  sauger: vacuum.mova_e40_ultra
+  ziel: raeume
+  raeume: [3]
+  wiederholungen: 2
+  einstellungen:
+    cleaning_mode: sweeping
+    suction_level: strong
+```
 
 ## Entitäten der Integration
 
 | Entität | Bedeutung |
 |---|---|
 | `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Sauger vom Add-on als verfügbar gemeldet wird (MQTT, je Roboter). Nicht verfügbar, wenn die Add-on-API nicht antwortet (Abfrage jede Minute). |
+| `sensor.add_on_verbindung_<name>_favoriten` | Zahl der Favoriten; die Liste steht im Attribut `favoriten`. |
+| `sensor.add_on_verbindung_<name>_nachster_geplanter_lauf` | Zeit des nächsten geplanten Laufs; alle im Attribut `plaene`. |
 
 ## Bekannte Grenzen
 
@@ -121,4 +177,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.4.0.
+Version 0.5.0b1 (Beta).

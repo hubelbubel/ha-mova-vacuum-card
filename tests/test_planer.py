@@ -1,0 +1,206 @@
+"""Favoriten, Starten und geplante Läufe über die Aktionen, in einem echten Home Assistant."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Any
+from unittest.mock import patch
+
+from freezegun.api import FrozenDateTimeFactory
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.util import dt as dt_util
+import pytest
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_fire_time_changed,
+    async_mock_service,
+)
+
+from custom_components.mova_vacuum_card.const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
+
+from .conftest import VACUUM
+
+FAVORITEN = "sensor.add_on_verbindung_mova_e40_ultra_favoriten"
+NAECHSTER = "sensor.add_on_verbindung_mova_e40_ultra_nachster_geplanter_lauf"
+MODUS = "select.mova_e40_ultra_cleaning_mode"
+SAUGEN = "select.mova_e40_ultra_suction_level"
+
+
+@pytest.fixture(autouse=True)
+def ohne_pause() -> Any:
+    with patch("custom_components.mova_vacuum_card.planer.PAUSE_NACH_EINSTELLUNG", 0):
+        yield
+
+
+@pytest.fixture
+def dienste(hass: HomeAssistant) -> dict[str, list[ServiceCall]]:
+    """Entitäten des Add-ons und mitgeschriebene Aufrufe."""
+    hass.states.async_set(
+        MODUS, "sweeping_and_mopping", {"options": ["sweeping", "mopping", "sweeping_and_mopping"]}
+    )
+    hass.states.async_set(SAUGEN, "standard", {"options": ["quiet", "standard", "strong"]})
+    return {
+        "send_command": async_mock_service(hass, "vacuum", "send_command"),
+        "start": async_mock_service(hass, "vacuum", "start"),
+        "select": async_mock_service(hass, "select", "select_option"),
+        "notify": async_mock_service(hass, "notify", "handy"),
+    }
+
+
+async def _rufen(hass: HomeAssistant, dienst: str, **daten: Any) -> Any:
+    return await hass.services.async_call(
+        DOMAIN,
+        dienst,
+        {"sauger": VACUUM, **daten},
+        blocking=True,
+        return_response=dienst in ("favorit_speichern", "planen"),
+    )
+
+
+async def test_favorit_speichern_starten_loeschen(
+    hass: HomeAssistant, loaded: MockConfigEntry, dienste: dict[str, list[ServiceCall]]
+) -> None:
+    antwort = await _rufen(
+        hass,
+        "favorit_speichern",
+        name="Flur 2× saugen",
+        ziel="raeume",
+        raeume=[4],
+        raumnamen=["Flur"],
+        wiederholungen=2,
+        einstellungen={"cleaning_mode": "sweeping", "suction_level": "standard"},
+    )
+    state = hass.states.get(FAVORITEN)
+    assert state.state == "1"
+    favorit = state.attributes["favoriten"][0]
+    assert favorit["id"] == antwort["favorit"]
+    assert favorit["name"] == "Flur 2× saugen"
+    assert state.attributes["sauger"] == VACUUM
+
+    await _rufen(hass, "starten", favorit=favorit["id"])
+    # Nur der Modus weicht ab; die Saugstärke stimmt schon.
+    assert [c.data for c in dienste["select"]] == [{"entity_id": MODUS, "option": "sweeping"}]
+    assert dienste["send_command"][0].data == {
+        "entity_id": VACUUM,
+        "command": "clean_segment",
+        "params": {"segments": [4], "repeats": 2},
+    }
+
+    # Gleicher Name ersetzt den Favoriten.
+    await _rufen(hass, "favorit_speichern", name="flur 2× SAUGEN", ziel="alles")
+    assert hass.states.get(FAVORITEN).state == "1"
+    await _rufen(hass, "favorit_loeschen", favorit=favorit["id"])
+    assert hass.states.get(FAVORITEN).state == "0"
+    with pytest.raises(ServiceValidationError):
+        await _rufen(hass, "starten", favorit=favorit["id"])
+
+
+async def test_beschaeftigt(
+    hass: HomeAssistant, loaded: MockConfigEntry, dienste: dict[str, list[ServiceCall]]
+) -> None:
+    hass.states.async_set(VACUUM, "cleaning")
+    with pytest.raises(HomeAssistantError) as err:
+        await _rufen(hass, "starten")
+    assert err.value.translation_key == "sauger_beschaeftigt"
+    assert not dienste["start"]
+
+
+async def test_unbekannter_sauger(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(
+            DOMAIN, "starten", {"sauger": "vacuum.anderer"}, blocking=True
+        )
+
+
+async def test_planen_und_ausfuehren(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sauger: str,
+    dienste: dict[str, list[ServiceCall]],
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_ZIELE: ["notify.handy"], CONF_EREIGNISSE: ["plan"]}
+    )
+    await hass.config.async_update(language="de")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    zeit = dt_util.utcnow() + timedelta(hours=2)
+    antwort = await _rufen(
+        hass, "planen", zeitpunkt=zeit.isoformat(), ziel="zonen", zonen=[[0, 0, 1000, 1000]]
+    )
+    state = hass.states.get(NAECHSTER)
+    assert dt_util.parse_datetime(state.state) == zeit.replace(microsecond=0)
+    assert state.attributes["plaene"][0]["id"] == antwort["plan"]
+
+    with pytest.raises(ServiceValidationError):
+        await _rufen(
+            hass, "planen", zeitpunkt=(dt_util.utcnow() - timedelta(minutes=1)).isoformat()
+        )
+
+    freezer.move_to(zeit + timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert dienste["send_command"][0].data["command"] == "clean_zone"
+    assert hass.states.get(NAECHSTER).state == "unknown"
+    assert dienste["notify"][0].data["title"] == "MOVA E40 Ultra: Geplanter Lauf gestartet"
+    assert dienste["notify"][0].data["message"] == "Zone"
+
+
+async def test_plan_uebersprungen_und_geloescht(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sauger: str,
+    dienste: dict[str, list[ServiceCall]],
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, options={CONF_ZIELE: ["notify.handy"]})
+    await hass.config.async_update(language="de")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    jetzt = dt_util.utcnow()
+    eins = await _rufen(
+        hass,
+        "planen",
+        zeitpunkt=(jetzt + timedelta(hours=1)).isoformat(),
+        ziel="raeume",
+        raeume=[1, 2],
+        raumnamen=["Küche", "Bad"],
+    )
+    zwei = await _rufen(hass, "planen", zeitpunkt=(jetzt + timedelta(hours=3)).isoformat())
+    assert [p["id"] for p in hass.states.get(NAECHSTER).attributes["plaene"]] == [
+        eins["plan"],
+        zwei["plan"],
+    ]
+    await _rufen(hass, "plan_loeschen", plan=zwei["plan"])
+
+    hass.states.async_set(VACUUM, "cleaning")
+    freezer.move_to(jetzt + timedelta(hours=1, seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not dienste["send_command"]
+    meldung = dienste["notify"][0].data
+    assert meldung["title"] == "MOVA E40 Ultra: Geplanter Lauf übersprungen"
+    assert meldung["message"].startswith("Küche, Bad:")
+
+    freezer.move_to(jetzt + timedelta(hours=3, seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not dienste["start"]
+
+
+async def test_plan_uebersteht_neustart(
+    hass: HomeAssistant, loaded: MockConfigEntry, dienste: dict[str, list[ServiceCall]]
+) -> None:
+    zeit = dt_util.utcnow() + timedelta(days=1)
+    await _rufen(hass, "planen", zeitpunkt=zeit.isoformat())
+    await _rufen(hass, "favorit_speichern", name="Alles", ziel="alles")
+    assert await hass.config_entries.async_reload(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert len(hass.states.get(NAECHSTER).attributes["plaene"]) == 1
+    assert hass.states.get(FAVORITEN).state == "1"

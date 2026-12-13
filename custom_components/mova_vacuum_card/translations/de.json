@@ -35,6 +35,22 @@
       "unique_id_mismatch": "Das ist ein anderer Sauger als bisher."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Benachrichtigungen",
+        "description": "Meldungen kommen einmal, wenn es passiert, und erst wieder, wenn es zwischendurch behoben war.",
+        "data": {
+          "ziele": "Senden an",
+          "ereignisse": "Melden bei"
+        },
+        "data_description": {
+          "ziele": "Benachrichtigungsdienste, etwa notify.mobile_app_dein_handy (Companion-App). Leer: keine Meldungen.",
+          "ereignisse": "Wartung ab 5 % Restlaufzeit. Nicht erreichbar: nach 10 Minuten ohne Verbindung."
+        }
+      }
+    }
+  },
   "device": {
     "verbindung": {
       "name": "Add-on-Verbindung {name}"
@@ -45,11 +61,373 @@
       "roboter_online": {
         "name": "Roboter verbunden"
       }
+    },
+    "sensor": {
+      "favoriten": {
+        "name": "Favoriten"
+      },
+      "naechster_lauf": {
+        "name": "Nächster geplanter Lauf"
+      }
     }
   },
   "exceptions": {
     "read_failed": {
       "message": "Add-on nicht erreichbar: {error}"
+    },
+    "sauger_unbekannt": {
+      "message": "Für {sauger} ist kein Roboter in MOVA Vacuum Card eingerichtet."
+    },
+    "sauger_beschaeftigt": {
+      "message": "Der Roboter ist gerade beschäftigt ({state})."
+    },
+    "favorit_fehlt": {
+      "message": "Diesen Favoriten gibt es nicht mehr."
+    },
+    "plan_fehlt": {
+      "message": "Diesen geplanten Lauf gibt es nicht mehr."
+    },
+    "zu_viele_favoriten": {
+      "message": "Höchstens {max} Favoriten."
+    },
+    "zu_viele_plaene": {
+      "message": "Höchstens {max} geplante Läufe."
+    },
+    "zeit_vorbei": {
+      "message": "Der Zeitpunkt liegt in der Vergangenheit."
+    },
+    "name_fehlt": {
+      "message": "Der Name fehlt."
+    },
+    "ziel_ungueltig": {
+      "message": "Unbekanntes Ziel."
+    },
+    "raeume_fehlen": {
+      "message": "Keine Räume gewählt."
+    },
+    "zonen_fehlen": {
+      "message": "Keine Zone gezeichnet."
+    },
+    "zu_viele_zonen": {
+      "message": "Höchstens 10 Zonen."
+    },
+    "zone_ungueltig": {
+      "message": "Eine Zone braucht vier Zahlen."
+    },
+    "punkt_fehlt": {
+      "message": "Kein Punkt gesetzt."
+    },
+    "auftrag_ungueltig": {
+      "message": "Der Auftrag ist ungültig."
+    },
+    "meldung_fertig_titel": {
+      "message": "{name}: Reinigung fertig"
+    },
+    "meldung_fertig": {
+      "message": "{flaeche} m² in {minuten} min."
+    },
+    "meldung_abgebrochen_titel": {
+      "message": "{name}: Reinigung abgebrochen"
+    },
+    "meldung_abgebrochen": {
+      "message": "Bis dahin {flaeche} m² in {minuten} min."
+    },
+    "meldung_fehler_titel": {
+      "message": "{name}: Problem"
+    },
+    "meldung_fehler": {
+      "message": "{problem}"
+    },
+    "meldung_wartung_titel": {
+      "message": "{name}: Wartung fällig"
+    },
+    "meldung_wartung": {
+      "message": "{teil}: noch {prozent} %."
+    },
+    "meldung_station_titel": {
+      "message": "{name}: Station"
+    },
+    "meldung_station": {
+      "message": "{problem}"
+    },
+    "meldung_plan_gestartet_titel": {
+      "message": "{name}: Geplanter Lauf gestartet"
+    },
+    "meldung_plan_gestartet": {
+      "message": "{auftrag}"
+    },
+    "meldung_plan_uebersprungen_titel": {
+      "message": "{name}: Geplanter Lauf übersprungen"
+    },
+    "meldung_plan_uebersprungen": {
+      "message": "{auftrag}: Der Roboter war beschäftigt oder nicht erreichbar."
+    },
+    "meldung_plan_verpasst_titel": {
+      "message": "{name}: Geplanter Lauf verpasst"
+    },
+    "meldung_plan_verpasst": {
+      "message": "{auftrag}: Home Assistant lief zu der Zeit nicht."
+    },
+    "meldung_offline_titel": {
+      "message": "{name}: nicht erreichbar"
+    },
+    "meldung_offline": {
+      "message": "Seit {minuten} Minuten keine Verbindung zum Roboter."
+    },
+    "beschreibung_raeume": {
+      "message": "{anzahl} Räume"
+    },
+    "beschreibung_zonen": {
+      "message": "{anzahl} Zonen"
+    },
+    "beschreibung_zone": {
+      "message": "Zone"
+    },
+    "beschreibung_raum": {
+      "message": "1 Raum"
+    }
+  },
+  "selector": {
+    "ereignisse": {
+      "options": {
+        "fertig": "Reinigung fertig oder abgebrochen",
+        "fehler": "Fehler (festgefahren, Bürste blockiert …)",
+        "wartung": "Wartung fällig",
+        "station": "Station: Frischwasser, Schmutzwasser, Reinigungsmittel, Staubbeutel",
+        "plan": "Geplanter Lauf gestartet oder übersprungen",
+        "offline": "Roboter nicht erreichbar"
+      }
+    },
+    "teil": {
+      "options": {
+        "main_brush": "Hauptbürste",
+        "side_brush": "Seitenbürste",
+        "filter": "Filter",
+        "sensor": "Sensoren",
+        "wheel": "Räder",
+        "mop_pad": "Mopp-Pads",
+        "silver_ion": "Silberionen",
+        "tank_filter": "Tankfilter",
+        "squeegee": "Abzieher",
+        "detergent": "Reinigungsmittel",
+        "dirty_water_channel": "Schmutzwasserkanal",
+        "deodorizer": "Geruchsfilter",
+        "water_outlet_filter": "Wasserauslassfilter",
+        "onboard_dirty_water_tank": "Schmutzwassertank im Roboter",
+        "fluffing_roller": "Flusenwalze",
+        "roller_mop_filter": "Rollenmopp-Filter",
+        "track_cleaning": "Schienen reinigen",
+        "washboard_cleaning": "Waschbrett reinigen",
+        "filter_cleaning": "Filter reinigen",
+        "antiscalant": "Entkalker"
+      }
+    },
+    "problem": {
+      "options": {
+        "clean_water_tank_low_water": "Frischwasser fast leer",
+        "clean_water_tank_not_installed": "Frischwassertank fehlt",
+        "no_water_left": "Frischwasser leer",
+        "no_water_left_after_clean": "Frischwasser nach der Reinigung leer",
+        "no_water_for_clean": "Kein Frischwasser für die Reinigung",
+        "tank_not_installed": "Frischwassertank fehlt",
+        "dirty_water_tank_not_installed_or_full": "Schmutzwassertank voll oder nicht eingesetzt",
+        "detergent_low_detergent": "Reinigungsmittel fast leer",
+        "dust_bag_not_installed": "Staubbeutel fehlt",
+        "dust_bag_check": "Staubbeutel prüfen (voll?)",
+        "drop": "Rad hängt in der Luft",
+        "cliff": "Absturzsensor ausgelöst",
+        "bumper": "Stoßfänger klemmt",
+        "box_full": "Staubbehälter voll",
+        "brush": "Hauptbürste blockiert",
+        "side_brush": "Seitenbürste blockiert",
+        "left_wheel_motor": "Linkes Rad blockiert",
+        "right_wheel_motor": "Rechtes Rad blockiert",
+        "turn_suffocate": "Festgefahren",
+        "forward_suffocate": "Festgefahren",
+        "robot_stuck": "Festgefahren",
+        "robot_stuck_repeat": "Wieder festgefahren",
+        "blocked": "Weg versperrt",
+        "charger_get": "Station nicht gefunden",
+        "battery_low": "Akku fast leer",
+        "waterbox_empty": "Wassertank leer",
+        "filter_blocked": "Filter verstopft",
+        "mop_removed": "Mopp fehlt",
+        "mop_install_failed": "Mopp konnte nicht eingesetzt werden",
+        "dirty_tank_not_installed": "Schmutzwassertank fehlt",
+        "no_go_zone": "In einer Sperrzone",
+        "restricted": "In einem gesperrten Bereich",
+        "robot_in_hidden_room": "In einem ausgeblendeten Raum",
+        "camera_occlusion": "Kamera verdeckt",
+        "lds_bumper": "Lasersensor klemmt"
+      }
+    },
+    "ziel": {
+      "options": {
+        "alles": "Ganze Wohnung",
+        "raeume": "Räume",
+        "zonen": "Zonen",
+        "punkt": "Punkt"
+      }
+    }
+  },
+  "services": {
+    "favorit_speichern": {
+      "name": "Favorit speichern",
+      "description": "Speichert einen Auftrag unter einem Namen; ein Favorit mit gleichem Namen wird ersetzt.",
+      "fields": {
+        "sauger": {
+          "name": "Sauger",
+          "description": "Sauger-Entität des Roboters, wie in der Karte."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Höchstens 40 Zeichen."
+        },
+        "ziel": {
+          "name": "Ziel",
+          "description": "alles, raeume, zonen oder punkt."
+        },
+        "raeume": {
+          "name": "Räume",
+          "description": "Raum-IDs der Karte, in dieser Reihenfolge."
+        },
+        "raumnamen": {
+          "name": "Raumnamen",
+          "description": "Nur für die Anzeige und Meldungen."
+        },
+        "zonen": {
+          "name": "Zonen",
+          "description": "Liste von [x0, y0, x1, y1] in mm, höchstens 10."
+        },
+        "punkt": {
+          "name": "Punkt",
+          "description": "[x, y] in mm."
+        },
+        "wiederholungen": {
+          "name": "Wiederholungen",
+          "description": "1 bis 3."
+        },
+        "einstellungen": {
+          "name": "Einstellungen",
+          "description": "Vor dem Start setzen: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Ohne: wie gerade am Roboter eingestellt."
+        }
+      }
+    },
+    "favorit_loeschen": {
+      "name": "Favorit löschen",
+      "description": "Löscht einen Favoriten.",
+      "fields": {
+        "sauger": {
+          "name": "Sauger",
+          "description": "Sauger-Entität des Roboters, wie in der Karte."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "ID des Favoriten."
+        }
+      }
+    },
+    "starten": {
+      "name": "Starten",
+      "description": "Setzt die Einstellungen und startet einen Favoriten oder einen Auftrag sofort.",
+      "fields": {
+        "sauger": {
+          "name": "Sauger",
+          "description": "Sauger-Entität des Roboters, wie in der Karte."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "ID des Favoriten."
+        },
+        "ziel": {
+          "name": "Ziel",
+          "description": "alles, raeume, zonen oder punkt."
+        },
+        "raeume": {
+          "name": "Räume",
+          "description": "Raum-IDs der Karte, in dieser Reihenfolge."
+        },
+        "raumnamen": {
+          "name": "Raumnamen",
+          "description": "Nur für die Anzeige und Meldungen."
+        },
+        "zonen": {
+          "name": "Zonen",
+          "description": "Liste von [x0, y0, x1, y1] in mm, höchstens 10."
+        },
+        "punkt": {
+          "name": "Punkt",
+          "description": "[x, y] in mm."
+        },
+        "wiederholungen": {
+          "name": "Wiederholungen",
+          "description": "1 bis 3."
+        },
+        "einstellungen": {
+          "name": "Einstellungen",
+          "description": "Vor dem Start setzen: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Ohne: wie gerade am Roboter eingestellt."
+        }
+      }
+    },
+    "planen": {
+      "name": "Planen",
+      "description": "Startet einen Favoriten oder einen Auftrag einmal zu einem Zeitpunkt. Läuft der Roboter dann schon, entfällt der Lauf.",
+      "fields": {
+        "sauger": {
+          "name": "Sauger",
+          "description": "Sauger-Entität des Roboters, wie in der Karte."
+        },
+        "zeitpunkt": {
+          "name": "Zeitpunkt",
+          "description": "Datum und Uhrzeit des Starts."
+        },
+        "favorit": {
+          "name": "Favorit",
+          "description": "ID des Favoriten."
+        },
+        "ziel": {
+          "name": "Ziel",
+          "description": "alles, raeume, zonen oder punkt."
+        },
+        "raeume": {
+          "name": "Räume",
+          "description": "Raum-IDs der Karte, in dieser Reihenfolge."
+        },
+        "raumnamen": {
+          "name": "Raumnamen",
+          "description": "Nur für die Anzeige und Meldungen."
+        },
+        "zonen": {
+          "name": "Zonen",
+          "description": "Liste von [x0, y0, x1, y1] in mm, höchstens 10."
+        },
+        "punkt": {
+          "name": "Punkt",
+          "description": "[x, y] in mm."
+        },
+        "wiederholungen": {
+          "name": "Wiederholungen",
+          "description": "1 bis 3."
+        },
+        "einstellungen": {
+          "name": "Einstellungen",
+          "description": "Vor dem Start setzen: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Ohne: wie gerade am Roboter eingestellt."
+        }
+      }
+    },
+    "plan_loeschen": {
+      "name": "Geplanten Lauf löschen",
+      "description": "Bricht einen geplanten Lauf ab.",
+      "fields": {
+        "sauger": {
+          "name": "Sauger",
+          "description": "Sauger-Entität des Roboters, wie in der Karte."
+        },
+        "plan": {
+          "name": "Plan",
+          "description": "ID des geplanten Laufs."
+        }
+      }
     }
   }
 }

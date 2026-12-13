@@ -35,6 +35,22 @@
       "unique_id_mismatch": "This is a different vacuum than before."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Notifications",
+        "description": "Each notification is sent once when it happens, and again only after it was resolved in between.",
+        "data": {
+          "ziele": "Send to",
+          "ereignisse": "Notify on"
+        },
+        "data_description": {
+          "ziele": "Notification services, e.g. notify.mobile_app_your_phone (Companion app). Empty: no notifications.",
+          "ereignisse": "Maintenance at 5 % remaining. Unreachable: after 10 minutes without connection."
+        }
+      }
+    }
+  },
   "device": {
     "verbindung": {
       "name": "Add-on connection {name}"
@@ -45,11 +61,373 @@
       "roboter_online": {
         "name": "Robot connected"
       }
+    },
+    "sensor": {
+      "favoriten": {
+        "name": "Favourites"
+      },
+      "naechster_lauf": {
+        "name": "Next scheduled run"
+      }
     }
   },
   "exceptions": {
     "read_failed": {
       "message": "Add-on not reachable: {error}"
+    },
+    "sauger_unbekannt": {
+      "message": "No robot is set up in MOVA Vacuum Card for {sauger}."
+    },
+    "sauger_beschaeftigt": {
+      "message": "The robot is busy right now ({state})."
+    },
+    "favorit_fehlt": {
+      "message": "This favourite no longer exists."
+    },
+    "plan_fehlt": {
+      "message": "This scheduled run no longer exists."
+    },
+    "zu_viele_favoriten": {
+      "message": "At most {max} favourites."
+    },
+    "zu_viele_plaene": {
+      "message": "At most {max} scheduled runs."
+    },
+    "zeit_vorbei": {
+      "message": "The time is in the past."
+    },
+    "name_fehlt": {
+      "message": "The name is missing."
+    },
+    "ziel_ungueltig": {
+      "message": "Unknown target."
+    },
+    "raeume_fehlen": {
+      "message": "No rooms selected."
+    },
+    "zonen_fehlen": {
+      "message": "No zone drawn."
+    },
+    "zu_viele_zonen": {
+      "message": "At most 10 zones."
+    },
+    "zone_ungueltig": {
+      "message": "A zone needs four numbers."
+    },
+    "punkt_fehlt": {
+      "message": "No spot set."
+    },
+    "auftrag_ungueltig": {
+      "message": "The job is invalid."
+    },
+    "meldung_fertig_titel": {
+      "message": "{name}: Cleaning finished"
+    },
+    "meldung_fertig": {
+      "message": "{flaeche} m² in {minuten} min."
+    },
+    "meldung_abgebrochen_titel": {
+      "message": "{name}: Cleaning aborted"
+    },
+    "meldung_abgebrochen": {
+      "message": "{flaeche} m² in {minuten} min until then."
+    },
+    "meldung_fehler_titel": {
+      "message": "{name}: Problem"
+    },
+    "meldung_fehler": {
+      "message": "{problem}"
+    },
+    "meldung_wartung_titel": {
+      "message": "{name}: Maintenance due"
+    },
+    "meldung_wartung": {
+      "message": "{teil}: {prozent} % left."
+    },
+    "meldung_station_titel": {
+      "message": "{name}: Station"
+    },
+    "meldung_station": {
+      "message": "{problem}"
+    },
+    "meldung_plan_gestartet_titel": {
+      "message": "{name}: Scheduled run started"
+    },
+    "meldung_plan_gestartet": {
+      "message": "{auftrag}"
+    },
+    "meldung_plan_uebersprungen_titel": {
+      "message": "{name}: Scheduled run skipped"
+    },
+    "meldung_plan_uebersprungen": {
+      "message": "{auftrag}: The robot was busy or unreachable."
+    },
+    "meldung_plan_verpasst_titel": {
+      "message": "{name}: Scheduled run missed"
+    },
+    "meldung_plan_verpasst": {
+      "message": "{auftrag}: Home Assistant was not running at that time."
+    },
+    "meldung_offline_titel": {
+      "message": "{name}: unreachable"
+    },
+    "meldung_offline": {
+      "message": "No connection to the robot for {minuten} minutes."
+    },
+    "beschreibung_raeume": {
+      "message": "{anzahl} rooms"
+    },
+    "beschreibung_zonen": {
+      "message": "{anzahl} zones"
+    },
+    "beschreibung_zone": {
+      "message": "Zone"
+    },
+    "beschreibung_raum": {
+      "message": "1 room"
+    }
+  },
+  "selector": {
+    "ereignisse": {
+      "options": {
+        "fertig": "Cleaning finished or aborted",
+        "fehler": "Error (stuck, brush blocked …)",
+        "wartung": "Maintenance due",
+        "station": "Station: clean water, dirty water, detergent, dust bag",
+        "plan": "Scheduled run started or skipped",
+        "offline": "Robot unreachable"
+      }
+    },
+    "teil": {
+      "options": {
+        "main_brush": "Main brush",
+        "side_brush": "Side brush",
+        "filter": "Filter",
+        "sensor": "Sensors",
+        "wheel": "Wheels",
+        "mop_pad": "Mop pads",
+        "silver_ion": "Silver ion",
+        "tank_filter": "Tank filter",
+        "squeegee": "Squeegee",
+        "detergent": "Detergent",
+        "dirty_water_channel": "Dirty water channel",
+        "deodorizer": "Deodorizer",
+        "water_outlet_filter": "Water outlet filter",
+        "onboard_dirty_water_tank": "Onboard dirty water tank",
+        "fluffing_roller": "Fluffing roller",
+        "roller_mop_filter": "Roller mop filter",
+        "track_cleaning": "Track cleaning",
+        "washboard_cleaning": "Washboard cleaning",
+        "filter_cleaning": "Filter cleaning",
+        "antiscalant": "Antiscalant"
+      }
+    },
+    "problem": {
+      "options": {
+        "clean_water_tank_low_water": "Clean water low",
+        "clean_water_tank_not_installed": "Clean water tank missing",
+        "no_water_left": "Clean water empty",
+        "no_water_left_after_clean": "Clean water empty after cleaning",
+        "no_water_for_clean": "No clean water for cleaning",
+        "tank_not_installed": "Clean water tank missing",
+        "dirty_water_tank_not_installed_or_full": "Dirty water tank full or missing",
+        "detergent_low_detergent": "Detergent low",
+        "dust_bag_not_installed": "Dust bag missing",
+        "dust_bag_check": "Check dust bag (full?)",
+        "drop": "Wheel lifted",
+        "cliff": "Cliff sensor triggered",
+        "bumper": "Bumper stuck",
+        "box_full": "Dust bin full",
+        "brush": "Main brush blocked",
+        "side_brush": "Side brush blocked",
+        "left_wheel_motor": "Left wheel blocked",
+        "right_wheel_motor": "Right wheel blocked",
+        "turn_suffocate": "Stuck",
+        "forward_suffocate": "Stuck",
+        "robot_stuck": "Stuck",
+        "robot_stuck_repeat": "Stuck again",
+        "blocked": "Path blocked",
+        "charger_get": "Dock not found",
+        "battery_low": "Battery low",
+        "waterbox_empty": "Water tank empty",
+        "filter_blocked": "Filter blocked",
+        "mop_removed": "Mop removed",
+        "mop_install_failed": "Mop installation failed",
+        "dirty_tank_not_installed": "Dirty water tank missing",
+        "no_go_zone": "In a no-go zone",
+        "restricted": "In a restricted area",
+        "robot_in_hidden_room": "In a hidden room",
+        "camera_occlusion": "Camera covered",
+        "lds_bumper": "Laser sensor stuck"
+      }
+    },
+    "ziel": {
+      "options": {
+        "alles": "Whole home",
+        "raeume": "Rooms",
+        "zonen": "Zones",
+        "punkt": "Spot"
+      }
+    }
+  },
+  "services": {
+    "favorit_speichern": {
+      "name": "Save favourite",
+      "description": "Saves a job under a name; a favourite with the same name is replaced.",
+      "fields": {
+        "sauger": {
+          "name": "Vacuum",
+          "description": "Vacuum entity of the robot, as in the card."
+        },
+        "name": {
+          "name": "Name",
+          "description": "At most 40 characters."
+        },
+        "ziel": {
+          "name": "Target",
+          "description": "alles (all), raeume (rooms), zonen (zones) or punkt (spot)."
+        },
+        "raeume": {
+          "name": "Rooms",
+          "description": "Room IDs of the map, in this order."
+        },
+        "raumnamen": {
+          "name": "Room names",
+          "description": "Only for display and notifications."
+        },
+        "zonen": {
+          "name": "Zones",
+          "description": "List of [x0, y0, x1, y1] in mm, at most 10."
+        },
+        "punkt": {
+          "name": "Spot",
+          "description": "[x, y] in mm."
+        },
+        "wiederholungen": {
+          "name": "Repeats",
+          "description": "1 to 3."
+        },
+        "einstellungen": {
+          "name": "Settings",
+          "description": "Set before starting: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot."
+        }
+      }
+    },
+    "favorit_loeschen": {
+      "name": "Delete favourite",
+      "description": "Deletes a favourite.",
+      "fields": {
+        "sauger": {
+          "name": "Vacuum",
+          "description": "Vacuum entity of the robot, as in the card."
+        },
+        "favorit": {
+          "name": "Favourite",
+          "description": "Favourite ID."
+        }
+      }
+    },
+    "starten": {
+      "name": "Start",
+      "description": "Applies the settings and starts a favourite or a job right away.",
+      "fields": {
+        "sauger": {
+          "name": "Vacuum",
+          "description": "Vacuum entity of the robot, as in the card."
+        },
+        "favorit": {
+          "name": "Favourite",
+          "description": "Favourite ID."
+        },
+        "ziel": {
+          "name": "Target",
+          "description": "alles (all), raeume (rooms), zonen (zones) or punkt (spot)."
+        },
+        "raeume": {
+          "name": "Rooms",
+          "description": "Room IDs of the map, in this order."
+        },
+        "raumnamen": {
+          "name": "Room names",
+          "description": "Only for display and notifications."
+        },
+        "zonen": {
+          "name": "Zones",
+          "description": "List of [x0, y0, x1, y1] in mm, at most 10."
+        },
+        "punkt": {
+          "name": "Spot",
+          "description": "[x, y] in mm."
+        },
+        "wiederholungen": {
+          "name": "Repeats",
+          "description": "1 to 3."
+        },
+        "einstellungen": {
+          "name": "Settings",
+          "description": "Set before starting: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot."
+        }
+      }
+    },
+    "planen": {
+      "name": "Schedule",
+      "description": "Starts a favourite or a job once at a given time. If the robot is busy then, the run is skipped.",
+      "fields": {
+        "sauger": {
+          "name": "Vacuum",
+          "description": "Vacuum entity of the robot, as in the card."
+        },
+        "zeitpunkt": {
+          "name": "Time",
+          "description": "Date and time of the start."
+        },
+        "favorit": {
+          "name": "Favourite",
+          "description": "Favourite ID."
+        },
+        "ziel": {
+          "name": "Target",
+          "description": "alles (all), raeume (rooms), zonen (zones) or punkt (spot)."
+        },
+        "raeume": {
+          "name": "Rooms",
+          "description": "Room IDs of the map, in this order."
+        },
+        "raumnamen": {
+          "name": "Room names",
+          "description": "Only for display and notifications."
+        },
+        "zonen": {
+          "name": "Zones",
+          "description": "List of [x0, y0, x1, y1] in mm, at most 10."
+        },
+        "punkt": {
+          "name": "Spot",
+          "description": "[x, y] in mm."
+        },
+        "wiederholungen": {
+          "name": "Repeats",
+          "description": "1 to 3."
+        },
+        "einstellungen": {
+          "name": "Settings",
+          "description": "Set before starting: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot."
+        }
+      }
+    },
+    "plan_loeschen": {
+      "name": "Delete scheduled run",
+      "description": "Cancels a scheduled run.",
+      "fields": {
+        "sauger": {
+          "name": "Vacuum",
+          "description": "Vacuum entity of the robot, as in the card."
+        },
+        "plan": {
+          "name": "Plan",
+          "description": "ID of the scheduled run."
+        }
+      }
     }
   }
 }

@@ -25,7 +25,7 @@ async def async_setup_entry(
     entry: MovaVacuumCardConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([RoboterOnline(entry.runtime_data)])
+    async_add_entities([RoboterOnline(entry.runtime_data.coordinator)])
 
 
 class RoboterOnline(MovaVacuumCardEntity, BinarySensorEntity):

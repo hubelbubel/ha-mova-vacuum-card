@@ -27,7 +27,19 @@
           "vacuum": "vacuum.mova_e40_ultra",
           "url": "http://127.0.0.1:8099"
         }
-      ]
+      ],
+      "options": {
+        "ziele": [
+          "notify.persistent_notification"
+        ],
+        "ereignisse": [
+          "fertig",
+          "fehler",
+          "wartung",
+          "station",
+          "plan"
+        ]
+      }
     },
     {
       "domain": "mova_vacuum_card",
@@ -125,6 +137,63 @@
         "mova-vacuum-card [data-target='point']",
         "mova-vacuum-card svg.overlay"
       ]
+    },
+    {
+      "name": "handy-favorit",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card .fav-chip >> nth=0"
+      ]
+    },
+    {
+      "name": "handy-favorit-speichern",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card .room-chip[data-room='2']",
+        "mova-vacuum-card .room-chip[data-room='3']",
+        "mova-vacuum-card [data-action='add-favorite']"
+      ]
+    },
+    {
+      "name": "handy-planen",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-vacuum-card .room-chip[data-room='6']",
+        "mova-vacuum-card [data-action='plan']"
+      ]
+    },
+    {
+      "name": "tablet-planen",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        820,
+        1180
+      ],
+      "click": [
+        "mova-vacuum-card .room-chip[data-room='6']",
+        "mova-vacuum-card [data-action='plan']"
+      ]
+    },
+    {
+      "name": "handy-geplant",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "scroll": "mova-vacuum-card .plans"
     },
     {
       "name": "handy-reinigt",
@@ -260,6 +329,95 @@
       "click": [
         "text=OK"
       ]
+    },
+    {
+      "name": "handy-benachrichtigungen",
+      "path": "/config/integrations/integration/mova_vacuum_card",
+      "size": [
+        390,
+        844
+      ],
+      "wait_ms": 8000,
+      "tap": [
+        [
+          297,
+          613
+        ]
+      ]
     }
+  ],
+  "configuration": "notify:\n",
+  "calls": [
+    [
+      "mova_vacuum_card",
+      "favorit_speichern",
+      {
+        "sauger": "vacuum.mova_e40_ultra",
+        "name": "Flur 2× saugen",
+        "ziel": "raeume",
+        "raeume": [
+          3
+        ],
+        "raumnamen": [
+          "Flur"
+        ],
+        "wiederholungen": 2,
+        "einstellungen": {
+          "cleaning_mode": "sweeping",
+          "suction_level": "strong"
+        }
+      }
+    ],
+    [
+      "mova_vacuum_card",
+      "favorit_speichern",
+      {
+        "sauger": "vacuum.mova_e40_ultra",
+        "name": "Küche nach dem Essen",
+        "ziel": "raeume",
+        "raeume": [
+          2,
+          1
+        ],
+        "raumnamen": [
+          "Küche",
+          "Wohnzimmer"
+        ],
+        "einstellungen": {
+          "cleaning_mode": "sweeping_and_mopping",
+          "suction_level": "standard",
+          "mop_pad_humidity": "wet"
+        }
+      }
+    ],
+    [
+      "mova_vacuum_card",
+      "planen",
+      {
+        "sauger": "vacuum.mova_e40_ultra",
+        "zeitpunkt_in_min": 150,
+        "ziel": "raeume",
+        "raeume": [
+          4,
+          5
+        ],
+        "raumnamen": [
+          "Schlafzimmer",
+          "Bad"
+        ],
+        "einstellungen": {
+          "cleaning_mode": "sweeping_and_mopping"
+        }
+      }
+    ],
+    [
+      "mova_vacuum_card",
+      "planen",
+      {
+        "sauger": "vacuum.mova_e40_ultra",
+        "zeitpunkt_in_min": 1500,
+        "ziel": "alles"
+      }
+    ]
   ]
 }

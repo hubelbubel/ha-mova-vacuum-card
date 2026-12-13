@@ -24,6 +24,22 @@ import {
 import { dialogStyles, maintenanceDialog, stationDialog, statsDialog, type DialogHost } from "./dialogs";
 import { MovaVacuumCardEditor } from "./editor";
 import { GROUPS, REQUIRED, candidates, resolve, type Group, type Key, type Robot } from "./entities";
+import { favoriteDialog, jobStyles, planDialog, saveDialog } from "./job-dialogs";
+import {
+  DOMAIN,
+  currentSettings,
+  defaultPlanTime,
+  jobFrom,
+  jobTarget,
+  localInput,
+  parseLocal,
+  plannerFor,
+  suggestName,
+  whenLabel,
+  type Favorite,
+  type Job,
+  type Planner,
+} from "./jobs";
 import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
 import { optionLabel, stateLabel, t, toneOf, type UiKey } from "./i18n";
 import { parts, stationNeedsCare, worst } from "./maintenance";
@@ -52,7 +68,7 @@ const MODE_ICONS: Record<string, string> = {
 };
 
 type TargetKind = Target["kind"];
-type DialogKind = "maintenance" | "station" | "statistics";
+type DialogKind = "maintenance" | "station" | "statistics" | "plan" | "favorite" | "save_favorite";
 
 const TARGET_ICONS: Record<TargetKind, string> = {
   rooms: "mdi:floor-plan",
@@ -92,6 +108,14 @@ export class MovaVacuumCard extends LitElement {
   @state() private _dialog?: DialogKind;
   @state() private _selectedRun?: number;
   @state() private _confirmReset?: string;
+  /** Auftrag bzw. Favorit im Dialog „Planen“, „Favorit“ oder „Favorit speichern“. */
+  @state() private _job?: Job;
+  @state() private _favorite?: Favorite;
+  @state() private _planValue = "";
+  @state() private _favName = "";
+  @state() private _confirmDelete = false;
+  /** Geplanter Lauf, dessen Löschen bestätigt werden soll. */
+  @state() private _confirmPlan?: string;
   @query("canvas") private _canvas?: HTMLCanvasElement;
   @query("dialog") private _dialogEl?: HTMLDialogElement;
   private _drag?: Drag;
@@ -151,9 +175,10 @@ export class MovaVacuumCard extends LitElement {
 
   // Dienste
 
-  private async _call(domain: string, service: string, data: Record<string, unknown>): Promise<void> {
+  private async _call(domain: string, service: string, data: Record<string, unknown>): Promise<boolean> {
     try {
       await this.hass!.callService(domain, service, data);
+      return true;
     } catch (err) {
       const error = (err as { message?: string })?.message ?? String(err);
       this.dispatchEvent(
@@ -163,6 +188,7 @@ export class MovaVacuumCard extends LitElement {
           composed: true,
         }),
       );
+      return false;
     }
   }
 
@@ -211,10 +237,13 @@ export class MovaVacuumCard extends LitElement {
     }
     const robot = this._resolved(hass);
     const map = this._mapInfo(hass, robot);
+    const planner = plannerFor(hass, config.entity);
+    const job = planner ? this._currentJob(map) : undefined;
     return html`<ha-card>
       ${this._header(hass, robot)} ${this._problem(hass)} ${this._map(hass, map)} ${this._rooms(hass, map)}
-      ${this._progress(hass, vacuum.state)} ${this._controls(hass)} ${this._actions(hass, vacuum.state)}
-      ${this._coverage(hass, robot)} ${this._dialogs(hass, robot)}
+      ${this._favorites(hass, planner, job)} ${this._progress(hass, vacuum.state)} ${this._controls(hass)}
+      ${this._actions(hass, vacuum.state, planner, job)} ${this._plans(hass, planner)}
+      ${this._coverage(hass, robot)} ${this._dialogs(hass, robot, planner)}
     </ha-card>`;
   }
 
@@ -297,7 +326,7 @@ export class MovaVacuumCard extends LitElement {
     this._dialog = dialog;
   }
 
-  private _dialogs(hass: Hass, robot: Robot) {
+  private _dialogs(hass: Hass, robot: Robot, planner: Planner | undefined) {
     const host: DialogHost = {
       hass,
       robot,
@@ -315,7 +344,139 @@ export class MovaVacuumCard extends LitElement {
       ${this._dialog === "maintenance" ? maintenanceDialog(host) : nothing}
       ${this._dialog === "station" ? stationDialog(host) : nothing}
       ${this._dialog === "statistics" ? statsDialog(host) : nothing}
+      ${this._jobDialog(hass, planner)}
     </dialog>`;
+  }
+
+  // Favoriten und geplante Läufe (gespeichert und ausgeführt von der Integration)
+
+  /** Auftrag aus der aktuellen Auswahl und den Einstellungen des Roboters. */
+  private _currentJob(map: MapInfo | undefined): Job | undefined {
+    const names = new Map((map?.rooms ?? []).map((r) => [r.room_id, r.custom_name || r.name]));
+    const repeats = this._target === "rooms" && !this._selected.length ? 1 : this._repeats;
+    return jobFrom(this._currentTarget(), repeats, (id) => names.get(id), currentSettings((k) => this._state(k)));
+  }
+
+  private _favorites(hass: Hass, planner: Planner | undefined, job: Job | undefined) {
+    if (!planner || this._taskRunning()) return nothing;
+    if (!planner.favorites.length && !job) return nothing;
+    return html`<div class="rooms favorites" aria-label=${t(hass, "favorites")}>
+      ${planner.favorites.map(
+        (f) => html`<button class="chip fav-chip" data-favorite=${f.id} title=${jobTarget(hass, f)} @click=${() => this._openFavorite(f)}>
+          <ha-icon icon="mdi:star"></ha-icon>${f.name}
+        </button>`,
+      )}
+      ${job
+        ? html`<button class="chip add-fav" data-action="add-favorite" @click=${() => this._openSave(job)}>
+            <ha-icon icon="mdi:star-plus-outline"></ha-icon>${t(hass, "favorite_add")}
+          </button>`
+        : nothing}
+    </div>`;
+  }
+
+  private _plans(hass: Hass, planner: Planner | undefined) {
+    if (!planner?.plans.length) return nothing;
+    const now = new Date();
+    return html`<div class="plans">
+      ${planner.plans.map((p) => {
+        const confirming = this._confirmPlan === p.id;
+        return html`<div class="plan" data-plan=${p.id}>
+          <ha-icon icon="mdi:calendar-clock"></ha-icon>
+          <span class="plan-when">${whenLabel(hass, new Date(p.zeit), now)}</span>
+          <span class="plan-what">${p.name ?? jobTarget(hass, p)}</span>
+          <button
+            class=${confirming ? "text danger" : "icon small"}
+            title=${t(hass, "plan_delete")}
+            aria-label=${t(hass, "plan_delete")}
+            @click=${() => this._deletePlan(p.id)}
+          >
+            ${confirming ? t(hass, "plan_delete_confirm") : html`<ha-icon icon="mdi:close"></ha-icon>`}
+          </button>
+        </div>`;
+      })}
+    </div>`;
+  }
+
+  private _deletePlan(id: string): void {
+    if (this._confirmPlan !== id) {
+      this._confirmPlan = id;
+      return;
+    }
+    this._confirmPlan = undefined;
+    void this._call(DOMAIN, "plan_loeschen", { sauger: this._config!.entity, plan: id });
+  }
+
+  private _openPlan(job: Job, favorite?: Favorite): void {
+    this._job = job;
+    this._favorite = favorite;
+    this._planValue = localInput(defaultPlanTime(new Date()));
+    this._dialog = "plan";
+  }
+
+  private _openFavorite(favorite: Favorite): void {
+    this._favorite = favorite;
+    this._confirmDelete = false;
+    this._dialog = "favorite";
+  }
+
+  private _openSave(job: Job): void {
+    this._job = job;
+    this._favName = suggestName(this.hass, job);
+    this._dialog = "save_favorite";
+  }
+
+  private async _service(service: string, data: Record<string, unknown>): Promise<void> {
+    if (await this._call(DOMAIN, service, { sauger: this._config!.entity, ...data })) this._dialog = undefined;
+  }
+
+  private _jobDialog(hass: Hass, planner: Planner | undefined) {
+    const close = () => (this._dialog = undefined);
+    if (this._dialog === "plan" && this._job) {
+      return planDialog({
+        hass,
+        now: new Date(),
+        job: this._job,
+        favorite: this._favorite,
+        value: this._planValue,
+        setValue: (v) => (this._planValue = v),
+        submit: () => {
+          const when = parseLocal(this._planValue);
+          if (!when) return;
+          const what = this._favorite ? { favorit: this._favorite.id } : { ...this._job };
+          void this._service("planen", { zeitpunkt: when.toISOString(), ...what });
+        },
+        close,
+      });
+    }
+    if (this._dialog === "favorite" && this._favorite) {
+      const favorite = this._favorite;
+      return favoriteDialog({
+        hass,
+        favorite,
+        busy: this._taskRunning(),
+        confirmDelete: this._confirmDelete,
+        start: () => void this._service("starten", { favorit: favorite.id }),
+        plan: () => this._openPlan(favorite, favorite),
+        remove: () => {
+          if (this._confirmDelete) void this._service("favorit_loeschen", { favorit: favorite.id });
+          else this._confirmDelete = true;
+        },
+        close,
+      });
+    }
+    if (this._dialog === "save_favorite" && this._job) {
+      const job = this._job;
+      return saveDialog({
+        hass,
+        job,
+        name: this._favName,
+        existing: (planner?.favorites ?? []).map((f) => f.name),
+        setName: (v) => (this._favName = v),
+        save: () => void this._service("favorit_speichern", { name: this._favName.trim(), ...job }),
+        close,
+      });
+    }
+    return nothing;
   }
 
   /** Klick neben den Dialog (auf den Hintergrund) schließt ihn. */
@@ -876,7 +1037,7 @@ export class MovaVacuumCard extends LitElement {
     }
   }
 
-  private _actions(hass: Hass, vacuumState: string) {
+  private _actions(hass: Hass, vacuumState: string, planner: Planner | undefined, job: Job | undefined) {
     const action = primaryAction(vacuumState, this._currentTarget(), this._repeats);
     const icon = action.kind === "pause" ? "mdi:pause" : "mdi:play";
     const busy = this._taskRunning();
@@ -886,6 +1047,17 @@ export class MovaVacuumCard extends LitElement {
       <button class="primary" ?disabled=${action.kind === "none"} @click=${() => this._primary(action)}>
         <ha-icon icon=${icon}></ha-icon><span>${this._label(hass, action)}</span>
       </button>
+      ${planner && job && action.kind.startsWith("clean_")
+        ? html`<button
+            class="icon plan-button"
+            data-action="plan"
+            title=${t(hass, "plan")}
+            aria-label=${t(hass, "plan")}
+            @click=${() => this._openPlan(job)}
+          >
+            <ha-icon icon="mdi:calendar-clock"></ha-icon>
+          </button>`
+        : nothing}
       ${goto
         ? html`<button class="secondary" @click=${() => this._primary(goto)}>
             <ha-icon icon="mdi:map-marker-path"></ha-icon><span>${t(hass, "goto")}</span>
@@ -942,6 +1114,7 @@ export class MovaVacuumCard extends LitElement {
 
   static styles = [
     dialogStyles,
+    jobStyles,
     css`
     :host {
       --mvc-accent: var(--primary-color, #03a9f4);
@@ -1165,6 +1338,52 @@ export class MovaVacuumCard extends LitElement {
       border-color: var(--mvc-accent);
       color: var(--mvc-on-accent);
       opacity: 1;
+    }
+    .favorites {
+      padding-top: 6px;
+    }
+    .fav-chip ha-icon {
+      --mdc-icon-size: 18px;
+      color: var(--warning-color, #ffa000);
+    }
+    .chip.add-fav {
+      border-style: dashed;
+      color: var(--secondary-text-color);
+    }
+    .chip.add-fav ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    .plans {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 16px 0;
+    }
+    .plan {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 4px 0 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--mvc-accent) 10%, transparent);
+      font-size: 0.9rem;
+    }
+    .plan > ha-icon {
+      --mdc-icon-size: 20px;
+      color: var(--mvc-accent);
+    }
+    .plan-when {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .plan-what {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--secondary-text-color);
     }
     .chip.done {
       border-color: var(--success-color, #43a047);

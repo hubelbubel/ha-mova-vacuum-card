@@ -155,7 +155,8 @@ entity: vacuum.mova_v50_ultra
 | 1 ✓ | Kopf mit Status und Akku, Karte mit Räumen, Roboter und Station, Modus, Saugkraft, Wasser, CleanGenius, Start/Pause/Stopp/Station, Raumauswahl mit ×1–3, Fortschritt, Fehlerbanner | Alltag ohne App möglich, erste Beta |
 | 2 ✓ | Zonen aufziehen, Punkt anfahren, Spot; Wartungs-Dialog mit Zurücksetzen; Stations-Dialog | |
 | 3 ✓ | Statistik-Dialog mit Verlauf und Diagrammen | |
-| 4 | Dienste für die Add-on-API; Raumeinstellungen und Reihenfolge, Zeitpläne, Kurzbefehle, Nicht stören, weitere Einstellungen | volle App-Abdeckung |
+| 4a (0.5.0b1) | Benachrichtigungen (Optionen der Integration); Favoriten und „Planen für“ (Speicher und Zeitsteuerung in der Integration, Aktionen, Bedienung in der Karte) | |
+| 4b | Seitenleiste „MOVA“ (nur Admins): Geräteeinstellungen und Nicht stören, dann Raumeinstellungen und Reihenfolge über die Add-on-API | volle App-Abdeckung |
 
 Jede Phase endet mit Screenshots an dich und einer Beta (`0.x.0b1`), die du an der Anlage prüfst.
 
@@ -168,3 +169,5 @@ Jede Phase endet mit Screenshots an dich und einer Beta (`0.x.0b1`), die du an d
 | Gerät | wird je Karte hinterlegt (`entity: vacuum.…`); je Roboter ein Eintrag der Integration mit eigener Add-on-Adresse |
 | Roboter | MOVA E40 Ultra (mit Reinigungsmittelfach) und MOVA E30 Ultra, je eine Add-on-Instanz |
 | Kamera | keine; Live-Bild, Fotos und Fernsteuerung entfallen |
+| Bedienen und Einrichten (13.12.2026) | Karte zum Bedienen, Seitenleiste zum Einrichten, Benachrichtigungen im „Konfigurieren“-Dialog |
+| Zeitpläne, Kurzbefehle der App (13.12.2026) | gestrichen; stattdessen Favoriten und einmaliges Planen in Home Assistant |

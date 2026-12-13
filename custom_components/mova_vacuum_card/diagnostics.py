@@ -17,5 +17,8 @@ async def async_get_config_entry_diagnostics(
     return {
         "version": VERSION,
         "entry": dict(entry.data),
-        "data": asdict(entry.runtime_data.data),
+        "data": asdict(entry.runtime_data.coordinator.data),
+        "optionen": dict(entry.options),
+        "favoriten": entry.runtime_data.planer.favoriten,
+        "plaene": entry.runtime_data.planer.plaene,
     }

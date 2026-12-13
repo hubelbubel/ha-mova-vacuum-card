@@ -729,6 +729,24 @@ class Sim:
             charging_status="not_charging",
         )
 
+    def verlauf(self, r: Roboter) -> None:
+        """Trägt die beendete Reinigung in den Verlauf ein (wie Ereignis 4.1 im Add-on)."""
+        jetzt = time.time()
+        fertig = r.sensoren["cleaning_progress"] == 100
+        r.attribute["cleaning_history"][time.strftime("%m-%d %H:%M", time.localtime(jetzt))] = {
+            "timestamp": jetzt,
+            "cleaning_time": f"{r.sensoren['cleaning_time']} min",
+            "cleaned_area": f"{r.sensoren['cleaned_area']} m²",
+            "status": "Room cleaning" if r.auftrag else "Cleaning",
+            "completed": fertig,
+            "cleanup_method": "Default mode",
+            "blocked_rooms": {},
+            "multiple_cleaning_time": 1,
+            "pet": False,
+        }
+        r.sensoren["cleaning_history"] = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(jetzt))
+        r.start_zeit = 0
+
     def heimweg(self, r: Roboter) -> None:
         station = kb.station_mm(r.wohnung)
         r.bahn = [(station["x"], station["y"], 0)]
@@ -775,12 +793,14 @@ class Sim:
                 )
                 r.sensoren["current_room"] = aktuell.name if aktuell else None
                 if not r.bahn and r.ziel_fahrt:
-                    r.vacuum, r.ziel_fahrt = "idle", False
+                    r.vacuum, r.ziel_fahrt, r.start_zeit = "idle", False, 0
                     r.sensoren.update(state="idle", task_status="completed", current_room=None)
                 elif not r.bahn:
                     r.sensoren["cleaning_progress"] = 100
                     self.heimweg(r)
             elif not r.bahn:
+                if r.start_zeit:
+                    self.verlauf(r)
                 r.vacuum, r.auftrag, r.erledigt = "docked", [], []
                 r.sensoren.update(
                     task_status="completed", current_room=None, charging_status="charging"

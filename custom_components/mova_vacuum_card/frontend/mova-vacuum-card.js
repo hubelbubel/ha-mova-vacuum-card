@@ -1,133 +1,133 @@
-function t(t,e,n,i){var s,r=arguments.length,a=r<3?e:null===i?i=Object.getOwnPropertyDescriptor(e,n):i;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)a=Reflect.decorate(t,e,n,i);else for(var o=t.length-1;o>=0;o--)(s=t[o])&&(a=(r<3?s(a):r>3?s(e,n,a):s(e,n))||a);return r>3&&a&&Object.defineProperty(e,n,a),a}"function"==typeof SuppressedError&&SuppressedError;const e=globalThis,n=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,i=Symbol(),s=new WeakMap;let r=class{constructor(t,e,n){if(this._$cssResult$=!0,n!==i)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=t,this.t=e}get styleSheet(){let t=this.o;const e=this.t;if(n&&void 0===t){const n=void 0!==e&&1===e.length;n&&(t=s.get(e)),void 0===t&&((this.o=t=new CSSStyleSheet).replaceSync(this.cssText),n&&s.set(e,t))}return t}toString(){return this.cssText}};const a=(t,...e)=>{const n=1===t.length?t[0]:e.reduce((e,n,i)=>e+(t=>{if(!0===t._$cssResult$)return t.cssText;if("number"==typeof t)return t;throw Error("Value passed to 'css' function must be a 'css' function result: "+t+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+t[i+1],t[0]);return new r(n,t,i)},o=n?t=>t:t=>t instanceof CSSStyleSheet?(t=>{let e="";for(const n of t.cssRules)e+=n.cssText;return(t=>new r("string"==typeof t?t:t+"",void 0,i))(e)})(t):t,{is:c,defineProperty:l,getOwnPropertyDescriptor:d,getOwnPropertyNames:h,getOwnPropertySymbols:u,getPrototypeOf:p}=Object,_=globalThis,m=_.trustedTypes,g=m?m.emptyScript:"",f=_.reactiveElementPolyfillSupport,v=(t,e)=>t,b={toAttribute(t,e){switch(e){case Boolean:t=t?g:null;break;case Object:case Array:t=null==t?t:JSON.stringify(t)}return t},fromAttribute(t,e){let n=t;switch(e){case Boolean:n=null!==t;break;case Number:n=null===t?null:Number(t);break;case Object:case Array:try{n=JSON.parse(t)}catch(t){n=null}}return n}},y=(t,e)=>!c(t,e),$={attribute:!0,type:String,converter:b,reflect:!1,useDefault:!1,hasChanged:y};Symbol.metadata??=Symbol("metadata"),_.litPropertyMetadata??=new WeakMap;let x=class extends HTMLElement{static addInitializer(t){this._$Ei(),(this.l??=[]).push(t)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(t,e=$){if(e.state&&(e.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(t)&&((e=Object.create(e)).wrapped=!0),this.elementProperties.set(t,e),!e.noAccessor){const n=Symbol(),i=this.getPropertyDescriptor(t,n,e);void 0!==i&&l(this.prototype,t,i)}}static getPropertyDescriptor(t,e,n){const{get:i,set:s}=d(this.prototype,t)??{get(){return this[e]},set(t){this[e]=t}};return{get:i,set(e){const r=i?.call(this);s?.call(this,e),this.requestUpdate(t,r,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(t){return this.elementProperties.get(t)??$}static _$Ei(){if(this.hasOwnProperty(v("elementProperties")))return;const t=p(this);t.finalize(),void 0!==t.l&&(this.l=[...t.l]),this.elementProperties=new Map(t.elementProperties)}static finalize(){if(this.hasOwnProperty(v("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(v("properties"))){const t=this.properties,e=[...h(t),...u(t)];for(const n of e)this.createProperty(n,t[n])}const t=this[Symbol.metadata];if(null!==t){const e=litPropertyMetadata.get(t);if(void 0!==e)for(const[t,n]of e)this.elementProperties.set(t,n)}this._$Eh=new Map;for(const[t,e]of this.elementProperties){const n=this._$Eu(t,e);void 0!==n&&this._$Eh.set(n,t)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(t){const e=[];if(Array.isArray(t)){const n=new Set(t.flat(1/0).reverse());for(const t of n)e.unshift(o(t))}else void 0!==t&&e.push(o(t));return e}static _$Eu(t,e){const n=e.attribute;return!1===n?void 0:"string"==typeof n?n:"string"==typeof t?t.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(t=>this.enableUpdating=t),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(t=>t(this))}addController(t){(this._$EO??=new Set).add(t),void 0!==this.renderRoot&&this.isConnected&&t.hostConnected?.()}removeController(t){this._$EO?.delete(t)}_$E_(){const t=new Map,e=this.constructor.elementProperties;for(const n of e.keys())this.hasOwnProperty(n)&&(t.set(n,this[n]),delete this[n]);t.size>0&&(this._$Ep=t)}createRenderRoot(){const t=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((t,i)=>{if(n)t.adoptedStyleSheets=i.map(t=>t instanceof CSSStyleSheet?t:t.styleSheet);else for(const n of i){const i=document.createElement("style"),s=e.litNonce;void 0!==s&&i.setAttribute("nonce",s),i.textContent=n.cssText,t.appendChild(i)}})(t,this.constructor.elementStyles),t}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(t=>t.hostConnected?.())}enableUpdating(t){}disconnectedCallback(){this._$EO?.forEach(t=>t.hostDisconnected?.())}attributeChangedCallback(t,e,n){this._$AK(t,n)}_$ET(t,e){const n=this.constructor.elementProperties.get(t),i=this.constructor._$Eu(t,n);if(void 0!==i&&!0===n.reflect){const s=(void 0!==n.converter?.toAttribute?n.converter:b).toAttribute(e,n.type);this._$Em=t,null==s?this.removeAttribute(i):this.setAttribute(i,s),this._$Em=null}}_$AK(t,e){const n=this.constructor,i=n._$Eh.get(t);if(void 0!==i&&this._$Em!==i){const t=n.getPropertyOptions(i),s="function"==typeof t.converter?{fromAttribute:t.converter}:void 0!==t.converter?.fromAttribute?t.converter:b;this._$Em=i;const r=s.fromAttribute(e,t.type);this[i]=r??this._$Ej?.get(i)??r,this._$Em=null}}requestUpdate(t,e,n,i=!1,s){if(void 0!==t){const r=this.constructor;if(!1===i&&(s=this[t]),n??=r.getPropertyOptions(t),!((n.hasChanged??y)(s,e)||n.useDefault&&n.reflect&&s===this._$Ej?.get(t)&&!this.hasAttribute(r._$Eu(t,n))))return;this.C(t,e,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(t,e,{useDefault:n,reflect:i,wrapped:s},r){n&&!(this._$Ej??=new Map).has(t)&&(this._$Ej.set(t,r??e??this[t]),!0!==s||void 0!==r)||(this._$AL.has(t)||(this.hasUpdated||n||(e=void 0),this._$AL.set(t,e)),!0===i&&this._$Em!==t&&(this._$Eq??=new Set).add(t))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(t){Promise.reject(t)}const t=this.scheduleUpdate();return null!=t&&await t,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[t,e]of this._$Ep)this[t]=e;this._$Ep=void 0}const t=this.constructor.elementProperties;if(t.size>0)for(const[e,n]of t){const{wrapped:t}=n,i=this[e];!0!==t||this._$AL.has(e)||void 0===i||this.C(e,void 0,n,i)}}let t=!1;const e=this._$AL;try{t=this.shouldUpdate(e),t?(this.willUpdate(e),this._$EO?.forEach(t=>t.hostUpdate?.()),this.update(e)):this._$EM()}catch(e){throw t=!1,this._$EM(),e}t&&this._$AE(e)}willUpdate(t){}_$AE(t){this._$EO?.forEach(t=>t.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(t)),this.updated(t)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(t){return!0}update(t){this._$Eq&&=this._$Eq.forEach(t=>this._$ET(t,this[t])),this._$EM()}updated(t){}firstUpdated(t){}};x.elementStyles=[],x.shadowRootOptions={mode:"open"},x[v("elementProperties")]=new Map,x[v("finalized")]=new Map,f?.({ReactiveElement:x}),(_.reactiveElementVersions??=[]).push("2.1.2");const w=globalThis,k=t=>t,z=w.trustedTypes,A=z?z.createPolicy("lit-html",{createHTML:t=>t}):void 0,S="$lit$",M=`lit$${Math.random().toFixed(9).slice(2)}$`,E="?"+M,R=`<${E}>`,C=document,P=()=>C.createComment(""),O=t=>null===t||"object"!=typeof t&&"function"!=typeof t,T=Array.isArray,D="[ \t\n\f\r]",N=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,W=/-->/g,U=/>/g,L=RegExp(`>|${D}(?:([^\\s"'>=/]+)(${D}*=${D}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),j=/'/g,I=/"/g,H=/^(?:script|style|textarea|title)$/i,F=t=>(e,...n)=>({_$litType$:t,strings:e,values:n}),V=F(1),B=F(2),q=Symbol.for("lit-noChange"),K=Symbol.for("lit-nothing"),G=new WeakMap,Z=C.createTreeWalker(C,129);function J(t,e){if(!T(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==A?A.createHTML(e):e}const Y=(t,e)=>{const n=t.length-1,i=[];let s,r=2===e?"<svg>":3===e?"<math>":"",a=N;for(let e=0;e<n;e++){const n=t[e];let o,c,l=-1,d=0;for(;d<n.length&&(a.lastIndex=d,c=a.exec(n),null!==c);)d=a.lastIndex,a===N?"!--"===c[1]?a=W:void 0!==c[1]?a=U:void 0!==c[2]?(H.test(c[2])&&(s=RegExp("</"+c[2],"g")),a=L):void 0!==c[3]&&(a=L):a===L?">"===c[0]?(a=s??N,l=-1):void 0===c[1]?l=-2:(l=a.lastIndex-c[2].length,o=c[1],a=void 0===c[3]?L:'"'===c[3]?I:j):a===I||a===j?a=L:a===W||a===U?a=N:(a=L,s=void 0);const h=a===L&&t[e+1].startsWith("/>")?" ":"";r+=a===N?n+R:l>=0?(i.push(o),n.slice(0,l)+S+n.slice(l)+M+h):n+M+(-2===l?e:h)}return[J(t,r+(t[n]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),i]};class Q{constructor({strings:t,_$litType$:e},n){let i;this.parts=[];let s=0,r=0;const a=t.length-1,o=this.parts,[c,l]=Y(t,e);if(this.el=Q.createElement(c,n),Z.currentNode=this.el.content,2===e||3===e){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(i=Z.nextNode())&&o.length<a;){if(1===i.nodeType){if(i.hasAttributes())for(const t of i.getAttributeNames())if(t.endsWith(S)){const e=l[r++],n=i.getAttribute(t).split(M),a=/([.?@])?(.*)/.exec(e);o.push({type:1,index:s,name:a[2],strings:n,ctor:"."===a[1]?it:"?"===a[1]?st:"@"===a[1]?rt:nt}),i.removeAttribute(t)}else t.startsWith(M)&&(o.push({type:6,index:s}),i.removeAttribute(t));if(H.test(i.tagName)){const t=i.textContent.split(M),e=t.length-1;if(e>0){i.textContent=z?z.emptyScript:"";for(let n=0;n<e;n++)i.append(t[n],P()),Z.nextNode(),o.push({type:2,index:++s});i.append(t[e],P())}}}else if(8===i.nodeType)if(i.data===E)o.push({type:2,index:s});else{let t=-1;for(;-1!==(t=i.data.indexOf(M,t+1));)o.push({type:7,index:s}),t+=M.length-1}s++}}static createElement(t,e){const n=C.createElement("template");return n.innerHTML=t,n}}function X(t,e,n=t,i){if(e===q)return e;let s=void 0!==i?n._$Co?.[i]:n._$Cl;const r=O(e)?void 0:e._$litDirective$;return s?.constructor!==r&&(s?._$AO?.(!1),void 0===r?s=void 0:(s=new r(t),s._$AT(t,n,i)),void 0!==i?(n._$Co??=[])[i]=s:n._$Cl=s),void 0!==s&&(e=X(t,s._$AS(t,e.values),s,i)),e}class tt{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:e},parts:n}=this._$AD,i=(t?.creationScope??C).importNode(e,!0);Z.currentNode=i;let s=Z.nextNode(),r=0,a=0,o=n[0];for(;void 0!==o;){if(r===o.index){let e;2===o.type?e=new et(s,s.nextSibling,this,t):1===o.type?e=new o.ctor(s,o.name,o.strings,this,t):6===o.type&&(e=new at(s,this,t)),this._$AV.push(e),o=n[++a]}r!==o?.index&&(s=Z.nextNode(),r++)}return Z.currentNode=C,i}p(t){let e=0;for(const n of this._$AV)void 0!==n&&(void 0!==n.strings?(n._$AI(t,n,e),e+=n.strings.length-2):n._$AI(t[e])),e++}}class et{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,n,i){this.type=2,this._$AH=K,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=n,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode;const e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=X(this,t,e),O(t)?t===K||null==t||""===t?(this._$AH!==K&&this._$AR(),this._$AH=K):t!==this._$AH&&t!==q&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):(t=>T(t)||"function"==typeof t?.[Symbol.iterator])(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==K&&O(this._$AH)?this._$AA.nextSibling.data=t:this.T(C.createTextNode(t)),this._$AH=t}$(t){const{values:e,_$litType$:n}=t,i="number"==typeof n?this._$AC(t):(void 0===n.el&&(n.el=Q.createElement(J(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===i)this._$AH.p(e);else{const t=new tt(i,this),n=t.u(this.options);t.p(e),this.T(n),this._$AH=t}}_$AC(t){let e=G.get(t.strings);return void 0===e&&G.set(t.strings,e=new Q(t)),e}k(t){T(this._$AH)||(this._$AH=[],this._$AR());const e=this._$AH;let n,i=0;for(const s of t)i===e.length?e.push(n=new et(this.O(P()),this.O(P()),this,this.options)):n=e[i],n._$AI(s),i++;i<e.length&&(this._$AR(n&&n._$AB.nextSibling,i),e.length=i)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){const e=k(t).nextSibling;k(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class nt{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,n,i,s){this.type=1,this._$AH=K,this._$AN=void 0,this.element=t,this.name=e,this._$AM=i,this.options=s,n.length>2||""!==n[0]||""!==n[1]?(this._$AH=Array(n.length-1).fill(new String),this.strings=n):this._$AH=K}_$AI(t,e=this,n,i){const s=this.strings;let r=!1;if(void 0===s)t=X(this,t,e,0),r=!O(t)||t!==this._$AH&&t!==q,r&&(this._$AH=t);else{const i=t;let a,o;for(t=s[0],a=0;a<s.length-1;a++)o=X(this,i[n+a],e,a),o===q&&(o=this._$AH[a]),r||=!O(o)||o!==this._$AH[a],o===K?t=K:t!==K&&(t+=(o??"")+s[a+1]),this._$AH[a]=o}r&&!i&&this.j(t)}j(t){t===K?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class it extends nt{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===K?void 0:t}}class st extends nt{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==K)}}class rt extends nt{constructor(t,e,n,i,s){super(t,e,n,i,s),this.type=5}_$AI(t,e=this){if((t=X(this,t,e,0)??K)===q)return;const n=this._$AH,i=t===K&&n!==K||t.capture!==n.capture||t.once!==n.once||t.passive!==n.passive,s=t!==K&&(n===K||i);i&&this.element.removeEventListener(this.name,this,n),s&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class at{constructor(t,e,n){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(t){X(this,t)}}const ot=w.litHtmlPolyfillSupport;ot?.(Q,et),(w.litHtmlVersions??=[]).push("3.3.3");const ct=globalThis;class lt extends x{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const t=super.createRenderRoot();return this.renderOptions.renderBefore??=t.firstChild,t}update(t){const e=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(t),this._$Do=((t,e,n)=>{const i=n?.renderBefore??e;let s=i._$litPart$;if(void 0===s){const t=n?.renderBefore??null;i._$litPart$=s=new et(e.insertBefore(P(),t),t,void 0,n??{})}return s._$AI(t),s})(e,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return q}}lt._$litElement$=!0,lt.finalized=!0,ct.litElementHydrateSupport?.({LitElement:lt});const dt=ct.litElementPolyfillSupport;dt?.({LitElement:lt}),(ct.litElementVersions??=[]).push("4.2.2");const ht={attribute:!0,type:String,converter:b,reflect:!1,hasChanged:y},ut=(t=ht,e,n)=>{const{kind:i,metadata:s}=n;let r=globalThis.litPropertyMetadata.get(s);if(void 0===r&&globalThis.litPropertyMetadata.set(s,r=new Map),"setter"===i&&((t=Object.create(t)).wrapped=!0),r.set(n.name,t),"accessor"===i){const{name:i}=n;return{set(n){const s=e.get.call(this);e.set.call(this,n),this.requestUpdate(i,s,t,!0,n)},init(e){return void 0!==e&&this.C(i,void 0,t,e),e}}}if("setter"===i){const{name:i}=n;return function(n){const s=this[i];e.call(this,n),this.requestUpdate(i,s,t,!0,n)}}throw Error("Unsupported decorator location: "+i)};function pt(t){return(e,n)=>"object"==typeof n?ut(t,e,n):((t,e,n)=>{const i=e.hasOwnProperty(n);return e.constructor.createProperty(n,t),i?Object.getOwnPropertyDescriptor(e,n):void 0})(t,e,n)}function _t(t){return pt({...t,state:!0,attribute:!1})}function mt(t,e){return(e,n,i)=>((t,e,n)=>(n.configurable=!0,n.enumerable=!0,Reflect.decorate&&"object"!=typeof e&&Object.defineProperty(t,e,n),n))(e,n,{get(){return(e=>e.renderRoot?.querySelector(t)??null)(this)}})}const gt=new Set(["cleaning"]);function ft(t){return Math.min(3,Math.max(1,Math.round(t)||1))}const vt=t=>Math.max(-32767,Math.min(32767,Math.round(t)));function bt(t){return{x:vt(t.x),y:vt(t.y)}}function yt(t){let[e,n]=t[0]<=t[2]?[t[0],t[2]]:[t[2],t[0]],[i,s]=t[1]<=t[3]?[t[1],t[3]]:[t[3],t[1]];const r=(t,e)=>{if(e-t>100)return[t,e];const n=(t+e)/2;return[n-100,n+100]};return[e,n]=r(e,n),[i,s]=r(i,s),[vt(e),vt(i),vt(n),vt(s)]}const $t=(t,e,n)=>({domain:"vacuum",service:"send_command",data:{entity_id:t,command:e,params:n}});function xt(t,e){return t.includes(e)?t.filter(t=>t!==e):[...t,e]}function wt(t){return Array.isArray(t)?t.filter(t=>"number"==typeof t):[]}const kt=new Set(["unavailable","unknown"]);function zt(t,e){if(!e)return;const n=t.states[e]?.state;return void 0===n||kt.has(n)?void 0:n}function At(t,e){const n=zt(t,e);if(void 0===n)return;const i=Number(n);return Number.isFinite(i)?i:void 0}const St={de:{entity_missing:"Entität {entity} nicht gefunden.",no_entity:"Bitte in der Konfiguration einen Sauger angeben (entity: vacuum.…).",entities_found:"{found} von {total} Entitäten gefunden",entities_missing:"Fehlt",required_missing:"Wichtige Entitäten fehlen. Läuft das Add-on mit discovery_set: all?",no_map:"Noch keine Karte. Sie erscheint, sobald der Roboter seine gespeicherte Karte hochgeladen hat.",battery:"Akku",scope_all:"Ganze Wohnung",scope_rooms:"Räume",rooms_hint:"Räume auf der Karte oder hier antippen",mode:"Modus",cleangenius:"CleanGenius",cleangenius_active:"CleanGenius wählt Saugkraft und Wasser selbst.",customized_active:"Raumweise Einstellungen sind an: Jeder Raum reinigt mit eigenem Modus, eigener Saugkraft und eigenem Wasser.",suction:"Saugkraft",water:"Wasser",repeats:"Durchgänge",max:"Max",clean_all:"Alles reinigen",clean_rooms:"{count} Räume reinigen",clean_room:"1 Raum reinigen",pause:"Pause",resume:"Fortsetzen",stop:"Stopp",dock:"Zur Station",locate:"Finden",skip:"Bereich überspringen",clear_warning:"Bestätigen",progress:"Fortschritt",now_in:"Gerade in {room}",locked:"Während der Reinigung gesperrt",failed:"Befehl fehlgeschlagen: {error}",problem:"Problem",statistics:"Statistik",stat_count:"Reinigungen",stat_area:"Fläche gesamt",stat_time:"Zeit gesamt",stat_since:"Erste Reinigung",avg_area:"Ø Fläche",avg_time:"Ø Dauer",avg_note:"Mittel aus {count} vollständigen Reinigungen",chart_title:"Gereinigte Fläche der letzten {count} Reinigungen (m²)",chart_hint:"Balken antippen für Details",aborted_legend:"Schraffiert: abgebrochen",recent:"Letzte Reinigungen",aborted:"Abgebrochen",finished:"Fertig",blocked_one:"1 Raum nicht erreicht",blocked_many:"{count} Räume nicht erreicht",no_history:"Noch keine Reinigungen gespeichert.",target_rooms:"Räume",target_zones:"Zone",target_point:"Punkt",zone_hint:"Rechteck auf der Karte aufziehen oder antippen",zones_clear:"Zonen löschen",point_hint:"Punkt auf der Karte antippen",clean_zones:"{count} Zonen reinigen",clean_zone:"1 Zone reinigen",clean_spot:"Hier reinigen",goto:"Hinfahren",need_zone:"Erst eine Zone aufziehen",need_point:"Erst einen Punkt wählen",maintenance:"Wartung",station:"Station",close:"Schließen",reset:"Zurücksetzen",reset_confirm:"Wirklich?",hours_left:"noch {hours} h",due:"Fällig",soon:"Bald fällig",resets_disabled:"Einige Knöpfe zum Zurücksetzen sind in Home Assistant deaktiviert. Am Gerät unter „Entitäten“ aktivieren.",open_device:"Gerät öffnen",wash:"Mopps waschen",dry:"Mopps trocknen",empty:"Absaugen",drying_now:"Trocknet, noch {minutes} min",auto_empty_mode:"Automatisch absaugen",drying_time:"Trockenzeit",washing_mode:"Mopp-Wäsche",water_temperature:"Wassertemperatur",detergent_a:"Reinigungsmittel zugeben",clean_water_tank_status:"Frischwasser",dirty_water_tank_status:"Schmutzwasser",dust_bag_status:"Staubbeutel",detergent_status:"Reinigungsmittel",mop_pad:"Mopps",self_wash_base_status:"Station",auto_empty_status:"Absaugstation",editor_entity:"Sauger (vom Add-on MOVA Local)",editor_name:"Name (optional)",credit:"Daten und Steuerung kommen vom Add-on",group_basis:"Grundfunktionen",group_reinigung:"Reinigung",group_karte:"Karte",group_station:"Station",group_wartung:"Wartung",group_statistik:"Statistik",group_komfort:"Komfort"},en:{entity_missing:"Entity {entity} not found.",no_entity:"Please set a vacuum in the configuration (entity: vacuum.…).",entities_found:"{found} of {total} entities found",entities_missing:"Missing",required_missing:"Important entities are missing. Does the add-on run with discovery_set: all?",no_map:"No map yet. It appears once the robot has uploaded its saved map.",battery:"Battery",scope_all:"Whole home",scope_rooms:"Rooms",rooms_hint:"Tap rooms on the map or here",mode:"Mode",cleangenius:"CleanGenius",cleangenius_active:"CleanGenius picks suction and water itself.",customized_active:"Customized cleaning is on: each room uses its own mode, suction and water.",suction:"Suction",water:"Water",repeats:"Passes",max:"Max",clean_all:"Clean everything",clean_rooms:"Clean {count} rooms",clean_room:"Clean 1 room",pause:"Pause",resume:"Resume",stop:"Stop",dock:"Dock",locate:"Locate",skip:"Skip area",clear_warning:"Dismiss",progress:"Progress",now_in:"Now in {room}",locked:"Locked while cleaning",failed:"Command failed: {error}",problem:"Problem",statistics:"Statistics",stat_count:"Cleanings",stat_area:"Total area",stat_time:"Total time",stat_since:"First cleaning",avg_area:"Avg. area",avg_time:"Avg. duration",avg_note:"Average of {count} complete cleanings",chart_title:"Area cleaned in the last {count} cleanings (m²)",chart_hint:"Tap a bar for details",aborted_legend:"Hatched: aborted",recent:"Recent cleanings",aborted:"Aborted",finished:"Done",blocked_one:"1 room not reached",blocked_many:"{count} rooms not reached",no_history:"No cleanings stored yet.",target_rooms:"Rooms",target_zones:"Zone",target_point:"Point",zone_hint:"Drag a rectangle on the map or tap it",zones_clear:"Clear zones",point_hint:"Tap a point on the map",clean_zones:"Clean {count} zones",clean_zone:"Clean 1 zone",clean_spot:"Clean here",goto:"Go there",need_zone:"Draw a zone first",need_point:"Pick a point first",maintenance:"Maintenance",station:"Station",close:"Close",reset:"Reset",reset_confirm:"Sure?",hours_left:"{hours} h left",due:"Due",soon:"Due soon",resets_disabled:"Some reset buttons are disabled in Home Assistant. Enable them on the device under “Entities”.",open_device:"Open device",wash:"Wash mops",dry:"Dry mops",empty:"Empty bin",drying_now:"Drying, {minutes} min left",auto_empty_mode:"Auto empty",drying_time:"Drying time",washing_mode:"Mop washing",water_temperature:"Water temperature",detergent_a:"Add detergent",clean_water_tank_status:"Clean water",dirty_water_tank_status:"Dirty water",dust_bag_status:"Dust bag",detergent_status:"Detergent",mop_pad:"Mops",self_wash_base_status:"Station",auto_empty_status:"Auto empty",editor_entity:"Vacuum (from the MOVA Local add-on)",editor_name:"Name (optional)",credit:"Data and control come from the add-on",group_basis:"Basics",group_reinigung:"Cleaning",group_karte:"Map",group_station:"Station",group_wartung:"Maintenance",group_statistik:"Statistics",group_komfort:"Comfort"}},Mt={de:{unknown:"Unbekannt",idle:"Bereit",paused:"Pausiert",error:"Fehler",sweeping:"Saugt",mopping:"Wischt",sweeping_and_mopping:"Saugt und wischt",returning:"Fährt zur Station",returning_to_wash:"Fährt zum Mopp-Waschen",returning_install_mop:"Holt die Mopps",returning_remove_mop:"Legt die Mopps ab",returning_auto_empty:"Fährt zum Absaugen",returning_to_drain:"Fährt zum Entleeren",charging:"Lädt",charging_completed:"Geladen",smart_charging:"Lädt (intelligent)",intelligent_recharging:"Lädt nach",drying:"Trocknet die Mopps",washing:"Wäscht die Mopps",washing_paused:"Mopp-Waschen pausiert",auto_emptying:"Saugt den Staubbehälter ab",emptying:"Leert",building:"Erstellt die Karte",upgrading:"Aktualisiert",station_reset:"Station wird zurückgesetzt",water_check:"Prüft das Wasser",clean_add_water:"Füllt Wasser nach",clean_summon:"Saugt (gerufen)",remote_control:"Fernsteuerung",second_cleaning:"Nachwischen",spot_cleaning:"Spot-Reinigung",waiting_for_task:"Wartet auf Auftrag",station_cleaning:"Reinigt die Station",draining:"Entleert",auto_water_draining:"Entleert Wasser",dust_bag_drying:"Trocknet den Staubbeutel",dust_bag_drying_paused:"Staubbeutel-Trocknung pausiert",heading_to_extra_cleaning:"Fährt zur Zusatzreinigung",extra_cleaning:"Zusatzreinigung",shortcut:"Kurzbefehl",initial_deep_cleaning:"Erste Tiefenreinigung",initial_deep_cleaning_paused:"Tiefenreinigung pausiert",sanitizing:"Desinfiziert",sanitizing_with_dry:"Desinfiziert und trocknet",changing_mop:"Wechselt die Mopps",changing_mop_paused:"Mopp-Wechsel pausiert",installing_mop:"Setzt die Mopps ein",uninstalling_mop:"Legt die Mopps ab",entering_dock:"Fährt in die Station",leaving_dock:"Verlässt die Station",clean_water_tank_not_installed:"Frischwassertank fehlt",clean_water_tank_low_water:"Frischwasser fast leer",dirty_water_tank_not_installed_or_full:"Schmutzwassertank voll oder nicht eingesetzt",detergent_low_detergent:"Reinigungsmittel fast leer",dust_bag_not_installed:"Staubbeutel fehlt",dust_bag_check:"Staubbeutel prüfen",low_water:"Wenig Wasser"},en:{idle:"Ready",returning:"Returning to dock",charging_completed:"Charged",auto_emptying:"Emptying dust bin",washing:"Washing mops",drying:"Drying mops"}},Et={de:{sweeping:"Saugen",mopping:"Wischen",sweeping_and_mopping:"Saugen & Wischen",mopping_after_sweeping:"Erst saugen, dann wischen",quiet:"Leise",standard:"Standard",strong:"Stark",turbo:"Turbo",slightly_dry:"Leicht feucht",moist:"Feucht",wet:"Nass",off:"Aus",routine_cleaning:"Routine",deep_cleaning:"Gründlich",intelligent:"Intelligent",low_frequency:"Seltener",high_frequency:"Häufiger",light:"Leicht",deep:"Gründlich",ultra_washing:"Intensiv",normal:"Normal",mild:"Lauwarm",warm:"Warm",hot:"Heiß"},en:{sweeping:"Vacuum",mopping:"Mop",sweeping_and_mopping:"Vacuum & mop",mopping_after_sweeping:"Vacuum, then mop",quiet:"Quiet",standard:"Standard",strong:"Strong",turbo:"Turbo",slightly_dry:"Slightly damp",moist:"Damp",wet:"Wet",off:"Off",routine_cleaning:"Routine",deep_cleaning:"Deep",intelligent:"Smart",low_frequency:"Less often",high_frequency:"More often",light:"Light",deep:"Deep",ultra_washing:"Intense",normal:"Normal",mild:"Mild",warm:"Warm",hot:"Hot"}};function Rt(t,e){return Et[Tt(t)][e]??Nt(e)}const Ct={de:{main_brush:"Hauptbürste",side_brush:"Seitenbürste",filter:"Filter",sensor:"Sensoren",wheel:"Räder",mop_pad:"Mopp-Pads",silver_ion:"Silberionen",tank_filter:"Tankfilter",squeegee:"Abzieher",detergent:"Reinigungsmittel",dirty_water_channel:"Schmutzwasserkanal",deodorizer:"Geruchsfilter",water_outlet_filter:"Wasserauslassfilter",onboard_dirty_water_tank:"Schmutzwassertank im Roboter",fluffing_roller:"Flusenwalze",roller_mop_filter:"Rollenmopp-Filter",track_cleaning:"Schienen reinigen",washboard_cleaning:"Waschbrett reinigen",filter_cleaning:"Filter reinigen",antiscalant:"Entkalker"},en:{main_brush:"Main brush",side_brush:"Side brush",filter:"Filter",sensor:"Sensors",wheel:"Wheels",mop_pad:"Mop pads",silver_ion:"Silver ion",tank_filter:"Tank filter",squeegee:"Squeegee",detergent:"Detergent",dirty_water_channel:"Dirty water channel",deodorizer:"Deodorizer",water_outlet_filter:"Water outlet filter",onboard_dirty_water_tank:"Onboard dirty water tank",fluffing_roller:"Fluffing roller",roller_mop_filter:"Roller mop filter",track_cleaning:"Track cleaning",washboard_cleaning:"Washboard cleaning",filter_cleaning:"Filter cleaning",antiscalant:"Antiscalant"}};const Pt={de:{cleaning:"Ganze Wohnung",room_cleaning:"Räume",zone_cleaning:"Zone",spot_cleaning:"Punkt",fast_mapping:"Kartierung",default_mode:"Standard",customized_cleaning:"Raumweise",cleangenius:"CleanGenius",water_stain_cleaning:"Wasserflecken",other:"Sonstiges"},en:{cleaning:"Whole home",room_cleaning:"Rooms",zone_cleaning:"Zone",spot_cleaning:"Spot",default_mode:"Standard",customized_cleaning:"Per room"}};const Ot={de:{installed:"Eingesetzt",not_installed:"Nicht eingesetzt",low_water:"Wenig Wasser",not_installed_or_full:"Voll oder nicht eingesetzt",check:"Prüfen",disabled:"Aus",low_detergent:"Fast leer",mop_installed:"Eingesetzt",in_station:"In der Station",idle:"Bereit",washing:"Wäscht",drying:"Trocknet",returning:"Fährt zurück",paused:"Pausiert",clean_add_water:"Füllt Wasser nach",returning_to_drain:"Fährt zum Entleeren",returning_for_dry_mop:"Fährt zum Trocknen",active:"Läuft",not_performed:"Nicht ausgeführt"},en:{installed:"Installed",not_installed:"Not installed",not_installed_or_full:"Full or not installed",low_detergent:"Almost empty",in_station:"In the station",idle:"Ready",active:"Running"}};function Tt(t){return(t?.locale?.language??t?.language??"de").startsWith("de")?"de":"en"}function Dt(t,e,n={}){let i=St[Tt(t)][e]??St.de[e];for(const[t,e]of Object.entries(n))i=i.replace(`{${t}}`,String(e));return i}function Nt(t){const e=t.replace(/_/g," ");return e.charAt(0).toUpperCase()+e.slice(1)}function Wt(t,e){return Mt[Tt(t)][e]??Nt(e)}const Ut={basis:{state:["sensor","state"],task_status:["sensor","task_status"],battery_level:["sensor","battery_level"],charging_status:["sensor","charging_status"],error:["sensor","error"],problem:["binary_sensor","problem"],clear_warning:["button","clear_warning"]},reinigung:{cleaning_mode:["select","cleaning_mode"],suction_level:["select","suction_level"],max_suction_power:["switch","max_suction_power"],mop_pad_humidity:["select","mop_pad_humidity"],wetness_level:["number","wetness_level"],cleangenius:["select","cleangenius"],cleangenius_mode:["select","cleangenius_mode"],cleaning_route:["select","cleaning_route"],mop_temperature:["select","mop_temperature"],cleaning_progress:["sensor","cleaning_progress"],cleaning_time:["sensor","cleaning_time"],cleaned_area:["sensor","cleaned_area"],current_room:["sensor","current_room"],skip_current_area:["button","skip_current_area"],mop_again_dirty_areas:["button","mop_again_dirty_areas"],customized_cleaning:["switch","customized_cleaning"],shortcuts:["sensor","shortcuts"]},karte:{map:["camera","map"]},station:{self_wash_base_status:["sensor","self_wash_base_status"],clean_water_tank_status:["sensor","clean_water_tank_status"],dirty_water_tank_status:["sensor","dirty_water_tank_status"],dust_bag_status:["sensor","dust_bag_status"],detergent_status:["sensor","detergent_status"],auto_empty_status:["sensor","auto_empty_status"],drying_progress:["sensor","drying_progress"],drying_left:["sensor","drying_left"],mop_pad:["sensor","mop_pad"],self_clean:["button","self_clean"],manual_drying:["button","manual_drying"],start_auto_empty:["button","start_auto_empty"],auto_empty_mode:["select","auto_empty_mode"],drying_time:["select","drying_time"],washing_mode:["select","washing_mode"],water_temperature:["select","water_temperature"],detergent_a:["switch","detergent_a"]},wartung:{main_brush_left:["sensor","main_brush_left"],main_brush_time_left:["sensor","main_brush_time_left"],side_brush_left:["sensor","side_brush_left"],side_brush_time_left:["sensor","side_brush_time_left"],filter_left:["sensor","filter_left"],filter_time_left:["sensor","filter_time_left"],sensor_dirty_left:["sensor","sensor_dirty_left"],sensor_dirty_time_left:["sensor","sensor_dirty_time_left"],wheel_dirty_left:["sensor","wheel_dirty_left"],wheel_dirty_time_left:["sensor","wheel_dirty_time_left"],antiscalant:["sensor","antiscalant"],maintenance:["binary_sensor","maintenance"],reset_main_brush:["button","reset_main_brush"],reset_side_brush:["button","reset_side_brush"],reset_filter:["button","reset_filter"],reset_sensor:["button","reset_sensor"],reset_wheel:["button","reset_wheel"],reset_antiscalant:["button","reset_antiscalant"]},statistik:{cleaning_count:["sensor","cleaning_count"],total_cleaned_area:["sensor","total_cleaned_area"],total_cleaning_time:["sensor","total_cleaning_time"],first_cleaning_date:["sensor","first_cleaning_date"],cleaning_history:["sensor","cleaning_history"]},komfort:{dnd:["switch","dnd"],volume:["number","volume"],child_lock:["switch","child_lock"],schedules:["sensor","schedules"]}},Lt=["state","battery_level","cleaning_mode","map"];function jt(t){return t.slice(t.indexOf(".")+1)}function It(t,e,n,i){const s=`${n}.${e.prefix}_${i}`;return s in t.states?s:function(t,e){const n=t.entities?.[e]?.device_id;return n?Object.values(t.entities??{}).filter(t=>t.device_id===n).map(t=>t.entity_id):[]}(t,e.vacuum).find(e=>e.startsWith(`${n}.`)&&e.endsWith(`_${i}`)&&e in t.states)}function Ht(t){return Object.keys(t.states).filter(t=>t.startsWith("vacuum.")).sort((e,n)=>Number(`camera.${jt(n)}_map`in t.states)-Number(`camera.${jt(e)}_map`in t.states))}const Ft=[["main_brush","main_brush_left","main_brush_time_left","reset_main_brush"],["side_brush","side_brush_left","side_brush_time_left","reset_side_brush"],["filter","filter_left","filter_time_left","reset_filter"],["sensor","sensor_dirty_left","sensor_dirty_time_left","reset_sensor"],["wheel","wheel_dirty_left","wheel_dirty_time_left","reset_wheel"],["mop_pad","mop_pad_left","mop_pad_time_left","reset_mop_pad"],["silver_ion","silver_ion_left","silver_ion_time_left","reset_silver_ion"],["tank_filter","tank_filter_left","tank_filter_time_left","reset_tank_filter"],["squeegee","squeegee_left","squeegee_time_left","reset_squeegee"],["detergent","detergent_left","detergent_time_left","reset_detergent"],["dirty_water_channel","dirty_water_channel_dirty_left","dirty_water_channel_dirty_time_left","reset_dirty_water_channel"],["deodorizer","deodorizer_left","deodorizer_time_left","reset_deodorizer"],["water_outlet_filter","water_outlet_filter_dirty_left","water_outlet_filter_dirty_time_left","reset_water_outlet_filter"],["onboard_dirty_water_tank","onboard_dirty_water_tank_left","onboard_dirty_water_tank_time_left","reset_onboard_dirty_water_tank"],["fluffing_roller","fluffing_roller_dirty_left","fluffing_roller_dirty_time_left","reset_fluffing_roller"],["roller_mop_filter","roller_mop_filter_dirty_left","roller_mop_filter_dirty_time_left","reset_roller_mop_filter"],["track_cleaning","track_cleaning_left","track_cleaning_time_left","reset_track_cleaning"],["washboard_cleaning","washboard_cleaning_left","washboard_cleaning_time_left","reset_washboard_cleaning"],["filter_cleaning","filter_cleaning_left","filter_cleaning_time_left","reset_filter_cleaning"],["antiscalant","antiscalant","","reset_antiscalant"]];function Vt(t){return void 0===t?"ok":t<=5?"due":t<=20?"soon":"ok"}function Bt(t,e){const n=[];for(const[i,s,r,a]of Ft){const o=It(t,e,"sensor",s);if(!o)continue;const c=At(t,o);n.push({part:i,percent:c,hours:r?At(t,It(t,e,"sensor",r)):void 0,level:Vt(c),reset:It(t,e,"button",a)})}return n}const qt=new Set(["not_installed","low_water","not_installed_or_full","check","low_detergent","no_water_left","no_water_left_after_clean","no_water_for_clean","tank_not_installed"]),Kt=["clean_water_tank_status","dirty_water_tank_status","dust_bag_status","detergent_status","mop_pad","self_wash_base_status","auto_empty_status"];function Gt(t){return void 0!==t&&qt.has(t)}function Zt(t){return"string"==typeof t&&t?t.trim().toLowerCase().replace(/\s+/g,"_"):void 0}function Jt(t){if("number"==typeof t)return Number.isFinite(t)?t:0;const e=parseFloat(String(t??""));return Number.isFinite(e)?e:0}function Yt(t){const e=Math.max(0,Math.round(t));if(e<60)return`${e} min`;return`${Math.floor(e/60).toLocaleString("de-DE")} h ${String(e%60).padStart(2,"0")} min`}function Qt(t,e,n){return V`<div class="dlg-head">
-    <ha-icon icon=${e}></ha-icon>
-    <h2>${Dt(t.hass,n)}</h2>
-    <button class="icon small" aria-label=${Dt(t.hass,"close")} title=${Dt(t.hass,"close")} @click=${t.close}>
+function e(e,t,n,i){var a,s=arguments.length,o=s<3?t:null===i?i=Object.getOwnPropertyDescriptor(t,n):i;if("object"==typeof Reflect&&"function"==typeof Reflect.decorate)o=Reflect.decorate(e,t,n,i);else for(var r=e.length-1;r>=0;r--)(a=e[r])&&(o=(s<3?a(o):s>3?a(t,n,o):a(t,n))||o);return s>3&&o&&Object.defineProperty(t,n,o),o}"function"==typeof SuppressedError&&SuppressedError;const t=globalThis,n=t.ShadowRoot&&(void 0===t.ShadyCSS||t.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,i=Symbol(),a=new WeakMap;let s=class{constructor(e,t,n){if(this._$cssResult$=!0,n!==i)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o;const t=this.t;if(n&&void 0===e){const n=void 0!==t&&1===t.length;n&&(e=a.get(t)),void 0===e&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),n&&a.set(t,e))}return e}toString(){return this.cssText}};const o=(e,...t)=>{const n=1===e.length?e[0]:t.reduce((t,n,i)=>t+(e=>{if(!0===e._$cssResult$)return e.cssText;if("number"==typeof e)return e;throw Error("Value passed to 'css' function must be a 'css' function result: "+e+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(n)+e[i+1],e[0]);return new s(n,e,i)},r=n?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t="";for(const n of e.cssRules)t+=n.cssText;return(e=>new s("string"==typeof e?e:e+"",void 0,i))(t)})(e):e,{is:c,defineProperty:l,getOwnPropertyDescriptor:d,getOwnPropertyNames:h,getOwnPropertySymbols:u,getPrototypeOf:p}=Object,_=globalThis,m=_.trustedTypes,g=m?m.emptyScript:"",f=_.reactiveElementPolyfillSupport,v=(e,t)=>e,b={toAttribute(e,t){switch(t){case Boolean:e=e?g:null;break;case Object:case Array:e=null==e?e:JSON.stringify(e)}return e},fromAttribute(e,t){let n=e;switch(t){case Boolean:n=null!==e;break;case Number:n=null===e?null:Number(e);break;case Object:case Array:try{n=JSON.parse(e)}catch(e){n=null}}return n}},$=(e,t)=>!c(e,t),y={attribute:!0,type:String,converter:b,reflect:!1,useDefault:!1,hasChanged:$};Symbol.metadata??=Symbol("metadata"),_.litPropertyMetadata??=new WeakMap;let x=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=y){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){const n=Symbol(),i=this.getPropertyDescriptor(e,n,t);void 0!==i&&l(this.prototype,e,i)}}static getPropertyDescriptor(e,t,n){const{get:i,set:a}=d(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:i,set(t){const s=i?.call(this);a?.call(this,t),this.requestUpdate(e,s,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??y}static _$Ei(){if(this.hasOwnProperty(v("elementProperties")))return;const e=p(this);e.finalize(),void 0!==e.l&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(v("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(v("properties"))){const e=this.properties,t=[...h(e),...u(e)];for(const n of t)this.createProperty(n,e[n])}const e=this[Symbol.metadata];if(null!==e){const t=litPropertyMetadata.get(e);if(void 0!==t)for(const[e,n]of t)this.elementProperties.set(e,n)}this._$Eh=new Map;for(const[e,t]of this.elementProperties){const n=this._$Eu(e,t);void 0!==n&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){const t=[];if(Array.isArray(e)){const n=new Set(e.flat(1/0).reverse());for(const e of n)t.unshift(r(e))}else void 0!==e&&t.push(r(e));return t}static _$Eu(e,t){const n=t.attribute;return!1===n?void 0:"string"==typeof n?n:"string"==typeof e?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),void 0!==this.renderRoot&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){const e=new Map,t=this.constructor.elementProperties;for(const n of t.keys())this.hasOwnProperty(n)&&(e.set(n,this[n]),delete this[n]);e.size>0&&(this._$Ep=e)}createRenderRoot(){const e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return((e,i)=>{if(n)e.adoptedStyleSheets=i.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(const n of i){const i=document.createElement("style"),a=t.litNonce;void 0!==a&&i.setAttribute("nonce",a),i.textContent=n.cssText,e.appendChild(i)}})(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,n){this._$AK(e,n)}_$ET(e,t){const n=this.constructor.elementProperties.get(e),i=this.constructor._$Eu(e,n);if(void 0!==i&&!0===n.reflect){const a=(void 0!==n.converter?.toAttribute?n.converter:b).toAttribute(t,n.type);this._$Em=e,null==a?this.removeAttribute(i):this.setAttribute(i,a),this._$Em=null}}_$AK(e,t){const n=this.constructor,i=n._$Eh.get(e);if(void 0!==i&&this._$Em!==i){const e=n.getPropertyOptions(i),a="function"==typeof e.converter?{fromAttribute:e.converter}:void 0!==e.converter?.fromAttribute?e.converter:b;this._$Em=i;const s=a.fromAttribute(t,e.type);this[i]=s??this._$Ej?.get(i)??s,this._$Em=null}}requestUpdate(e,t,n,i=!1,a){if(void 0!==e){const s=this.constructor;if(!1===i&&(a=this[e]),n??=s.getPropertyOptions(e),!((n.hasChanged??$)(a,t)||n.useDefault&&n.reflect&&a===this._$Ej?.get(e)&&!this.hasAttribute(s._$Eu(e,n))))return;this.C(e,t,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:n,reflect:i,wrapped:a},s){n&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,s??t??this[e]),!0!==a||void 0!==s)||(this._$AL.has(e)||(this.hasUpdated||n||(t=void 0),this._$AL.set(e,t)),!0===i&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}const e=this.scheduleUpdate();return null!=e&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(const[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}const e=this.constructor.elementProperties;if(e.size>0)for(const[t,n]of e){const{wrapped:e}=n,i=this[t];!0!==e||this._$AL.has(t)||void 0===i||this.C(t,void 0,n,i)}}let e=!1;const t=this._$AL;try{e=this.shouldUpdate(t),e?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};x.elementStyles=[],x.shadowRootOptions={mode:"open"},x[v("elementProperties")]=new Map,x[v("finalized")]=new Map,f?.({ReactiveElement:x}),(_.reactiveElementVersions??=[]).push("2.1.2");const w=globalThis,k=e=>e,z=w.trustedTypes,S=z?z.createPolicy("lit-html",{createHTML:e=>e}):void 0,A="$lit$",M=`lit$${Math.random().toFixed(9).slice(2)}$`,E="?"+M,R=`<${E}>`,C=document,P=()=>C.createComment(""),D=e=>null===e||"object"!=typeof e&&"function"!=typeof e,j=Array.isArray,T="[ \t\n\f\r]",O=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,N=/-->/g,W=/>/g,L=RegExp(`>|${T}(?:([^\\s"'>=/]+)(${T}*=${T}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),U=/'/g,F=/"/g,I=/^(?:script|style|textarea|title)$/i,H=e=>(t,...n)=>({_$litType$:e,strings:t,values:n}),V=H(1),B=H(2),q=Symbol.for("lit-noChange"),K=Symbol.for("lit-nothing"),G=new WeakMap,Z=C.createTreeWalker(C,129);function J(e,t){if(!j(e)||!e.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==S?S.createHTML(t):t}const Y=(e,t)=>{const n=e.length-1,i=[];let a,s=2===t?"<svg>":3===t?"<math>":"",o=O;for(let t=0;t<n;t++){const n=e[t];let r,c,l=-1,d=0;for(;d<n.length&&(o.lastIndex=d,c=o.exec(n),null!==c);)d=o.lastIndex,o===O?"!--"===c[1]?o=N:void 0!==c[1]?o=W:void 0!==c[2]?(I.test(c[2])&&(a=RegExp("</"+c[2],"g")),o=L):void 0!==c[3]&&(o=L):o===L?">"===c[0]?(o=a??O,l=-1):void 0===c[1]?l=-2:(l=o.lastIndex-c[2].length,r=c[1],o=void 0===c[3]?L:'"'===c[3]?F:U):o===F||o===U?o=L:o===N||o===W?o=O:(o=L,a=void 0);const h=o===L&&e[t+1].startsWith("/>")?" ":"";s+=o===O?n+R:l>=0?(i.push(r),n.slice(0,l)+A+n.slice(l)+M+h):n+M+(-2===l?t:h)}return[J(e,s+(e[n]||"<?>")+(2===t?"</svg>":3===t?"</math>":"")),i]};class Q{constructor({strings:e,_$litType$:t},n){let i;this.parts=[];let a=0,s=0;const o=e.length-1,r=this.parts,[c,l]=Y(e,t);if(this.el=Q.createElement(c,n),Z.currentNode=this.el.content,2===t||3===t){const e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;null!==(i=Z.nextNode())&&r.length<o;){if(1===i.nodeType){if(i.hasAttributes())for(const e of i.getAttributeNames())if(e.endsWith(A)){const t=l[s++],n=i.getAttribute(e).split(M),o=/([.?@])?(.*)/.exec(t);r.push({type:1,index:a,name:o[2],strings:n,ctor:"."===o[1]?ie:"?"===o[1]?ae:"@"===o[1]?se:ne}),i.removeAttribute(e)}else e.startsWith(M)&&(r.push({type:6,index:a}),i.removeAttribute(e));if(I.test(i.tagName)){const e=i.textContent.split(M),t=e.length-1;if(t>0){i.textContent=z?z.emptyScript:"";for(let n=0;n<t;n++)i.append(e[n],P()),Z.nextNode(),r.push({type:2,index:++a});i.append(e[t],P())}}}else if(8===i.nodeType)if(i.data===E)r.push({type:2,index:a});else{let e=-1;for(;-1!==(e=i.data.indexOf(M,e+1));)r.push({type:7,index:a}),e+=M.length-1}a++}}static createElement(e,t){const n=C.createElement("template");return n.innerHTML=e,n}}function X(e,t,n=e,i){if(t===q)return t;let a=void 0!==i?n._$Co?.[i]:n._$Cl;const s=D(t)?void 0:t._$litDirective$;return a?.constructor!==s&&(a?._$AO?.(!1),void 0===s?a=void 0:(a=new s(e),a._$AT(e,n,i)),void 0!==i?(n._$Co??=[])[i]=a:n._$Cl=a),void 0!==a&&(t=X(e,a._$AS(e,t.values),a,i)),t}class ee{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){const{el:{content:t},parts:n}=this._$AD,i=(e?.creationScope??C).importNode(t,!0);Z.currentNode=i;let a=Z.nextNode(),s=0,o=0,r=n[0];for(;void 0!==r;){if(s===r.index){let t;2===r.type?t=new te(a,a.nextSibling,this,e):1===r.type?t=new r.ctor(a,r.name,r.strings,this,e):6===r.type&&(t=new oe(a,this,e)),this._$AV.push(t),r=n[++o]}s!==r?.index&&(a=Z.nextNode(),s++)}return Z.currentNode=C,i}p(e){let t=0;for(const n of this._$AV)void 0!==n&&(void 0!==n.strings?(n._$AI(e,n,t),t+=n.strings.length-2):n._$AI(e[t])),t++}}class te{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,n,i){this.type=2,this._$AH=K,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=n,this.options=i,this._$Cv=i?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode;const t=this._$AM;return void 0!==t&&11===e?.nodeType&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=X(this,e,t),D(e)?e===K||null==e||""===e?(this._$AH!==K&&this._$AR(),this._$AH=K):e!==this._$AH&&e!==q&&this._(e):void 0!==e._$litType$?this.$(e):void 0!==e.nodeType?this.T(e):(e=>j(e)||"function"==typeof e?.[Symbol.iterator])(e)?this.k(e):this._(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==K&&D(this._$AH)?this._$AA.nextSibling.data=e:this.T(C.createTextNode(e)),this._$AH=e}$(e){const{values:t,_$litType$:n}=e,i="number"==typeof n?this._$AC(e):(void 0===n.el&&(n.el=Q.createElement(J(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===i)this._$AH.p(t);else{const e=new ee(i,this),n=e.u(this.options);e.p(t),this.T(n),this._$AH=e}}_$AC(e){let t=G.get(e.strings);return void 0===t&&G.set(e.strings,t=new Q(e)),t}k(e){j(this._$AH)||(this._$AH=[],this._$AR());const t=this._$AH;let n,i=0;for(const a of e)i===t.length?t.push(n=new te(this.O(P()),this.O(P()),this,this.options)):n=t[i],n._$AI(a),i++;i<t.length&&(this._$AR(n&&n._$AB.nextSibling,i),t.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){const t=k(e).nextSibling;k(e).remove(),e=t}}setConnected(e){void 0===this._$AM&&(this._$Cv=e,this._$AP?.(e))}}class ne{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,n,i,a){this.type=1,this._$AH=K,this._$AN=void 0,this.element=e,this.name=t,this._$AM=i,this.options=a,n.length>2||""!==n[0]||""!==n[1]?(this._$AH=Array(n.length-1).fill(new String),this.strings=n):this._$AH=K}_$AI(e,t=this,n,i){const a=this.strings;let s=!1;if(void 0===a)e=X(this,e,t,0),s=!D(e)||e!==this._$AH&&e!==q,s&&(this._$AH=e);else{const i=e;let o,r;for(e=a[0],o=0;o<a.length-1;o++)r=X(this,i[n+o],t,o),r===q&&(r=this._$AH[o]),s||=!D(r)||r!==this._$AH[o],r===K?e=K:e!==K&&(e+=(r??"")+a[o+1]),this._$AH[o]=r}s&&!i&&this.j(e)}j(e){e===K?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??"")}}class ie extends ne{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===K?void 0:e}}class ae extends ne{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==K)}}class se extends ne{constructor(e,t,n,i,a){super(e,t,n,i,a),this.type=5}_$AI(e,t=this){if((e=X(this,e,t,0)??K)===q)return;const n=this._$AH,i=e===K&&n!==K||e.capture!==n.capture||e.once!==n.once||e.passive!==n.passive,a=e!==K&&(n===K||i);i&&this.element.removeEventListener(this.name,this,n),a&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}}class oe{constructor(e,t,n){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(e){X(this,e)}}const re=w.litHtmlPolyfillSupport;re?.(Q,te),(w.litHtmlVersions??=[]).push("3.3.3");const ce=globalThis;class le extends x{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){const e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){const t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=((e,t,n)=>{const i=n?.renderBefore??t;let a=i._$litPart$;if(void 0===a){const e=n?.renderBefore??null;i._$litPart$=a=new te(t.insertBefore(P(),e),e,void 0,n??{})}return a._$AI(e),a})(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return q}}le._$litElement$=!0,le.finalized=!0,ce.litElementHydrateSupport?.({LitElement:le});const de=ce.litElementPolyfillSupport;de?.({LitElement:le}),(ce.litElementVersions??=[]).push("4.2.2");const he={attribute:!0,type:String,converter:b,reflect:!1,hasChanged:$},ue=(e=he,t,n)=>{const{kind:i,metadata:a}=n;let s=globalThis.litPropertyMetadata.get(a);if(void 0===s&&globalThis.litPropertyMetadata.set(a,s=new Map),"setter"===i&&((e=Object.create(e)).wrapped=!0),s.set(n.name,e),"accessor"===i){const{name:i}=n;return{set(n){const a=t.get.call(this);t.set.call(this,n),this.requestUpdate(i,a,e,!0,n)},init(t){return void 0!==t&&this.C(i,void 0,e,t),t}}}if("setter"===i){const{name:i}=n;return function(n){const a=this[i];t.call(this,n),this.requestUpdate(i,a,e,!0,n)}}throw Error("Unsupported decorator location: "+i)};function pe(e){return(t,n)=>"object"==typeof n?ue(e,t,n):((e,t,n)=>{const i=t.hasOwnProperty(n);return t.constructor.createProperty(n,e),i?Object.getOwnPropertyDescriptor(t,n):void 0})(e,t,n)}function _e(e){return pe({...e,state:!0,attribute:!1})}function me(e,t){return(t,n,i)=>((e,t,n)=>(n.configurable=!0,n.enumerable=!0,Reflect.decorate&&"object"!=typeof t&&Object.defineProperty(e,t,n),n))(t,n,{get(){return(t=>t.renderRoot?.querySelector(e)??null)(this)}})}const ge=new Set(["cleaning"]);function fe(e){return Math.min(3,Math.max(1,Math.round(e)||1))}const ve=e=>Math.max(-32767,Math.min(32767,Math.round(e)));function be(e){return{x:ve(e.x),y:ve(e.y)}}function $e(e){let[t,n]=e[0]<=e[2]?[e[0],e[2]]:[e[2],e[0]],[i,a]=e[1]<=e[3]?[e[1],e[3]]:[e[3],e[1]];const s=(e,t)=>{if(t-e>100)return[e,t];const n=(e+t)/2;return[n-100,n+100]};return[t,n]=s(t,n),[i,a]=s(i,a),[ve(t),ve(i),ve(n),ve(a)]}const ye=(e,t,n)=>({domain:"vacuum",service:"send_command",data:{entity_id:e,command:t,params:n}});function xe(e,t){return e.includes(t)?e.filter(e=>e!==t):[...e,t]}function we(e){return Array.isArray(e)?e.filter(e=>"number"==typeof e):[]}const ke=new Set(["unavailable","unknown"]);function ze(e,t){if(!t)return;const n=e.states[t]?.state;return void 0===n||ke.has(n)?void 0:n}function Se(e,t){const n=ze(e,t);if(void 0===n)return;const i=Number(n);return Number.isFinite(i)?i:void 0}const Ae={de:{entity_missing:"Entität {entity} nicht gefunden.",no_entity:"Bitte in der Konfiguration einen Sauger angeben (entity: vacuum.…).",entities_found:"{found} von {total} Entitäten gefunden",entities_missing:"Fehlt",required_missing:"Wichtige Entitäten fehlen. Läuft das Add-on mit discovery_set: all?",no_map:"Noch keine Karte. Sie erscheint, sobald der Roboter seine gespeicherte Karte hochgeladen hat.",battery:"Akku",scope_all:"Ganze Wohnung",scope_rooms:"Räume",rooms_hint:"Räume auf der Karte oder hier antippen",mode:"Modus",cleangenius:"CleanGenius",cleangenius_active:"CleanGenius wählt Saugkraft und Wasser selbst.",customized_active:"Raumweise Einstellungen sind an: Jeder Raum reinigt mit eigenem Modus, eigener Saugkraft und eigenem Wasser.",suction:"Saugkraft",water:"Wasser",repeats:"Durchgänge",max:"Max",clean_all:"Alles reinigen",clean_rooms:"{count} Räume reinigen",clean_room:"1 Raum reinigen",pause:"Pause",resume:"Fortsetzen",stop:"Stopp",dock:"Zur Station",locate:"Finden",skip:"Bereich überspringen",clear_warning:"Bestätigen",progress:"Fortschritt",now_in:"Gerade in {room}",locked:"Während der Reinigung gesperrt",failed:"Befehl fehlgeschlagen: {error}",problem:"Problem",statistics:"Statistik",stat_count:"Reinigungen",stat_area:"Fläche gesamt",stat_time:"Zeit gesamt",stat_since:"Erste Reinigung",avg_area:"Ø Fläche",avg_time:"Ø Dauer",avg_note:"Mittel aus {count} vollständigen Reinigungen",chart_title:"Gereinigte Fläche der letzten {count} Reinigungen (m²)",chart_hint:"Balken antippen für Details",aborted_legend:"Schraffiert: abgebrochen",recent:"Letzte Reinigungen",aborted:"Abgebrochen",finished:"Fertig",blocked_one:"1 Raum nicht erreicht",blocked_many:"{count} Räume nicht erreicht",no_history:"Noch keine Reinigungen gespeichert.",target_rooms:"Räume",target_zones:"Zone",target_point:"Punkt",zone_hint:"Rechteck auf der Karte aufziehen oder antippen",zones_clear:"Zonen löschen",point_hint:"Punkt auf der Karte antippen",clean_zones:"{count} Zonen reinigen",clean_zone:"1 Zone reinigen",clean_spot:"Hier reinigen",goto:"Hinfahren",need_zone:"Erst eine Zone aufziehen",need_point:"Erst einen Punkt wählen",maintenance:"Wartung",station:"Station",close:"Schließen",reset:"Zurücksetzen",reset_confirm:"Wirklich?",hours_left:"noch {hours} h",due:"Fällig",soon:"Bald fällig",resets_disabled:"Einige Knöpfe zum Zurücksetzen sind in Home Assistant deaktiviert. Am Gerät unter „Entitäten“ aktivieren.",open_device:"Gerät öffnen",wash:"Mopps waschen",dry:"Mopps trocknen",empty:"Absaugen",drying_now:"Trocknet, noch {minutes} min",auto_empty_mode:"Automatisch absaugen",drying_time:"Trockenzeit",washing_mode:"Mopp-Wäsche",water_temperature:"Wassertemperatur",detergent_a:"Reinigungsmittel zugeben",clean_water_tank_status:"Frischwasser",dirty_water_tank_status:"Schmutzwasser",dust_bag_status:"Staubbeutel",detergent_status:"Reinigungsmittel",mop_pad:"Mopps",self_wash_base_status:"Station",auto_empty_status:"Absaugstation",editor_entity:"Sauger (vom Add-on MOVA Local)",editor_name:"Name (optional)",credit:"Daten und Steuerung kommen vom Add-on",group_basis:"Grundfunktionen",group_reinigung:"Reinigung",group_karte:"Karte",group_station:"Station",group_wartung:"Wartung",group_statistik:"Statistik",group_komfort:"Komfort",favorites:"Favoriten",favorite_add:"Als Favorit",favorite_save_title:"Favorit speichern",favorite_name:"Name",favorite_save:"Speichern",favorite_same_name:"Ein Favorit mit diesem Namen wird ersetzt.",favorite_start:"Starten",favorite_plan:"Planen …",favorite_delete:"Löschen",favorite_delete_confirm:"Wirklich löschen?",plan:"Planen",plan_title:"Lauf planen",plan_at:"Start am",plan_plus:"+{hours} Std.",plan_tomorrow:"Morgen {time}",plan_button:"Planen",plan_past:"Der Zeitpunkt liegt in der Vergangenheit.",plan_settings:"Beim Start werden die Einstellungen von jetzt gesetzt.",planned:"Geplant",plan_delete:"Geplanten Lauf löschen",plan_delete_confirm:"Löschen?",today:"Heute",tomorrow:"Morgen",job_rooms:"{count} Räume",job_room:"1 Raum",job_zones:"{count} Zonen",job_zone:"1 Zone",job_spot:"Punkt",no_integration:"Favoriten und Planen brauchen die Integration MOVA Vacuum Card für diesen Sauger."},en:{entity_missing:"Entity {entity} not found.",no_entity:"Please set a vacuum in the configuration (entity: vacuum.…).",entities_found:"{found} of {total} entities found",entities_missing:"Missing",required_missing:"Important entities are missing. Does the add-on run with discovery_set: all?",no_map:"No map yet. It appears once the robot has uploaded its saved map.",battery:"Battery",scope_all:"Whole home",scope_rooms:"Rooms",rooms_hint:"Tap rooms on the map or here",mode:"Mode",cleangenius:"CleanGenius",cleangenius_active:"CleanGenius picks suction and water itself.",customized_active:"Customized cleaning is on: each room uses its own mode, suction and water.",suction:"Suction",water:"Water",repeats:"Passes",max:"Max",clean_all:"Clean everything",clean_rooms:"Clean {count} rooms",clean_room:"Clean 1 room",pause:"Pause",resume:"Resume",stop:"Stop",dock:"Dock",locate:"Locate",skip:"Skip area",clear_warning:"Dismiss",progress:"Progress",now_in:"Now in {room}",locked:"Locked while cleaning",failed:"Command failed: {error}",problem:"Problem",statistics:"Statistics",stat_count:"Cleanings",stat_area:"Total area",stat_time:"Total time",stat_since:"First cleaning",avg_area:"Avg. area",avg_time:"Avg. duration",avg_note:"Average of {count} complete cleanings",chart_title:"Area cleaned in the last {count} cleanings (m²)",chart_hint:"Tap a bar for details",aborted_legend:"Hatched: aborted",recent:"Recent cleanings",aborted:"Aborted",finished:"Done",blocked_one:"1 room not reached",blocked_many:"{count} rooms not reached",no_history:"No cleanings stored yet.",target_rooms:"Rooms",target_zones:"Zone",target_point:"Point",zone_hint:"Drag a rectangle on the map or tap it",zones_clear:"Clear zones",point_hint:"Tap a point on the map",clean_zones:"Clean {count} zones",clean_zone:"Clean 1 zone",clean_spot:"Clean here",goto:"Go there",need_zone:"Draw a zone first",need_point:"Pick a point first",maintenance:"Maintenance",station:"Station",close:"Close",reset:"Reset",reset_confirm:"Sure?",hours_left:"{hours} h left",due:"Due",soon:"Due soon",resets_disabled:"Some reset buttons are disabled in Home Assistant. Enable them on the device under “Entities”.",open_device:"Open device",wash:"Wash mops",dry:"Dry mops",empty:"Empty bin",drying_now:"Drying, {minutes} min left",auto_empty_mode:"Auto empty",drying_time:"Drying time",washing_mode:"Mop washing",water_temperature:"Water temperature",detergent_a:"Add detergent",clean_water_tank_status:"Clean water",dirty_water_tank_status:"Dirty water",dust_bag_status:"Dust bag",detergent_status:"Detergent",mop_pad:"Mops",self_wash_base_status:"Station",auto_empty_status:"Auto empty",editor_entity:"Vacuum (from the MOVA Local add-on)",editor_name:"Name (optional)",credit:"Data and control come from the add-on",group_basis:"Basics",group_reinigung:"Cleaning",group_karte:"Map",group_station:"Station",group_wartung:"Maintenance",group_statistik:"Statistics",group_komfort:"Comfort",favorites:"Favourites",favorite_add:"Add favourite",favorite_save_title:"Save favourite",favorite_name:"Name",favorite_save:"Save",favorite_same_name:"A favourite with this name will be replaced.",favorite_start:"Start",favorite_plan:"Schedule …",favorite_delete:"Delete",favorite_delete_confirm:"Really delete?",plan:"Schedule",plan_title:"Schedule run",plan_at:"Start at",plan_plus:"+{hours} h",plan_tomorrow:"Tomorrow {time}",plan_button:"Schedule",plan_past:"This time is in the past.",plan_settings:"The current settings are applied at the start.",planned:"Scheduled",plan_delete:"Delete scheduled run",plan_delete_confirm:"Delete?",today:"Today",tomorrow:"Tomorrow",job_rooms:"{count} rooms",job_room:"1 room",job_zones:"{count} zones",job_zone:"1 zone",job_spot:"Spot",no_integration:"Favourites and scheduling need the MOVA Vacuum Card integration for this vacuum."}},Me={de:{unknown:"Unbekannt",idle:"Bereit",paused:"Pausiert",error:"Fehler",sweeping:"Saugt",mopping:"Wischt",sweeping_and_mopping:"Saugt und wischt",returning:"Fährt zur Station",returning_to_wash:"Fährt zum Mopp-Waschen",returning_install_mop:"Holt die Mopps",returning_remove_mop:"Legt die Mopps ab",returning_auto_empty:"Fährt zum Absaugen",returning_to_drain:"Fährt zum Entleeren",charging:"Lädt",charging_completed:"Geladen",smart_charging:"Lädt (intelligent)",intelligent_recharging:"Lädt nach",drying:"Trocknet die Mopps",washing:"Wäscht die Mopps",washing_paused:"Mopp-Waschen pausiert",auto_emptying:"Saugt den Staubbehälter ab",emptying:"Leert",building:"Erstellt die Karte",upgrading:"Aktualisiert",station_reset:"Station wird zurückgesetzt",water_check:"Prüft das Wasser",clean_add_water:"Füllt Wasser nach",clean_summon:"Saugt (gerufen)",remote_control:"Fernsteuerung",second_cleaning:"Nachwischen",spot_cleaning:"Spot-Reinigung",waiting_for_task:"Wartet auf Auftrag",station_cleaning:"Reinigt die Station",draining:"Entleert",auto_water_draining:"Entleert Wasser",dust_bag_drying:"Trocknet den Staubbeutel",dust_bag_drying_paused:"Staubbeutel-Trocknung pausiert",heading_to_extra_cleaning:"Fährt zur Zusatzreinigung",extra_cleaning:"Zusatzreinigung",shortcut:"Kurzbefehl",initial_deep_cleaning:"Erste Tiefenreinigung",initial_deep_cleaning_paused:"Tiefenreinigung pausiert",sanitizing:"Desinfiziert",sanitizing_with_dry:"Desinfiziert und trocknet",changing_mop:"Wechselt die Mopps",changing_mop_paused:"Mopp-Wechsel pausiert",installing_mop:"Setzt die Mopps ein",uninstalling_mop:"Legt die Mopps ab",entering_dock:"Fährt in die Station",leaving_dock:"Verlässt die Station",clean_water_tank_not_installed:"Frischwassertank fehlt",clean_water_tank_low_water:"Frischwasser fast leer",dirty_water_tank_not_installed_or_full:"Schmutzwassertank voll oder nicht eingesetzt",detergent_low_detergent:"Reinigungsmittel fast leer",dust_bag_not_installed:"Staubbeutel fehlt",dust_bag_check:"Staubbeutel prüfen",low_water:"Wenig Wasser"},en:{idle:"Ready",returning:"Returning to dock",charging_completed:"Charged",auto_emptying:"Emptying dust bin",washing:"Washing mops",drying:"Drying mops"}},Ee={de:{sweeping:"Saugen",mopping:"Wischen",sweeping_and_mopping:"Saugen & Wischen",mopping_after_sweeping:"Erst saugen, dann wischen",quiet:"Leise",standard:"Standard",strong:"Stark",turbo:"Turbo",slightly_dry:"Leicht feucht",moist:"Feucht",wet:"Nass",off:"Aus",routine_cleaning:"Routine",deep_cleaning:"Gründlich",intelligent:"Intelligent",low_frequency:"Seltener",high_frequency:"Häufiger",light:"Leicht",deep:"Gründlich",ultra_washing:"Intensiv",normal:"Normal",mild:"Lauwarm",warm:"Warm",hot:"Heiß"},en:{sweeping:"Vacuum",mopping:"Mop",sweeping_and_mopping:"Vacuum & mop",mopping_after_sweeping:"Vacuum, then mop",quiet:"Quiet",standard:"Standard",strong:"Strong",turbo:"Turbo",slightly_dry:"Slightly damp",moist:"Damp",wet:"Wet",off:"Off",routine_cleaning:"Routine",deep_cleaning:"Deep",intelligent:"Smart",low_frequency:"Less often",high_frequency:"More often",light:"Light",deep:"Deep",ultra_washing:"Intense",normal:"Normal",mild:"Mild",warm:"Warm",hot:"Hot"}};function Re(e,t){return Ee[je(e)][t]??Oe(t)}const Ce={de:{main_brush:"Hauptbürste",side_brush:"Seitenbürste",filter:"Filter",sensor:"Sensoren",wheel:"Räder",mop_pad:"Mopp-Pads",silver_ion:"Silberionen",tank_filter:"Tankfilter",squeegee:"Abzieher",detergent:"Reinigungsmittel",dirty_water_channel:"Schmutzwasserkanal",deodorizer:"Geruchsfilter",water_outlet_filter:"Wasserauslassfilter",onboard_dirty_water_tank:"Schmutzwassertank im Roboter",fluffing_roller:"Flusenwalze",roller_mop_filter:"Rollenmopp-Filter",track_cleaning:"Schienen reinigen",washboard_cleaning:"Waschbrett reinigen",filter_cleaning:"Filter reinigen",antiscalant:"Entkalker"},en:{main_brush:"Main brush",side_brush:"Side brush",filter:"Filter",sensor:"Sensors",wheel:"Wheels",mop_pad:"Mop pads",silver_ion:"Silver ion",tank_filter:"Tank filter",squeegee:"Squeegee",detergent:"Detergent",dirty_water_channel:"Dirty water channel",deodorizer:"Deodorizer",water_outlet_filter:"Water outlet filter",onboard_dirty_water_tank:"Onboard dirty water tank",fluffing_roller:"Fluffing roller",roller_mop_filter:"Roller mop filter",track_cleaning:"Track cleaning",washboard_cleaning:"Washboard cleaning",filter_cleaning:"Filter cleaning",antiscalant:"Antiscalant"}};const Pe={de:{cleaning:"Ganze Wohnung",room_cleaning:"Räume",zone_cleaning:"Zone",spot_cleaning:"Punkt",fast_mapping:"Kartierung",default_mode:"Standard",customized_cleaning:"Raumweise",cleangenius:"CleanGenius",water_stain_cleaning:"Wasserflecken",other:"Sonstiges"},en:{cleaning:"Whole home",room_cleaning:"Rooms",zone_cleaning:"Zone",spot_cleaning:"Spot",default_mode:"Standard",customized_cleaning:"Per room"}};const De={de:{installed:"Eingesetzt",not_installed:"Nicht eingesetzt",low_water:"Wenig Wasser",not_installed_or_full:"Voll oder nicht eingesetzt",check:"Prüfen",disabled:"Aus",low_detergent:"Fast leer",mop_installed:"Eingesetzt",in_station:"In der Station",idle:"Bereit",washing:"Wäscht",drying:"Trocknet",returning:"Fährt zurück",paused:"Pausiert",clean_add_water:"Füllt Wasser nach",returning_to_drain:"Fährt zum Entleeren",returning_for_dry_mop:"Fährt zum Trocknen",active:"Läuft",not_performed:"Nicht ausgeführt"},en:{installed:"Installed",not_installed:"Not installed",not_installed_or_full:"Full or not installed",low_detergent:"Almost empty",in_station:"In the station",idle:"Ready",active:"Running"}};function je(e){return(e?.locale?.language??e?.language??"de").startsWith("de")?"de":"en"}function Te(e,t,n={}){let i=Ae[je(e)][t]??Ae.de[t];for(const[e,t]of Object.entries(n))i=i.replace(`{${e}}`,String(t));return i}function Oe(e){const t=e.replace(/_/g," ");return t.charAt(0).toUpperCase()+t.slice(1)}function Ne(e,t){return Me[je(e)][t]??Oe(t)}const We={basis:{state:["sensor","state"],task_status:["sensor","task_status"],battery_level:["sensor","battery_level"],charging_status:["sensor","charging_status"],error:["sensor","error"],problem:["binary_sensor","problem"],clear_warning:["button","clear_warning"]},reinigung:{cleaning_mode:["select","cleaning_mode"],suction_level:["select","suction_level"],max_suction_power:["switch","max_suction_power"],mop_pad_humidity:["select","mop_pad_humidity"],wetness_level:["number","wetness_level"],cleangenius:["select","cleangenius"],cleangenius_mode:["select","cleangenius_mode"],cleaning_route:["select","cleaning_route"],mop_temperature:["select","mop_temperature"],cleaning_progress:["sensor","cleaning_progress"],cleaning_time:["sensor","cleaning_time"],cleaned_area:["sensor","cleaned_area"],current_room:["sensor","current_room"],skip_current_area:["button","skip_current_area"],mop_again_dirty_areas:["button","mop_again_dirty_areas"],customized_cleaning:["switch","customized_cleaning"],shortcuts:["sensor","shortcuts"]},karte:{map:["camera","map"]},station:{self_wash_base_status:["sensor","self_wash_base_status"],clean_water_tank_status:["sensor","clean_water_tank_status"],dirty_water_tank_status:["sensor","dirty_water_tank_status"],dust_bag_status:["sensor","dust_bag_status"],detergent_status:["sensor","detergent_status"],auto_empty_status:["sensor","auto_empty_status"],drying_progress:["sensor","drying_progress"],drying_left:["sensor","drying_left"],mop_pad:["sensor","mop_pad"],self_clean:["button","self_clean"],manual_drying:["button","manual_drying"],start_auto_empty:["button","start_auto_empty"],auto_empty_mode:["select","auto_empty_mode"],drying_time:["select","drying_time"],washing_mode:["select","washing_mode"],water_temperature:["select","water_temperature"],detergent_a:["switch","detergent_a"]},wartung:{main_brush_left:["sensor","main_brush_left"],main_brush_time_left:["sensor","main_brush_time_left"],side_brush_left:["sensor","side_brush_left"],side_brush_time_left:["sensor","side_brush_time_left"],filter_left:["sensor","filter_left"],filter_time_left:["sensor","filter_time_left"],sensor_dirty_left:["sensor","sensor_dirty_left"],sensor_dirty_time_left:["sensor","sensor_dirty_time_left"],wheel_dirty_left:["sensor","wheel_dirty_left"],wheel_dirty_time_left:["sensor","wheel_dirty_time_left"],antiscalant:["sensor","antiscalant"],maintenance:["binary_sensor","maintenance"],reset_main_brush:["button","reset_main_brush"],reset_side_brush:["button","reset_side_brush"],reset_filter:["button","reset_filter"],reset_sensor:["button","reset_sensor"],reset_wheel:["button","reset_wheel"],reset_antiscalant:["button","reset_antiscalant"]},statistik:{cleaning_count:["sensor","cleaning_count"],total_cleaned_area:["sensor","total_cleaned_area"],total_cleaning_time:["sensor","total_cleaning_time"],first_cleaning_date:["sensor","first_cleaning_date"],cleaning_history:["sensor","cleaning_history"]},komfort:{dnd:["switch","dnd"],volume:["number","volume"],child_lock:["switch","child_lock"],schedules:["sensor","schedules"]}},Le=["state","battery_level","cleaning_mode","map"];function Ue(e){return e.slice(e.indexOf(".")+1)}function Fe(e,t,n,i){const a=`${n}.${t.prefix}_${i}`;return a in e.states?a:function(e,t){const n=e.entities?.[t]?.device_id;return n?Object.values(e.entities??{}).filter(e=>e.device_id===n).map(e=>e.entity_id):[]}(e,t.vacuum).find(t=>t.startsWith(`${n}.`)&&t.endsWith(`_${i}`)&&t in e.states)}function Ie(e){return Object.keys(e.states).filter(e=>e.startsWith("vacuum.")).sort((t,n)=>Number(`camera.${Ue(n)}_map`in e.states)-Number(`camera.${Ue(t)}_map`in e.states))}const He=[["main_brush","main_brush_left","main_brush_time_left","reset_main_brush"],["side_brush","side_brush_left","side_brush_time_left","reset_side_brush"],["filter","filter_left","filter_time_left","reset_filter"],["sensor","sensor_dirty_left","sensor_dirty_time_left","reset_sensor"],["wheel","wheel_dirty_left","wheel_dirty_time_left","reset_wheel"],["mop_pad","mop_pad_left","mop_pad_time_left","reset_mop_pad"],["silver_ion","silver_ion_left","silver_ion_time_left","reset_silver_ion"],["tank_filter","tank_filter_left","tank_filter_time_left","reset_tank_filter"],["squeegee","squeegee_left","squeegee_time_left","reset_squeegee"],["detergent","detergent_left","detergent_time_left","reset_detergent"],["dirty_water_channel","dirty_water_channel_dirty_left","dirty_water_channel_dirty_time_left","reset_dirty_water_channel"],["deodorizer","deodorizer_left","deodorizer_time_left","reset_deodorizer"],["water_outlet_filter","water_outlet_filter_dirty_left","water_outlet_filter_dirty_time_left","reset_water_outlet_filter"],["onboard_dirty_water_tank","onboard_dirty_water_tank_left","onboard_dirty_water_tank_time_left","reset_onboard_dirty_water_tank"],["fluffing_roller","fluffing_roller_dirty_left","fluffing_roller_dirty_time_left","reset_fluffing_roller"],["roller_mop_filter","roller_mop_filter_dirty_left","roller_mop_filter_dirty_time_left","reset_roller_mop_filter"],["track_cleaning","track_cleaning_left","track_cleaning_time_left","reset_track_cleaning"],["washboard_cleaning","washboard_cleaning_left","washboard_cleaning_time_left","reset_washboard_cleaning"],["filter_cleaning","filter_cleaning_left","filter_cleaning_time_left","reset_filter_cleaning"],["antiscalant","antiscalant","","reset_antiscalant"]];function Ve(e){return void 0===e?"ok":e<=5?"due":e<=20?"soon":"ok"}function Be(e,t){const n=[];for(const[i,a,s,o]of He){const r=Fe(e,t,"sensor",a);if(!r)continue;const c=Se(e,r);n.push({part:i,percent:c,hours:s?Se(e,Fe(e,t,"sensor",s)):void 0,level:Ve(c),reset:Fe(e,t,"button",o)})}return n}const qe=new Set(["not_installed","low_water","not_installed_or_full","check","low_detergent","no_water_left","no_water_left_after_clean","no_water_for_clean","tank_not_installed"]),Ke=["clean_water_tank_status","dirty_water_tank_status","dust_bag_status","detergent_status","mop_pad","self_wash_base_status","auto_empty_status"];function Ge(e){return void 0!==e&&qe.has(e)}function Ze(e){return"string"==typeof e&&e?e.trim().toLowerCase().replace(/\s+/g,"_"):void 0}function Je(e){if("number"==typeof e)return Number.isFinite(e)?e:0;const t=parseFloat(String(e??""));return Number.isFinite(t)?t:0}function Ye(e){const t=Math.max(0,Math.round(e));if(t<60)return`${t} min`;return`${Math.floor(t/60).toLocaleString("de-DE")} h ${String(t%60).padStart(2,"0")} min`}function Qe(e,t,n){return V`<div class="dlg-head">
+    <ha-icon icon=${t}></ha-icon>
+    <h2>${Te(e.hass,n)}</h2>
+    <button class="icon small" aria-label=${Te(e.hass,"close")} title=${Te(e.hass,"close")} @click=${e.close}>
       <ha-icon icon="mdi:close"></ha-icon>
     </button>
-  </div>`}function Xt(t,e){const{hass:n}=t,i=t.confirm===e.part,s=e.percent??0;return V`<div class="part ${e.level}" data-part=${e.part}>
+  </div>`}function Xe(e,t){const{hass:n}=e,i=e.confirm===t.part,a=t.percent??0;return V`<div class="part ${t.level}" data-part=${t.part}>
     <div class="part-line">
-      <span class="part-name">${function(t,e){return Ct[Tt(t)][e]??Nt(e)}(n,e.part)}</span>
-      ${"ok"!==e.level?V`<span class="tag ${e.level}">${Dt(n,e.level)}</span>`:K}
-      <span class="part-value">${void 0===e.percent?"–":`${e.percent} %`}</span>
+      <span class="part-name">${function(e,t){return Ce[je(e)][t]??Oe(t)}(n,t.part)}</span>
+      ${"ok"!==t.level?V`<span class="tag ${t.level}">${Te(n,t.level)}</span>`:K}
+      <span class="part-value">${void 0===t.percent?"–":`${t.percent} %`}</span>
     </div>
-    <div class="meter"><div style="width: ${Math.min(100,Math.max(0,s))}%"></div></div>
+    <div class="meter"><div style="width: ${Math.min(100,Math.max(0,a))}%"></div></div>
     <div class="part-line small">
-      <span>${void 0!==e.hours?Dt(n,"hours_left",{hours:e.hours}):""}</span>
-      ${e.reset?V`<button
+      <span>${void 0!==t.hours?Te(n,"hours_left",{hours:t.hours}):""}</span>
+      ${t.reset?V`<button
             class="text ${i?"danger":""}"
-            @click=${()=>{i?(t.press(e.reset),t.setConfirm(void 0)):t.setConfirm(e.part)}}
+            @click=${()=>{i?(e.press(t.reset),e.setConfirm(void 0)):e.setConfirm(t.part)}}
           >
-            <ha-icon icon="mdi:restore"></ha-icon>${Dt(n,i?"reset_confirm":"reset")}
+            <ha-icon icon="mdi:restore"></ha-icon>${Te(n,i?"reset_confirm":"reset")}
           </button>`:K}
     </div>
-  </div>`}function te(t,e,n){const i=t.robot.ids[e],s=i?t.hass.states[i]:void 0;if(!s)return K;const r=s.attributes.options??[],a=kt.has(s.state);return V`<div class="row">
-    <div class="row-title">${Dt(t.hass,n)}</div>
-    <div class="segmented ${r.length>4?"wrap":""} ${a?"locked":""}" data-key=${e}>
-      ${r.map(e=>V`<button
-          class=${s.state===e?"on":""}
-          aria-pressed=${s.state===e}
-          ?disabled=${a}
-          @click=${()=>t.select(i,e)}
+  </div>`}function et(e,t,n){const i=e.robot.ids[t],a=i?e.hass.states[i]:void 0;if(!a)return K;const s=a.attributes.options??[],o=ke.has(a.state);return V`<div class="row">
+    <div class="row-title">${Te(e.hass,n)}</div>
+    <div class="segmented ${s.length>4?"wrap":""} ${o?"locked":""}" data-key=${t}>
+      ${s.map(t=>V`<button
+          class=${a.state===t?"on":""}
+          aria-pressed=${a.state===t}
+          ?disabled=${o}
+          @click=${()=>e.select(i,t)}
         >
-          ${Rt(t.hass,e)}
+          ${Re(e.hass,t)}
         </button>`)}
     </div>
-  </div>`}function ee(t,e,n,i){const s=t.robot.ids[e];if(!s)return K;const r=void 0!==zt(t.hass,s)||"unknown"===t.hass.states[s]?.state;return V`<button class="pill" ?disabled=${!r} @click=${()=>t.press(s)}>
-    <ha-icon icon=${n}></ha-icon><span>${Dt(t.hass,i)}</span>
-  </button>`}function ne(t){const{hass:e,robot:n}=t,i=zt(e,n.ids.self_wash_base_status),s=At(e,n.ids.drying_left),r=At(e,n.ids.drying_progress),a=n.ids.detergent_a,o=a?e.states[a]:void 0;return V`${Qt(t,"mdi:washing-machine","station")}
+  </div>`}function tt(e,t,n,i){const a=e.robot.ids[t];if(!a)return K;const s=void 0!==ze(e.hass,a)||"unknown"===e.hass.states[a]?.state;return V`<button class="pill" ?disabled=${!s} @click=${()=>e.press(a)}>
+    <ha-icon icon=${n}></ha-icon><span>${Te(e.hass,i)}</span>
+  </button>`}function nt(e){const{hass:t,robot:n}=e,i=ze(t,n.ids.self_wash_base_status),a=Se(t,n.ids.drying_left),s=Se(t,n.ids.drying_progress),o=n.ids.detergent_a,r=o?t.states[o]:void 0;return V`${Qe(e,"mdi:washing-machine","station")}
     <div class="dlg-body">
       <div class="status-grid">
-        ${Kt.map(t=>{const i=zt(e,n.ids[t]);return void 0===i?K:V`<div class="status-item ${Gt(i)?"warn":""}" data-status=${t}>
-            <span class="status-name">${Dt(e,t)}</span>
-            <span class="status-value">${function(t,e){return Ot[Tt(t)][e]??Nt(e)}(e,i)}</span>
+        ${Ke.map(e=>{const i=ze(t,n.ids[e]);return void 0===i?K:V`<div class="status-item ${Ge(i)?"warn":""}" data-status=${e}>
+            <span class="status-name">${Te(t,e)}</span>
+            <span class="status-value">${function(e,t){return De[je(e)][t]??Oe(t)}(t,i)}</span>
           </div>`})}
       </div>
-      ${"drying"===i&&void 0!==s?V`<div class="drying">
-            <span>${Dt(e,"drying_now",{minutes:s})}</span>
-            <div class="meter"><div style="width: ${Math.min(100,r??0)}%"></div></div>
+      ${"drying"===i&&void 0!==a?V`<div class="drying">
+            <span>${Te(t,"drying_now",{minutes:a})}</span>
+            <div class="meter"><div style="width: ${Math.min(100,s??0)}%"></div></div>
           </div>`:K}
       <div class="pills">
-        ${ee(t,"self_clean","mdi:water-sync","wash")}
-        ${ee(t,"manual_drying","mdi:weather-windy","dry")}
-        ${ee(t,"start_auto_empty","mdi:delete-restore","empty")}
+        ${tt(e,"self_clean","mdi:water-sync","wash")}
+        ${tt(e,"manual_drying","mdi:weather-windy","dry")}
+        ${tt(e,"start_auto_empty","mdi:delete-restore","empty")}
       </div>
-      ${te(t,"auto_empty_mode","auto_empty_mode")} ${te(t,"washing_mode","washing_mode")}
-      ${te(t,"water_temperature","water_temperature")} ${te(t,"drying_time","drying_time")}
-      ${o?V`<div class="row">
-            <div class="row-title">${Dt(e,"detergent_a")}</div>
+      ${et(e,"auto_empty_mode","auto_empty_mode")} ${et(e,"washing_mode","washing_mode")}
+      ${et(e,"water_temperature","water_temperature")} ${et(e,"drying_time","drying_time")}
+      ${r?V`<div class="row">
+            <div class="row-title">${Te(t,"detergent_a")}</div>
             <div class="segmented" data-key="detergent_a">
               ${["off","on"].map(n=>V`<button
-                  class=${o.state===n?"on":""}
-                  aria-pressed=${o.state===n}
-                  ?disabled=${kt.has(o.state)}
-                  @click=${()=>t.toggle(a,"on"===n)}
+                  class=${r.state===n?"on":""}
+                  aria-pressed=${r.state===n}
+                  ?disabled=${ke.has(r.state)}
+                  @click=${()=>e.toggle(o,"on"===n)}
                 >
-                  ${Rt(e,n)}
+                  ${Re(t,n)}
                 </button>`)}
             </div>
           </div>`:K}
-    </div>`}function ie(t,e,n=!0){const i=new Date(1e3*e),s="de"===Tt(t)?"de-DE":"en-GB",r=i.toLocaleDateString(s,{weekday:"short",day:"2-digit",month:"2-digit"});return n?`${r}, ${i.toLocaleTimeString(s,{hour:"2-digit",minute:"2-digit"})}`:r}function se(t,e,n){return V`<div class="tile" data-stat=${n}>
-    <span class="tile-value">${e}</span>
-    <span class="tile-label">${t}</span>
-  </div>`}function re(t,e){const n=[e.status,e.method&&"default_mode"!==e.method?e.method:void 0].filter(t=>Boolean(t)).map(e=>function(t,e){return Pt[Tt(t)][e]??Nt(e)}(t,e));return[`${e.area} m²`,Yt(e.minutes),...n].join(" · ")}function ae(t,e){const{hass:n}=t,i=320,s=150,r=30,a=12,o=116,c=function(t){if(t<=0)return 10;const e=Math.pow(10,Math.floor(Math.log10(t)));for(const n of[1,2,2.5,5,10])if(t<=n*e)return n*e;return 10*e}(Math.max(...e.map(t=>t.area))),l=286/e.length,d=Math.min(18,Math.max(4,l-2)),h=t=>128-t/c*o,u=t.selectedRun;return V`<figure class="chart">
-    <figcaption>${Dt(n,"chart_title",{count:e.length})}</figcaption>
-    <svg viewBox="0 0 ${i} ${s}" role="img" aria-label=${Dt(n,"chart_title",{count:e.length})}>
+    </div>`}function it(e,t,n=!0){const i=new Date(1e3*t),a="de"===je(e)?"de-DE":"en-GB",s=i.toLocaleDateString(a,{weekday:"short",day:"2-digit",month:"2-digit"});return n?`${s}, ${i.toLocaleTimeString(a,{hour:"2-digit",minute:"2-digit"})}`:s}function at(e,t,n){return V`<div class="tile" data-stat=${n}>
+    <span class="tile-value">${t}</span>
+    <span class="tile-label">${e}</span>
+  </div>`}function st(e,t){const n=[t.status,t.method&&"default_mode"!==t.method?t.method:void 0].filter(e=>Boolean(e)).map(t=>function(e,t){return Pe[je(e)][t]??Oe(t)}(e,t));return[`${t.area} m²`,Ye(t.minutes),...n].join(" · ")}function ot(e,t){const{hass:n}=e,i=320,a=150,s=30,o=12,r=116,c=function(e){if(e<=0)return 10;const t=Math.pow(10,Math.floor(Math.log10(e)));for(const n of[1,2,2.5,5,10])if(e<=n*t)return n*t;return 10*t}(Math.max(...t.map(e=>e.area))),l=286/t.length,d=Math.min(18,Math.max(4,l-2)),h=e=>128-e/c*r,u=e.selectedRun;return V`<figure class="chart">
+    <figcaption>${Te(n,"chart_title",{count:t.length})}</figcaption>
+    <svg viewBox="0 0 ${i} ${a}" role="img" aria-label=${Te(n,"chart_title",{count:t.length})}>
       <defs>
         <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <rect width="5" height="5" class="hatch-bg"></rect>
           <line x1="0" y1="0" x2="0" y2="5" class="hatch-line"></line>
         </pattern>
       </defs>
-      ${[0,c/2,c].map(t=>B`<line class="grid" x1=${r} x2=${316} y1=${h(t)} y2=${h(t)}></line>
-          <text class="axis" x=${24} y=${h(t)}>${t.toLocaleString("de-DE")}</text>`)}
-      ${e.map((e,i)=>{const s=r+i*l+(l-d)/2,h=Math.max(1,e.area/c*o),p=128-h,_=Math.min(4,d/2,h),m=`M ${s} 128 V ${p+_} Q ${s} ${p} ${s+_} ${p} H ${s+d-_} Q ${s+d} ${p} ${s+d} ${p+_} V 128 Z`,g=void 0!==u&&u!==i;return B`<g class="bar ${!1===e.completed?"aborted":""} ${g?"dim":""}" data-run=${i}>
+      ${[0,c/2,c].map(e=>B`<line class="grid" x1=${s} x2=${316} y1=${h(e)} y2=${h(e)}></line>
+          <text class="axis" x=${24} y=${h(e)}>${e.toLocaleString("de-DE")}</text>`)}
+      ${t.map((t,i)=>{const a=s+i*l+(l-d)/2,h=Math.max(1,t.area/c*r),p=128-h,_=Math.min(4,d/2,h),m=`M ${a} 128 V ${p+_} Q ${a} ${p} ${a+_} ${p} H ${a+d-_} Q ${a+d} ${p} ${a+d} ${p+_} V 128 Z`,g=void 0!==u&&u!==i;return B`<g class="bar ${!1===t.completed?"aborted":""} ${g?"dim":""}" data-run=${i}>
       <path d=${m}></path>
-      ${u===i?B`<text class="value" x=${s+d/2} y=${p-4}>${e.area}</text>`:K}
-      <rect class="hit" x=${r+i*l} y=${a} width=${l} height=${138}
-        @click=${()=>t.selectRun(u===i?void 0:i)}>
-        <title>${ie(n,e.start)}: ${re(n,e)}</title>
+      ${u===i?B`<text class="value" x=${a+d/2} y=${p-4}>${t.area}</text>`:K}
+      <rect class="hit" x=${s+i*l} y=${o} width=${l} height=${138}
+        @click=${()=>e.selectRun(u===i?void 0:i)}>
+        <title>${it(n,t.start)}: ${st(n,t)}</title>
       </rect>
     </g>`})}
-      <text class="axis date" x=${r} y=${144}>${ie(n,e[0].start,!1)}</text>
-      <text class="axis date end" x=${316} y=${144}>${ie(n,e[e.length-1].start,!1)}</text>
+      <text class="axis date" x=${s} y=${144}>${it(n,t[0].start,!1)}</text>
+      <text class="axis date end" x=${316} y=${144}>${it(n,t[t.length-1].start,!1)}</text>
     </svg>
     <div class="chart-foot">
-      ${void 0!==u&&e[u]?V`<span class="chart-detail"><b>${ie(n,e[u].start)}</b> · ${re(n,e[u])}</span>`:V`<span>${Dt(n,"chart_hint")}</span>`}
-      ${e.some(t=>!1===t.completed)?V`<span class="legend"><i class="swatch aborted"></i>${Dt(n,"aborted_legend")}</span>`:K}
+      ${void 0!==u&&t[u]?V`<span class="chart-detail"><b>${it(n,t[u].start)}</b> · ${st(n,t[u])}</span>`:V`<span>${Te(n,"chart_hint")}</span>`}
+      ${t.some(e=>!1===e.completed)?V`<span class="legend"><i class="swatch aborted"></i>${Te(n,"aborted_legend")}</span>`:K}
     </div>
-  </figure>`}function oe(t){const{hass:e,robot:n}=t,i=n.ids.cleaning_history,s=function(t){const e=[];for(const n of Object.values(t??{})){if(!n||"object"!=typeof n||Array.isArray(n))continue;const t=n,i=Jt(t.timestamp);i<=0||e.push({start:i,minutes:Jt(t.cleaning_time),area:Jt(t.cleaned_area),status:Zt(t.status),method:Zt(t.cleanup_method),completed:"boolean"==typeof t.completed?t.completed:void 0,blocked:t.blocked_rooms&&"object"==typeof t.blocked_rooms?Object.keys(t.blocked_rooms).length:0})}return e.sort((t,e)=>t.start-e.start)}(i?e.states[i]?.attributes:void 0),r=function(t){const e=t.filter(t=>!1!==t.completed);if(!e.length)return{count:0};const n=t=>e.reduce((e,n)=>e+t(n),0);return{area:Math.round(n(t=>t.area)/e.length),minutes:Math.round(n(t=>t.minutes)/e.length),count:e.length}}(s),a=At(e,n.ids.cleaning_count),o=At(e,n.ids.total_cleaned_area),c=At(e,n.ids.total_cleaning_time),l=zt(e,n.ids.first_cleaning_date),d=l&&!Number.isNaN(Date.parse(l))?Date.parse(l)/1e3:void 0,h="de"===Tt(e)?"de-DE":"en-GB";return V`${Qt(t,"mdi:chart-bar","statistics")}
+  </figure>`}function rt(e){const{hass:t,robot:n}=e,i=n.ids.cleaning_history,a=function(e){const t=[];for(const n of Object.values(e??{})){if(!n||"object"!=typeof n||Array.isArray(n))continue;const e=n,i=Je(e.timestamp);i<=0||t.push({start:i,minutes:Je(e.cleaning_time),area:Je(e.cleaned_area),status:Ze(e.status),method:Ze(e.cleanup_method),completed:"boolean"==typeof e.completed?e.completed:void 0,blocked:e.blocked_rooms&&"object"==typeof e.blocked_rooms?Object.keys(e.blocked_rooms).length:0})}return t.sort((e,t)=>e.start-t.start)}(i?t.states[i]?.attributes:void 0),s=function(e){const t=e.filter(e=>!1!==e.completed);if(!t.length)return{count:0};const n=e=>t.reduce((t,n)=>t+e(n),0);return{area:Math.round(n(e=>e.area)/t.length),minutes:Math.round(n(e=>e.minutes)/t.length),count:t.length}}(a),o=Se(t,n.ids.cleaning_count),r=Se(t,n.ids.total_cleaned_area),c=Se(t,n.ids.total_cleaning_time),l=ze(t,n.ids.first_cleaning_date),d=l&&!Number.isNaN(Date.parse(l))?Date.parse(l)/1e3:void 0,h="de"===je(t)?"de-DE":"en-GB";return V`${Qe(e,"mdi:chart-bar","statistics")}
     <div class="dlg-body">
       <div class="tiles">
-        ${void 0!==a?se(Dt(e,"stat_count"),a.toLocaleString(h),"count"):K}
-        ${void 0!==o?se(Dt(e,"stat_area"),`${o.toLocaleString(h)} m²`,"area"):K}
-        ${void 0!==c?se(Dt(e,"stat_time"),Yt(c),"time"):K}
-        ${void 0!==d?se(Dt(e,"stat_since"),new Date(1e3*d).toLocaleDateString(h),"since"):K}
-        ${void 0!==r.area?se(Dt(e,"avg_area"),`${r.area} m²`,"avg_area"):K}
-        ${void 0!==r.minutes?se(Dt(e,"avg_time"),Yt(r.minutes),"avg_time"):K}
+        ${void 0!==o?at(Te(t,"stat_count"),o.toLocaleString(h),"count"):K}
+        ${void 0!==r?at(Te(t,"stat_area"),`${r.toLocaleString(h)} m²`,"area"):K}
+        ${void 0!==c?at(Te(t,"stat_time"),Ye(c),"time"):K}
+        ${void 0!==d?at(Te(t,"stat_since"),new Date(1e3*d).toLocaleDateString(h),"since"):K}
+        ${void 0!==s.area?at(Te(t,"avg_area"),`${s.area} m²`,"avg_area"):K}
+        ${void 0!==s.minutes?at(Te(t,"avg_time"),Ye(s.minutes),"avg_time"):K}
       </div>
-      ${r.count?V`<div class="small-note">${Dt(e,"avg_note",{count:r.count})}</div>`:K}
-      ${s.length?ae(t,s):V`<div class="small-note">${Dt(e,"no_history")}</div>`}
-      ${s.length?V`<h3>${Dt(e,"recent")}</h3>
+      ${s.count?V`<div class="small-note">${Te(t,"avg_note",{count:s.count})}</div>`:K}
+      ${a.length?ot(e,a):V`<div class="small-note">${Te(t,"no_history")}</div>`}
+      ${a.length?V`<h3>${Te(t,"recent")}</h3>
             <div class="runs">
-              ${[...s].reverse().map(n=>{const i=s.indexOf(n);return V`<button
-                  class="run ${t.selectedRun===i?"on":""}"
-                  @click=${()=>t.selectRun(t.selectedRun===i?void 0:i)}
+              ${[...a].reverse().map(n=>{const i=a.indexOf(n);return V`<button
+                  class="run ${e.selectedRun===i?"on":""}"
+                  @click=${()=>e.selectRun(e.selectedRun===i?void 0:i)}
                 >
                   <ha-icon
                     class=${!1===n.completed?"warn":"ok"}
                     icon=${!1===n.completed?"mdi:alert-circle-outline":"mdi:check-circle-outline"}
-                    title=${Dt(e,!1===n.completed?"aborted":"finished")}
+                    title=${Te(t,!1===n.completed?"aborted":"finished")}
                   ></ha-icon>
                   <span class="run-main">
-                    <span class="run-when">${ie(e,n.start)}</span>
+                    <span class="run-when">${it(t,n.start)}</span>
                     <span class="run-what">
-                      ${re(e,n)}${!1===n.completed?` · ${Dt(e,"aborted")}`:""}
-                      ${n.blocked?V` · ${1===n.blocked?Dt(e,"blocked_one"):Dt(e,"blocked_many",{count:n.blocked})}`:K}
+                      ${st(t,n)}${!1===n.completed?` · ${Te(t,"aborted")}`:""}
+                      ${n.blocked?V` · ${1===n.blocked?Te(t,"blocked_one"):Te(t,"blocked_many",{count:n.blocked})}`:K}
                     </span>
                   </span>
                 </button>`})}
             </div>`:K}
-    </div>`}const ce=a`
+    </div>`}const ct=o`
   dialog {
     width: min(440px, calc(100vw - 24px));
     max-height: calc(100vh - 48px);
@@ -452,18 +452,18 @@ function t(t,e,n,i){var s,r=arguments.length,a=r<3?e:null===i?i=Object.getOwnPro
   .segmented.wrap button {
     flex: 1 1 30%;
   }
-`,le=[{name:"entity",required:!0,selector:{entity:{domain:"vacuum"}}},{name:"name",selector:{text:{}}}],de={entity:"editor_entity",name:"editor_name"};class he extends lt{setConfig(t){this._config=t}render(){return this.hass&&this._config?V`<ha-form
+`,lt=[{name:"entity",required:!0,selector:{entity:{domain:"vacuum"}}},{name:"name",selector:{text:{}}}],dt={entity:"editor_entity",name:"editor_name"};class ht extends le{setConfig(e){this._config=e}render(){return this.hass&&this._config?V`<ha-form
       .hass=${this.hass}
       .data=${this._config}
-      .schema=${le}
-      .computeLabel=${t=>Dt(this.hass,de[t.name])}
+      .schema=${lt}
+      .computeLabel=${e=>Te(this.hass,dt[e.name])}
       @value-changed=${this._changed}
     ></ha-form>
     <p class="credit">
-      ${Dt(this.hass,"credit")}
+      ${Te(this.hass,"credit")}
       <a href="https://github.com/JustAnotherPU/mova-local-ha" target="_blank" rel="noreferrer">MOVA Local</a>
       (JustAnotherPU)
-    </p>`:V``}_changed(t){const e={...t.detail.value};e.name||delete e.name,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:e},bubbles:!0,composed:!0}))}}function ue(t,e){const n=t=>t[0][0]*(t[1][1]*t[2][2]-t[1][2]*t[2][1])-t[0][1]*(t[1][0]*t[2][2]-t[1][2]*t[2][0])+t[0][2]*(t[1][0]*t[2][1]-t[1][1]*t[2][0]),i=n(t);if(Math.abs(i)<1e-12)return;const s=n=>t.map((t,i)=>t.map((t,s)=>s===n?e[i]:t));return[n(s(0))/i,n(s(1))/i,n(s(2))/i]}function pe(t,e=!1){if(!t||t.length<3)return;const[n,i,s]=t.map(t=>e?{from:t.map,to:t.vacuum}:{from:t.vacuum,to:t.map}),r=[n,i,s].map(t=>[t.from.x,t.from.y,1]),a=ue(r,[n.to.x,i.to.x,s.to.x]),o=ue(r,[n.to.y,i.to.y,s.to.y]);return a&&o?{a:a[0],b:a[1],c:a[2],d:o[0],e:o[1],f:o[2]}:void 0}function _e(t,e){return{x:t.a*e.x+t.b*e.y+t.c,y:t.d*e.x+t.e*e.y+t.f}}he.styles=a`
+    </p>`:V``}_changed(e){const t={...e.detail.value};t.name||delete t.name,this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:t},bubbles:!0,composed:!0}))}}ht.styles=o`
     .credit {
       margin: 16px 0 0;
       font-size: 0.85rem;
@@ -472,249 +472,406 @@ function t(t,e,n,i){var s,r=arguments.length,a=r<3?e:null===i?i=Object.getOwnPro
     .credit a {
       color: var(--primary-color);
     }
-  `,t([pt({attribute:!1})],he.prototype,"hass",void 0),t([_t()],he.prototype,"_config",void 0);const me=(t,e)=>t[e]<<16|t[e+1]<<8|t[e+2],ge=(t,e)=>Math.max(t[e],t[e+1],t[e+2])-Math.min(t[e],t[e+1],t[e+2])<25;function fe(t,e,n,i,s){const r=new Int16Array(e*n).fill(-1),a=i.map(i=>{const r=_e(s,{x:i.x,y:i.y}),a=_e(s,{x:i.x0,y:i.y0}),o=_e(s,{x:i.x1,y:i.y1});return{colour:ve(t,e,n,r),box:{x0:Math.min(a.x,o.x),y0:Math.min(a.y,o.y),x1:Math.max(a.x,o.x),y1:Math.max(a.y,o.y)},label:r}}),o=new Map;a.forEach((t,e)=>{t.colour<0||o.set(t.colour,[...o.get(t.colour)??[],e])});for(let i=0;i<n;i++)for(let n=0;n<e;n++){const s=i*e+n,c=4*s;if(t[c+3]<200)continue;if(ge(t,c)){r[s]=t[c]<160?-2:-3;continue}const l=o.get(me(t,c));if(!l){r[s]=-3;continue}if(1===l.length){r[s]=l[0];continue}const d=l.filter(t=>{const e=a[t].box;return n>=e.x0-1&&n<=e.x1+1&&i>=e.y0-1&&i<=e.y1+1}),h=d.length?d:l;let u=h[0],p=1/0;for(const t of h){const e=(a[t].label.x-n)**2+(a[t].label.y-i)**2;e<p&&([u,p]=[t,e])}r[s]=u}return r}function ve(t,e,n,i){const s=Math.round(i.x),r=Math.round(i.y);for(let i=0;i<=12;i++)for(let a=-i;a<=i;a++)for(let o=-i;o<=i;o++){if(Math.max(Math.abs(o),Math.abs(a))!==i)continue;const c=s+o,l=r+a;if(c<0||l<0||c>=e||l>=n)continue;const d=4*(l*e+c);if(t[d+3]>=200&&!ge(t,d))return me(t,d)}return-1}function be(t,e){const n=t.trim(),i=/^#([0-9a-f]{6})$/i.exec(n);if(i){const t=parseInt(i[1],16);return[t>>16&255,t>>8&255,255&t]}const s=/^#([0-9a-f]{3})$/i.exec(n);if(s)return[...s[1]].map(t=>parseInt(t+t,16));const r=/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(n);return r?[Number(r[1]),Number(r[2]),Number(r[3])]:e}function ye(t,e,n){return[0,1,2].map(i=>Math.round(t[i]*(1-n)+e[i]*n))}class $e{constructor(){this.width=0,this.height=0,this._key=""}load(t,e,n,i,s){if(e===this._key)return;this._key=e;const r=new Image;r.onload=()=>{if(e===this._key){this.width=r.naturalWidth,this.height=r.naturalHeight,this.image=r,this.classes=void 0;try{const t=document.createElement("canvas");t.width=this.width,t.height=this.height;const e=t.getContext("2d",{willReadFrequently:!0});e.drawImage(r,0,0);const s=e.getImageData(0,0,this.width,this.height).data;this.classes=fe(s,this.width,this.height,n,i)}catch{}s()}},r.onerror=()=>{e===this._key&&(this._key="")},r.src=t}get ready(){return this.width>0}draw(t,e){if(!this.ready)return;t.width!==this.width&&(t.width=this.width),t.height!==this.height&&(t.height=this.height);const n=t.getContext("2d");if(!n)return;if(!this.classes)return n.clearRect(0,0,this.width,this.height),void(this.image&&n.drawImage(this.image,0,0));const i=n.createImageData(this.width,this.height);!function(t,e,n){const i=new Map;for(let s=0;s<t.length;s++){const r=t[s],a=4*s;if(-1===r){e[a+3]=0;continue}let o;-2===r?o=n.wall:-3===r?o=n.floor:(o=i.get(r)??n.room(r),i.set(r,o)),e[a]=o[0],e[a+1]=o[1],e[a+2]=o[2],e[a+3]=255}}(this.classes,i.data,e),n.putImageData(i,0,0)}roomAt(t,e){if(!this.classes)return-1;const n=Math.round(t),i=Math.round(e);if(n<0||i<0||n>=this.width||i>=this.height)return-1;for(let t=0;t<=3;t++)for(let e=-t;e<=t;e++)for(let s=-t;s<=t;s++){const t=n+s,r=i+e;if(t<0||r<0||t>=this.width||r>=this.height)continue;const a=this.classes[r*this.width+t];if(a>=0)return a}return-1}}const xe="0.4.0",we={rooms:["#dfe7f2","#e3eedf","#f0e6da","#e8e0f0"],wall:"#9aa3ad",floor:"#eceff2"},ke={rooms:["#3a4555","#3a4a3e","#4c4236","#463e50"],wall:"#6b737d",floor:"#2d3238"},ze=[67,160,71],Ae={sweeping:"mdi:robot-vacuum",mopping:"mdi:water",sweeping_and_mopping:"mdi:robot-vacuum-variant",mopping_after_sweeping:"mdi:debug-step-over"},Se={rooms:"mdi:floor-plan",zones:"mdi:selection-drag",point:"mdi:map-marker-radius-outline"};class Me extends lt{constructor(){super(...arguments),this._selected=[],this._repeats=1,this._mapVersion=0,this._target="rooms",this._zones=[],this._robotKey="",this._painter=new $e,this._paintedKey=""}static getConfigElement(){return document.createElement("mova-vacuum-card-editor")}static getStubConfig(t){return{entity:Ht(t)[0]??""}}setConfig(t){if(!t||"string"!=typeof t.entity||!t.entity.startsWith("vacuum."))throw new Error("entity: vacuum.… fehlt / missing");t.entity!==this._config?.entity&&(this._selected=[],this._zones=[],this._point=void 0),this._config=t,this._robotKey=""}getCardSize(){return 12}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}_resolved(t){const e=`${this._config.entity}|${Object.keys(t.states).length}|${Object.keys(t.entities??{}).length}`;return this._robot&&e===this._robotKey||(this._robot=function(t,e){const n={vacuum:e,prefix:jt(e)},i={},s=[];for(const e of Object.values(Ut))for(const[r,[a,o]]of Object.entries(e)){const e=It(t,n,a,o);e?i[r]=e:s.push(r)}return{...n,ids:i,missing:s}}(t,this._config.entity),this._robotKey=e),this._robot}_id(t){return this._robot?.ids[t]}_state(t){return this.hass?zt(this.hass,this._id(t)):void 0}async _call(t,e,n){try{await this.hass.callService(t,e,n)}catch(t){const e=t?.message??String(t);this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:Dt(this.hass,"failed",{error:e})},bubbles:!0,composed:!0}))}}_select(t,e){const n=this._id(t);n&&this._call("select","select_option",{entity_id:n,option:e})}_press(t){const e=this._id(t);e&&this._call("button","press",{entity_id:e})}_pressId(t){this._call("button","press",{entity_id:t})}_vacuum(t){this._call("vacuum",t,{entity_id:this._config.entity})}_primary(t){const e=function(t,e){switch(e.kind){case"pause":return{domain:"vacuum",service:"pause",data:{entity_id:t}};case"resume":case"clean_all":return{domain:"vacuum",service:"start",data:{entity_id:t}};case"clean_rooms":return $t(t,"clean_segment",{segments:e.segments,repeats:e.repeats});case"clean_zones":return $t(t,"clean_zone",{zones:e.zones,repeats:e.repeats});case"clean_spot":return $t(t,"clean_spot",{points:[[e.x,e.y]],repeats:e.repeats});case"goto":return $t(t,"goto",{x:e.x,y:e.y});case"none":return}}(this._config.entity,t);e&&this._call(e.domain,e.service,e.data)}_suction(t){const e=this._id("max_suction_power");"max"!==t?(e&&"on"===this._state("max_suction_power")&&this._call("switch","turn_off",{entity_id:e}),this._select("suction_level",t)):e&&this._call("switch","turn_on",{entity_id:e})}render(){const t=this.hass,e=this._config;if(!t||!e)return K;const n=t.states[e.entity];if(!n)return V`<ha-card><div class="warning">${Dt(t,"entity_missing",{entity:e.entity})}</div></ha-card>`;const i=this._resolved(t),s=this._mapInfo(t,i);return V`<ha-card>
-      ${this._header(t,i)} ${this._problem(t)} ${this._map(t,s)} ${this._rooms(t,s)}
-      ${this._progress(t,n.state)} ${this._controls(t)} ${this._actions(t,n.state)}
-      ${this._coverage(t,i)} ${this._dialogs(t,i)}
-    </ha-card>`}_header(t,e){const n=t.states[e.vacuum],i=this._config.name??n.attributes.friendly_name??e.prefix,s=zt(t,e.ids.state),r=At(t,e.ids.battery_level),a="charging"===s||"smart_charging"===s,o=function(t){switch(t){case"cleaning":case"returning":return"active";case"docked":return"ok";case"paused":return"warn";case"error":return"error";default:return"idle"}}(n.state),c=void 0===r?"mdi:battery-unknown":`mdi:battery${a?"-charging":""}${r>=95?"":`-${Math.max(10,10*Math.round(r/10))}`}`;return V`<div class="header">
+  `,e([pe({attribute:!1})],ht.prototype,"hass",void 0),e([_e()],ht.prototype,"_config",void 0);const ut="mova_vacuum_card";function pt(e,t){switch(t.ziel){case"raeume":{if(t.raumnamen?.length)return t.raumnamen.join(", ");const n=t.raeume?.length??0;return 1===n?Te(e,"job_room"):Te(e,"job_rooms",{count:n})}case"zonen":{const n=t.zonen?.length??0;return 1===n?Te(e,"job_zone"):Te(e,"job_zones",{count:n})}case"punkt":return Te(e,"job_spot");default:return Te(e,"scope_all")}}const _t=e=>String(e).padStart(2,"0");function mt(e){return`${e.getFullYear()}-${_t(e.getMonth()+1)}-${_t(e.getDate())}T${_t(e.getHours())}:${_t(e.getMinutes())}`}function gt(e){const t=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(e);if(!t)return;const n=new Date(+t[1],+t[2]-1,+t[3],+t[4],+t[5]);return Number.isNaN(n.getTime())?void 0:n}function ft(e,t,n=0){return new Date(e.getFullYear(),e.getMonth(),e.getDate()+1,t,n)}function vt(e,t,n,i){return V`<div class="dlg-head">
+    <ha-icon icon=${t}></ha-icon>
+    <h2>${n}</h2>
+    <button class="icon small" aria-label=${Te(e,"close")} title=${Te(e,"close")} @click=${i}>
+      <ha-icon icon="mdi:close"></ha-icon>
+    </button>
+  </div>`}function bt(e,t){const n=function(e,t){const n=t.einstellungen??{},i=[];return n.cleaning_mode&&i.push(Re(e,n.cleaning_mode)),n.cleangenius&&"off"!==n.cleangenius?i.push(Te(e,"cleangenius")):("on"===n.max_suction_power?i.push(Te(e,"max")):n.suction_level&&i.push(Re(e,n.suction_level)),n.mop_pad_humidity&&"sweeping"!==n.cleaning_mode&&i.push(Re(e,n.mop_pad_humidity))),t.wiederholungen>1&&i.push(`×${t.wiederholungen}`),i.join(" · ")}(e,t);return V`<div class="job-box">
+    <div class="job-target">${pt(e,t)}</div>
+    ${n?V`<div class="job-settings">${n}</div>`:K}
+  </div>`}const $t=o`
+  .job-box {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--mvc-surface);
+  }
+  .job-target {
+    font-weight: 600;
+  }
+  .job-settings {
+    margin-top: 2px;
+    font-size: 0.875rem;
+    color: var(--secondary-text-color);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: var(--secondary-text-color);
+  }
+  .field input {
+    font: inherit;
+    font-size: 1rem;
+    color: var(--primary-text-color);
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
+    background: var(--card-background-color, #fff);
+    color-scheme: light dark;
+  }
+  .field input:focus {
+    outline: 2px solid var(--mvc-accent);
+    outline-offset: -1px;
+  }
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .field-error {
+    font-size: 0.85rem;
+    color: var(--error-color, #db4437);
+  }
+  .dlg-hint {
+    font-size: 0.85rem;
+    color: var(--secondary-text-color);
+  }
+  .dlg-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .dlg-body button.primary:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  button.text.delete {
+    align-self: center;
+    color: var(--secondary-text-color);
+  }
+  button.text.delete.danger {
+    color: var(--error-color, #db4437);
+  }
+`;function yt(e,t){const n=e=>e[0][0]*(e[1][1]*e[2][2]-e[1][2]*e[2][1])-e[0][1]*(e[1][0]*e[2][2]-e[1][2]*e[2][0])+e[0][2]*(e[1][0]*e[2][1]-e[1][1]*e[2][0]),i=n(e);if(Math.abs(i)<1e-12)return;const a=n=>e.map((e,i)=>e.map((e,a)=>a===n?t[i]:e));return[n(a(0))/i,n(a(1))/i,n(a(2))/i]}function xt(e,t=!1){if(!e||e.length<3)return;const[n,i,a]=e.map(e=>t?{from:e.map,to:e.vacuum}:{from:e.vacuum,to:e.map}),s=[n,i,a].map(e=>[e.from.x,e.from.y,1]),o=yt(s,[n.to.x,i.to.x,a.to.x]),r=yt(s,[n.to.y,i.to.y,a.to.y]);return o&&r?{a:o[0],b:o[1],c:o[2],d:r[0],e:r[1],f:r[2]}:void 0}function wt(e,t){return{x:e.a*t.x+e.b*t.y+e.c,y:e.d*t.x+e.e*t.y+e.f}}const kt=(e,t)=>e[t]<<16|e[t+1]<<8|e[t+2],zt=(e,t)=>Math.max(e[t],e[t+1],e[t+2])-Math.min(e[t],e[t+1],e[t+2])<25;function St(e,t,n,i,a){const s=new Int16Array(t*n).fill(-1),o=i.map(i=>{const s=wt(a,{x:i.x,y:i.y}),o=wt(a,{x:i.x0,y:i.y0}),r=wt(a,{x:i.x1,y:i.y1});return{colour:At(e,t,n,s),box:{x0:Math.min(o.x,r.x),y0:Math.min(o.y,r.y),x1:Math.max(o.x,r.x),y1:Math.max(o.y,r.y)},label:s}}),r=new Map;o.forEach((e,t)=>{e.colour<0||r.set(e.colour,[...r.get(e.colour)??[],t])});for(let i=0;i<n;i++)for(let n=0;n<t;n++){const a=i*t+n,c=4*a;if(e[c+3]<200)continue;if(zt(e,c)){s[a]=e[c]<160?-2:-3;continue}const l=r.get(kt(e,c));if(!l){s[a]=-3;continue}if(1===l.length){s[a]=l[0];continue}const d=l.filter(e=>{const t=o[e].box;return n>=t.x0-1&&n<=t.x1+1&&i>=t.y0-1&&i<=t.y1+1}),h=d.length?d:l;let u=h[0],p=1/0;for(const e of h){const t=(o[e].label.x-n)**2+(o[e].label.y-i)**2;t<p&&([u,p]=[e,t])}s[a]=u}return s}function At(e,t,n,i){const a=Math.round(i.x),s=Math.round(i.y);for(let i=0;i<=12;i++)for(let o=-i;o<=i;o++)for(let r=-i;r<=i;r++){if(Math.max(Math.abs(r),Math.abs(o))!==i)continue;const c=a+r,l=s+o;if(c<0||l<0||c>=t||l>=n)continue;const d=4*(l*t+c);if(e[d+3]>=200&&!zt(e,d))return kt(e,d)}return-1}function Mt(e,t){const n=e.trim(),i=/^#([0-9a-f]{6})$/i.exec(n);if(i){const e=parseInt(i[1],16);return[e>>16&255,e>>8&255,255&e]}const a=/^#([0-9a-f]{3})$/i.exec(n);if(a)return[...a[1]].map(e=>parseInt(e+e,16));const s=/^rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i.exec(n);return s?[Number(s[1]),Number(s[2]),Number(s[3])]:t}function Et(e,t,n){return[0,1,2].map(i=>Math.round(e[i]*(1-n)+t[i]*n))}class Rt{constructor(){this.width=0,this.height=0,this._key=""}load(e,t,n,i,a){if(t===this._key)return;this._key=t;const s=new Image;s.onload=()=>{if(t===this._key){this.width=s.naturalWidth,this.height=s.naturalHeight,this.image=s,this.classes=void 0;try{const e=document.createElement("canvas");e.width=this.width,e.height=this.height;const t=e.getContext("2d",{willReadFrequently:!0});t.drawImage(s,0,0);const a=t.getImageData(0,0,this.width,this.height).data;this.classes=St(a,this.width,this.height,n,i)}catch{}a()}},s.onerror=()=>{t===this._key&&(this._key="")},s.src=e}get ready(){return this.width>0}draw(e,t){if(!this.ready)return;e.width!==this.width&&(e.width=this.width),e.height!==this.height&&(e.height=this.height);const n=e.getContext("2d");if(!n)return;if(!this.classes)return n.clearRect(0,0,this.width,this.height),void(this.image&&n.drawImage(this.image,0,0));const i=n.createImageData(this.width,this.height);!function(e,t,n){const i=new Map;for(let a=0;a<e.length;a++){const s=e[a],o=4*a;if(-1===s){t[o+3]=0;continue}let r;-2===s?r=n.wall:-3===s?r=n.floor:(r=i.get(s)??n.room(s),i.set(s,r)),t[o]=r[0],t[o+1]=r[1],t[o+2]=r[2],t[o+3]=255}}(this.classes,i.data,t),n.putImageData(i,0,0)}roomAt(e,t){if(!this.classes)return-1;const n=Math.round(e),i=Math.round(t);if(n<0||i<0||n>=this.width||i>=this.height)return-1;for(let e=0;e<=3;e++)for(let t=-e;t<=e;t++)for(let a=-e;a<=e;a++){const e=n+a,s=i+t;if(e<0||s<0||e>=this.width||s>=this.height)continue;const o=this.classes[s*this.width+e];if(o>=0)return o}return-1}}const Ct="0.5.0b1",Pt={rooms:["#dfe7f2","#e3eedf","#f0e6da","#e8e0f0"],wall:"#9aa3ad",floor:"#eceff2"},Dt={rooms:["#3a4555","#3a4a3e","#4c4236","#463e50"],wall:"#6b737d",floor:"#2d3238"},jt=[67,160,71],Tt={sweeping:"mdi:robot-vacuum",mopping:"mdi:water",sweeping_and_mopping:"mdi:robot-vacuum-variant",mopping_after_sweeping:"mdi:debug-step-over"},Ot={rooms:"mdi:floor-plan",zones:"mdi:selection-drag",point:"mdi:map-marker-radius-outline"};class Nt extends le{constructor(){super(...arguments),this._selected=[],this._repeats=1,this._mapVersion=0,this._target="rooms",this._zones=[],this._planValue="",this._favName="",this._confirmDelete=!1,this._robotKey="",this._painter=new Rt,this._paintedKey=""}static getConfigElement(){return document.createElement("mova-vacuum-card-editor")}static getStubConfig(e){return{entity:Ie(e)[0]??""}}setConfig(e){if(!e||"string"!=typeof e.entity||!e.entity.startsWith("vacuum."))throw new Error("entity: vacuum.… fehlt / missing");e.entity!==this._config?.entity&&(this._selected=[],this._zones=[],this._point=void 0),this._config=e,this._robotKey=""}getCardSize(){return 12}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}_resolved(e){const t=`${this._config.entity}|${Object.keys(e.states).length}|${Object.keys(e.entities??{}).length}`;return this._robot&&t===this._robotKey||(this._robot=function(e,t){const n={vacuum:t,prefix:Ue(t)},i={},a=[];for(const t of Object.values(We))for(const[s,[o,r]]of Object.entries(t)){const t=Fe(e,n,o,r);t?i[s]=t:a.push(s)}return{...n,ids:i,missing:a}}(e,this._config.entity),this._robotKey=t),this._robot}_id(e){return this._robot?.ids[e]}_state(e){return this.hass?ze(this.hass,this._id(e)):void 0}async _call(e,t,n){try{return await this.hass.callService(e,t,n),!0}catch(e){const t=e?.message??String(e);return this.dispatchEvent(new CustomEvent("hass-notification",{detail:{message:Te(this.hass,"failed",{error:t})},bubbles:!0,composed:!0})),!1}}_select(e,t){const n=this._id(e);n&&this._call("select","select_option",{entity_id:n,option:t})}_press(e){const t=this._id(e);t&&this._call("button","press",{entity_id:t})}_pressId(e){this._call("button","press",{entity_id:e})}_vacuum(e){this._call("vacuum",e,{entity_id:this._config.entity})}_primary(e){const t=function(e,t){switch(t.kind){case"pause":return{domain:"vacuum",service:"pause",data:{entity_id:e}};case"resume":case"clean_all":return{domain:"vacuum",service:"start",data:{entity_id:e}};case"clean_rooms":return ye(e,"clean_segment",{segments:t.segments,repeats:t.repeats});case"clean_zones":return ye(e,"clean_zone",{zones:t.zones,repeats:t.repeats});case"clean_spot":return ye(e,"clean_spot",{points:[[t.x,t.y]],repeats:t.repeats});case"goto":return ye(e,"goto",{x:t.x,y:t.y});case"none":return}}(this._config.entity,e);t&&this._call(t.domain,t.service,t.data)}_suction(e){const t=this._id("max_suction_power");"max"!==e?(t&&"on"===this._state("max_suction_power")&&this._call("switch","turn_off",{entity_id:t}),this._select("suction_level",e)):t&&this._call("switch","turn_on",{entity_id:t})}render(){const e=this.hass,t=this._config;if(!e||!t)return K;const n=e.states[t.entity];if(!n)return V`<ha-card><div class="warning">${Te(e,"entity_missing",{entity:t.entity})}</div></ha-card>`;const i=this._resolved(e),a=this._mapInfo(e,i),s=function(e,t){let n,i;for(const[a,s]of Object.entries(e.states))a.startsWith("sensor.")&&s.attributes?.sauger===t&&(Array.isArray(s.attributes.favoriten)&&(n=s.attributes.favoriten),Array.isArray(s.attributes.plaene)&&(i=s.attributes.plaene));if(n||i)return{favorites:n??[],plans:i??[]}}(e,t.entity),o=s?this._currentJob(a):void 0;return V`<ha-card>
+      ${this._header(e,i)} ${this._problem(e)} ${this._map(e,a)} ${this._rooms(e,a)}
+      ${this._favorites(e,s,o)} ${this._progress(e,n.state)} ${this._controls(e)}
+      ${this._actions(e,n.state,s,o)} ${this._plans(e,s)}
+      ${this._coverage(e,i)} ${this._dialogs(e,i,s)}
+    </ha-card>`}_header(e,t){const n=e.states[t.vacuum],i=this._config.name??n.attributes.friendly_name??t.prefix,a=ze(e,t.ids.state),s=Se(e,t.ids.battery_level),o="charging"===a||"smart_charging"===a,r=function(e){switch(e){case"cleaning":case"returning":return"active";case"docked":return"ok";case"paused":return"warn";case"error":return"error";default:return"idle"}}(n.state),c=void 0===s?"mdi:battery-unknown":`mdi:battery${o?"-charging":""}${s>=95?"":`-${Math.max(10,10*Math.round(s/10))}`}`;return V`<div class="header">
       <div class="title">
         <div class="name">${i}</div>
         <div class="status">
-          <span class="dot ${o}"></span>
-          <span class="state-text">${Wt(t,s??n.state)}</span>
-          ${void 0===r?K:V`<span class="battery" title=${Dt(t,"battery")}>
-                <ha-icon .icon=${c}></ha-icon>${r} %
+          <span class="dot ${r}"></span>
+          <span class="state-text">${Ne(e,a??n.state)}</span>
+          ${void 0===s?K:V`<span class="battery" title=${Te(e,"battery")}>
+                <ha-icon .icon=${c}></ha-icon>${s} %
               </span>`}
         </div>
       </div>
-      ${this._headerTools(t,e)}
-    </div>`}_headerTools(t,e){const n=Bt(t,e),i=function(t){return t.some(t=>"due"===t.level)?"due":t.some(t=>"soon"===t.level)?"soon":"ok"}(n),s=e.ids.self_wash_base_status||e.ids.dust_bag_status||e.ids.clean_water_tank_status,r=!!s&&function(t,e){return Kt.some(n=>Gt(zt(t,e.ids[n])))}(t,e);return V`<div class="tools">
+      ${this._headerTools(e,t)}
+    </div>`}_headerTools(e,t){const n=Be(e,t),i=function(e){return e.some(e=>"due"===e.level)?"due":e.some(e=>"soon"===e.level)?"soon":"ok"}(n),a=t.ids.self_wash_base_status||t.ids.dust_bag_status||t.ids.clean_water_tank_status,s=!!a&&function(e,t){return Ke.some(n=>Ge(ze(e,t.ids[n])))}(e,t);return V`<div class="tools">
       ${n.length?V`<button
             class="tool"
             data-dialog="maintenance"
-            title=${Dt(t,"maintenance")}
-            aria-label=${Dt(t,"maintenance")}
+            title=${Te(e,"maintenance")}
+            aria-label=${Te(e,"maintenance")}
             @click=${()=>this._open("maintenance")}
           >
             <ha-icon icon="mdi:wrench-outline"></ha-icon>
             ${"ok"!==i?V`<span class="badge ${i}"></span>`:K}
           </button>`:K}
-      ${s?V`<button
+      ${a?V`<button
             class="tool"
             data-dialog="station"
-            title=${Dt(t,"station")}
-            aria-label=${Dt(t,"station")}
+            title=${Te(e,"station")}
+            aria-label=${Te(e,"station")}
             @click=${()=>this._open("station")}
           >
             <ha-icon icon="mdi:washing-machine"></ha-icon>
-            ${r?V`<span class="badge soon"></span>`:K}
+            ${s?V`<span class="badge soon"></span>`:K}
           </button>`:K}
-      ${e.ids.cleaning_count||e.ids.cleaning_history?V`<button
+      ${t.ids.cleaning_count||t.ids.cleaning_history?V`<button
             class="tool"
             data-dialog="statistics"
-            title=${Dt(t,"statistics")}
-            aria-label=${Dt(t,"statistics")}
+            title=${Te(e,"statistics")}
+            aria-label=${Te(e,"statistics")}
             @click=${()=>this._open("statistics")}
           >
             <ha-icon icon="mdi:chart-bar"></ha-icon>
           </button>`:K}
-    </div>`}_open(t){this._confirmReset=void 0,this._selectedRun=void 0,this._dialog=t}_dialogs(t,e){const n={hass:t,robot:e,close:()=>this._dialog=void 0,press:t=>this._pressId(t),select:(t,e)=>{this._call("select","select_option",{entity_id:t,option:e})},toggle:(t,e)=>{this._call("switch",e?"turn_on":"turn_off",{entity_id:t})},confirm:this._confirmReset,setConfirm:t=>this._confirmReset=t,openDevice:()=>this._openDevice(),selectedRun:this._selectedRun,selectRun:t=>this._selectedRun=t};return V`<dialog @close=${()=>this._dialog=void 0} @click=${this._backdrop}>
-      ${"maintenance"===this._dialog?function(t){const e=Bt(t.hass,t.robot),n={due:0,soon:1,ok:2},i=[...e].sort((t,e)=>n[t.level]-n[e.level]||(t.percent??100)-(e.percent??100)),s=e.some(t=>!t.reset);return V`${Qt(t,"mdi:wrench-outline","maintenance")}
+    </div>`}_open(e){this._confirmReset=void 0,this._selectedRun=void 0,this._dialog=e}_dialogs(e,t,n){const i={hass:e,robot:t,close:()=>this._dialog=void 0,press:e=>this._pressId(e),select:(e,t)=>{this._call("select","select_option",{entity_id:e,option:t})},toggle:(e,t)=>{this._call("switch",t?"turn_on":"turn_off",{entity_id:e})},confirm:this._confirmReset,setConfirm:e=>this._confirmReset=e,openDevice:()=>this._openDevice(),selectedRun:this._selectedRun,selectRun:e=>this._selectedRun=e};return V`<dialog @close=${()=>this._dialog=void 0} @click=${this._backdrop}>
+      ${"maintenance"===this._dialog?function(e){const t=Be(e.hass,e.robot),n={due:0,soon:1,ok:2},i=[...t].sort((e,t)=>n[e.level]-n[t.level]||(e.percent??100)-(t.percent??100)),a=t.some(e=>!e.reset);return V`${Qe(e,"mdi:wrench-outline","maintenance")}
     <div class="dlg-body">
-      ${i.map(e=>Xt(t,e))}
-      ${s?V`<div class="dlg-note">
+      ${i.map(t=>Xe(e,t))}
+      ${a?V`<div class="dlg-note">
             <ha-icon icon="mdi:information-outline"></ha-icon>
-            <span>${Dt(t.hass,"resets_disabled")}</span>
-            <button class="text" @click=${t.openDevice}>${Dt(t.hass,"open_device")}</button>
+            <span>${Te(e.hass,"resets_disabled")}</span>
+            <button class="text" @click=${e.openDevice}>${Te(e.hass,"open_device")}</button>
           </div>`:K}
-    </div>`}(n):K}
-      ${"station"===this._dialog?ne(n):K}
-      ${"statistics"===this._dialog?oe(n):K}
-    </dialog>`}_backdrop(t){const e=t.currentTarget,n=e.getBoundingClientRect();t.clientX>=n.left&&t.clientX<=n.right&&t.clientY>=n.top&&t.clientY<=n.bottom||t.target!==e||(this._dialog=void 0)}_openDevice(){const t=this.hass?.entities?.[this._config.entity]?.device_id;t&&(this._dialog=void 0,history.pushState(null,"",`/config/devices/device/${t}`),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:!1}})))}_problem(t){const e=this._state("error"),n=this._id("problem"),i=n?t.states[n]:void 0,s=void 0!==e&&"no_error"!==e&&"none"!==e;if(!s&&"on"!==i?.state)return K;const r=i?.attributes.code??i?.attributes.type,a=s?Wt(t,e):r?Wt(t,r):Dt(t,"problem"),o=this._id("clear_warning");return V`<div class="problem" role="alert">
-      <ha-icon icon="mdi:alert-circle"></ha-icon>
-      <span>${a}</span>
-      ${o&&void 0!==zt(t,o)?V`<button class="text" @click=${()=>this._press("clear_warning")}>${Dt(t,"clear_warning")}</button>`:K}
-    </div>`}_mapInfo(t,e){const n=e.ids.map?t.states[e.ids.map]:void 0,i=n?.attributes.entity_picture;if(!n||!i||kt.has(n.state))return;const s=n.attributes,r=pe(s.calibration_points),a=pe(s.calibration_points,!0);if(!r||!a)return;const o=Object.values(s.rooms??{}),c=`${s.map_id??""}|${s.updated_at??""}`,l=`${i}${i.includes("?")?"&":"?"}v=${encodeURIComponent(c)}`,d=`${e.ids.map}|${c}|${JSON.stringify(o.map(t=>[t.room_id,t.x,t.y]))}`;return{rooms:o,toImage:r,toMm:a,src:l,key:d,attrs:s}}_map(t,e){if(!e)return V`<div class="map empty">${Dt(t,"no_map")}</div>`;this._followMap(e),this._painter.load(e.src,e.key,e.rooms,e.toImage,()=>{this._paintedKey="",this._mapVersion++});const n=this._painter,i=n.ready?`${n.width} / ${n.height}`:"4 / 3";return V`<div class="map" style="aspect-ratio: ${i}">
-      <canvas></canvas>
-      ${n.ready?this._overlay(e):K}
-    </div>
-    ${this._taskRunning()?K:this._mapTools(t)}`}_followMap(t){const e=String(t.attrs.map_id??"");void 0!==this._mapId&&e!==this._mapId&&(this._selected=[],this._zones=[],this._point=void 0),this._mapId=e}_mapTools(t){return V`<div class="segmented targets" role="radiogroup">
-      ${["rooms","zones","point"].map(e=>V`<button
-          role="radio"
-          data-target=${e}
-          aria-checked=${this._target===e}
-          class=${this._target===e?"on":""}
-          title=${Dt(t,`target_${e}`)}
-          aria-label=${Dt(t,`target_${e}`)}
-          @click=${()=>this._target=e}
-        >
-          <ha-icon icon=${Se[e]}></ha-icon><span>${Dt(t,`target_${e}`)}</span>
+    </div>`}(i):K}
+      ${"station"===this._dialog?nt(i):K}
+      ${"statistics"===this._dialog?rt(i):K}
+      ${this._jobDialog(e,n)}
+    </dialog>`}_currentJob(e){const t=new Map((e?.rooms??[]).map(e=>[e.room_id,e.custom_name||e.name])),n="rooms"!==this._target||this._selected.length?this._repeats:1;return function(e,t,n,i){const a={wiederholungen:Math.min(3,Math.max(1,Math.round(t)||1)),einstellungen:i};switch(e.kind){case"rooms":return e.rooms.length?{ziel:"raeume",raeume:[...e.rooms],raumnamen:e.rooms.map(e=>n(e)??`#${e}`),...a}:{ziel:"alles",...a};case"zones":return e.zones.length?{ziel:"zonen",zonen:e.zones.map($e),...a}:void 0;case"point":return e.point?{ziel:"punkt",punkt:[Math.round(e.point.x),Math.round(e.point.y)],...a}:void 0}}(this._currentTarget(),n,e=>t.get(e),function(e){const t={},n=n=>{const i=e(n);void 0===i||ke.has(i)||(t[n]=i)};n("cleangenius"),n("cleaning_mode");const i=void 0!==t.cleangenius&&"off"!==t.cleangenius;return n("max_suction_power"),i||("on"!==t.max_suction_power&&n("suction_level"),"sweeping"!==t.cleaning_mode&&n("mop_pad_humidity")),t}(e=>this._state(e)))}_favorites(e,t,n){return!t||this._taskRunning()?K:t.favorites.length||n?V`<div class="rooms favorites" aria-label=${Te(e,"favorites")}>
+      ${t.favorites.map(t=>V`<button class="chip fav-chip" data-favorite=${t.id} title=${pt(e,t)} @click=${()=>this._openFavorite(t)}>
+          <ha-icon icon="mdi:star"></ha-icon>${t.name}
         </button>`)}
-    </div>`}_currentTarget(){return"zones"===this._target?{kind:"zones",zones:this._zones}:"point"===this._target?{kind:"point",point:this._point}:{kind:"rooms",rooms:this._selected}}_highlighted(t){return this._taskRunning()&&t?{selected:wt(t.attrs.pending_segments),done:wt(t.attrs.completed_segments)}:{selected:"rooms"===this._target?this._selected:[],done:[]}}_taskRunning(){const t=this.hass?.states[this._config.entity]?.state??"";return gt.has(t)||"paused"===t||"returning"===t}_overlay(t){const{width:e,height:n}=this._painter,i=Math.max(e,n)/360,{selected:s}=this._highlighted(t),r=t.attrs.vacuum_position,a=t.attrs.charger_position,o=!this._taskRunning()&&"zones"===this._target;return V`<svg
-      class="overlay ${o?"drawing":""}"
-      viewBox="0 0 ${e} ${n}"
+      ${n?V`<button class="chip add-fav" data-action="add-favorite" @click=${()=>this._openSave(n)}>
+            <ha-icon icon="mdi:star-plus-outline"></ha-icon>${Te(e,"favorite_add")}
+          </button>`:K}
+    </div>`:K}_plans(e,t){if(!t?.plans.length)return K;const n=new Date;return V`<div class="plans">
+      ${t.plans.map(t=>{const i=this._confirmPlan===t.id;return V`<div class="plan" data-plan=${t.id}>
+          <ha-icon icon="mdi:calendar-clock"></ha-icon>
+          <span class="plan-when">${function(e,t,n){const i=e?.locale?.language??e?.language??"de",a=`${_t(t.getHours())}:${_t(t.getMinutes())}`,s=e=>new Date(e.getFullYear(),e.getMonth(),e.getDate()).getTime(),o=Math.round((s(t)-s(n))/864e5);return 0===o?`${Te(e,"today")} ${a}`:1===o?`${Te(e,"tomorrow")} ${a}`:`${new Intl.DateTimeFormat(i,{weekday:"short",day:"2-digit",month:"2-digit"}).format(t)} ${a}`}(e,new Date(t.zeit),n)}</span>
+          <span class="plan-what">${t.name??pt(e,t)}</span>
+          <button
+            class=${i?"text danger":"icon small"}
+            title=${Te(e,"plan_delete")}
+            aria-label=${Te(e,"plan_delete")}
+            @click=${()=>this._deletePlan(t.id)}
+          >
+            ${i?Te(e,"plan_delete_confirm"):V`<ha-icon icon="mdi:close"></ha-icon>`}
+          </button>
+        </div>`})}
+    </div>`}_deletePlan(e){this._confirmPlan===e?(this._confirmPlan=void 0,this._call(ut,"plan_loeschen",{sauger:this._config.entity,plan:e})):this._confirmPlan=e}_openPlan(e,t){this._job=e,this._favorite=t,this._planValue=mt(function(e){const t=new Date(e.getTime()+36e5);return t.setSeconds(0,0),t.setMinutes(15*Math.ceil(t.getMinutes()/15)),t}(new Date)),this._dialog="plan"}_openFavorite(e){this._favorite=e,this._confirmDelete=!1,this._dialog="favorite"}_openSave(e){this._job=e,this._favName=function(e,t){const n=t.einstellungen?.cleaning_mode,i=pt(e,t),a=n?`${i} – ${Re(e,n)}`:i;return(t.wiederholungen>1?`${a} ×${t.wiederholungen}`:a).slice(0,40)}(this.hass,e),this._dialog="save_favorite"}async _service(e,t){await this._call(ut,e,{sauger:this._config.entity,...t})&&(this._dialog=void 0)}_jobDialog(e,t){const n=()=>this._dialog=void 0;if("plan"===this._dialog&&this._job)return function(e){const{hass:t,now:n}=e,i=gt(e.value),a=!i||i.getTime()<=n.getTime(),s=[["plan_plus",{hours:1},new Date(n.getTime()+36e5)],["plan_plus",{hours:3},new Date(n.getTime()+108e5)],["plan_tomorrow",{time:"09:00"},ft(n,9)]];return V`${vt(t,"mdi:calendar-clock",e.favorite?e.favorite.name:Te(t,"plan_title"),e.close)}
+    <div class="dlg-body">
+      ${bt(t,e.job)}
+      <label class="field">
+        <span>${Te(t,"plan_at")}</span>
+        <input
+          type="datetime-local"
+          .value=${e.value}
+          min=${mt(n)}
+          @input=${t=>e.setValue(t.target.value)}
+        />
+      </label>
+      <div class="quick">
+        ${s.map(([n,i,a])=>V`<button class="chip" @click=${()=>e.setValue(mt(a))}>
+            ${Te(t,n,i)}
+          </button>`)}
+      </div>
+      ${i&&a?V`<div class="field-error">${Te(t,"plan_past")}</div>`:K}
+      ${e.favorite?K:V`<div class="dlg-hint">${Te(t,"plan_settings")}</div>`}
+      <button class="primary" data-action="plan" ?disabled=${a} @click=${e.submit}>
+        <ha-icon icon="mdi:calendar-check"></ha-icon><span>${Te(t,"plan_button")}</span>
+      </button>
+    </div>`}({hass:e,now:new Date,job:this._job,favorite:this._favorite,value:this._planValue,setValue:e=>this._planValue=e,submit:()=>{const e=gt(this._planValue);if(!e)return;const t=this._favorite?{favorit:this._favorite.id}:{...this._job};this._service("planen",{zeitpunkt:e.toISOString(),...t})},close:n});if("favorite"===this._dialog&&this._favorite){const t=this._favorite;return function(e){const{hass:t}=e;return V`${vt(t,"mdi:star",e.favorite.name,e.close)}
+    <div class="dlg-body">
+      ${bt(t,e.favorite)}
+      <div class="dlg-actions">
+        <button class="primary" data-action="start" ?disabled=${e.busy} @click=${e.start}>
+          <ha-icon icon="mdi:play"></ha-icon><span>${Te(t,"favorite_start")}</span>
+        </button>
+        <button class="secondary" data-action="plan" @click=${e.plan}>
+          <ha-icon icon="mdi:calendar-clock"></ha-icon><span>${Te(t,"favorite_plan")}</span>
+        </button>
+      </div>
+      <button class="text ${e.confirmDelete?"danger":""} delete" data-action="delete" @click=${e.remove}>
+        <ha-icon icon="mdi:delete-outline"></ha-icon>${Te(t,e.confirmDelete?"favorite_delete_confirm":"favorite_delete")}
+      </button>
+    </div>`}({hass:e,favorite:t,busy:this._taskRunning(),confirmDelete:this._confirmDelete,start:()=>{this._service("starten",{favorit:t.id})},plan:()=>this._openPlan(t,t),remove:()=>{this._confirmDelete?this._service("favorit_loeschen",{favorit:t.id}):this._confirmDelete=!0},close:n})}if("save_favorite"===this._dialog&&this._job){const i=this._job;return function(e){const{hass:t}=e,n=e.name.trim(),i=e.existing.some(e=>e.toLocaleLowerCase()===n.toLocaleLowerCase());return V`${vt(t,"mdi:star-plus-outline",Te(t,"favorite_save_title"),e.close)}
+    <div class="dlg-body">
+      ${bt(t,e.job)}
+      <label class="field">
+        <span>${Te(t,"favorite_name")}</span>
+        <input
+          type="text"
+          maxlength="40"
+          .value=${e.name}
+          @input=${t=>e.setName(t.target.value)}
+          @keydown=${t=>{"Enter"===t.key&&n&&e.save()}}
+        />
+      </label>
+      ${i?V`<div class="dlg-hint">${Te(t,"favorite_same_name")}</div>`:K}
+      <button class="primary" data-action="save" ?disabled=${!n} @click=${e.save}>
+        <ha-icon icon="mdi:star-check-outline"></ha-icon><span>${Te(t,"favorite_save")}</span>
+      </button>
+    </div>`}({hass:e,job:i,name:this._favName,existing:(t?.favorites??[]).map(e=>e.name),setName:e=>this._favName=e,save:()=>{this._service("favorit_speichern",{name:this._favName.trim(),...i})},close:n})}return K}_backdrop(e){const t=e.currentTarget,n=t.getBoundingClientRect();e.clientX>=n.left&&e.clientX<=n.right&&e.clientY>=n.top&&e.clientY<=n.bottom||e.target!==t||(this._dialog=void 0)}_openDevice(){const e=this.hass?.entities?.[this._config.entity]?.device_id;e&&(this._dialog=void 0,history.pushState(null,"",`/config/devices/device/${e}`),window.dispatchEvent(new CustomEvent("location-changed",{detail:{replace:!1}})))}_problem(e){const t=this._state("error"),n=this._id("problem"),i=n?e.states[n]:void 0,a=void 0!==t&&"no_error"!==t&&"none"!==t;if(!a&&"on"!==i?.state)return K;const s=i?.attributes.code??i?.attributes.type,o=a?Ne(e,t):s?Ne(e,s):Te(e,"problem"),r=this._id("clear_warning");return V`<div class="problem" role="alert">
+      <ha-icon icon="mdi:alert-circle"></ha-icon>
+      <span>${o}</span>
+      ${r&&void 0!==ze(e,r)?V`<button class="text" @click=${()=>this._press("clear_warning")}>${Te(e,"clear_warning")}</button>`:K}
+    </div>`}_mapInfo(e,t){const n=t.ids.map?e.states[t.ids.map]:void 0,i=n?.attributes.entity_picture;if(!n||!i||ke.has(n.state))return;const a=n.attributes,s=xt(a.calibration_points),o=xt(a.calibration_points,!0);if(!s||!o)return;const r=Object.values(a.rooms??{}),c=`${a.map_id??""}|${a.updated_at??""}`,l=`${i}${i.includes("?")?"&":"?"}v=${encodeURIComponent(c)}`,d=`${t.ids.map}|${c}|${JSON.stringify(r.map(e=>[e.room_id,e.x,e.y]))}`;return{rooms:r,toImage:s,toMm:o,src:l,key:d,attrs:a}}_map(e,t){if(!t)return V`<div class="map empty">${Te(e,"no_map")}</div>`;this._followMap(t),this._painter.load(t.src,t.key,t.rooms,t.toImage,()=>{this._paintedKey="",this._mapVersion++});const n=this._painter,i=n.ready?`${n.width} / ${n.height}`:"4 / 3";return V`<div class="map" style="aspect-ratio: ${i}">
+      <canvas></canvas>
+      ${n.ready?this._overlay(t):K}
+    </div>
+    ${this._taskRunning()?K:this._mapTools(e)}`}_followMap(e){const t=String(e.attrs.map_id??"");void 0!==this._mapId&&t!==this._mapId&&(this._selected=[],this._zones=[],this._point=void 0),this._mapId=t}_mapTools(e){return V`<div class="segmented targets" role="radiogroup">
+      ${["rooms","zones","point"].map(t=>V`<button
+          role="radio"
+          data-target=${t}
+          aria-checked=${this._target===t}
+          class=${this._target===t?"on":""}
+          title=${Te(e,`target_${t}`)}
+          aria-label=${Te(e,`target_${t}`)}
+          @click=${()=>this._target=t}
+        >
+          <ha-icon icon=${Ot[t]}></ha-icon><span>${Te(e,`target_${t}`)}</span>
+        </button>`)}
+    </div>`}_currentTarget(){return"zones"===this._target?{kind:"zones",zones:this._zones}:"point"===this._target?{kind:"point",point:this._point}:{kind:"rooms",rooms:this._selected}}_highlighted(e){return this._taskRunning()&&e?{selected:we(e.attrs.pending_segments),done:we(e.attrs.completed_segments)}:{selected:"rooms"===this._target?this._selected:[],done:[]}}_taskRunning(){const e=this.hass?.states[this._config.entity]?.state??"";return ge.has(e)||"paused"===e||"returning"===e}_overlay(e){const{width:t,height:n}=this._painter,i=Math.max(t,n)/360,{selected:a}=this._highlighted(e),s=e.attrs.vacuum_position,o=e.attrs.charger_position,r=!this._taskRunning()&&"zones"===this._target;return V`<svg
+      class="overlay ${r?"drawing":""}"
+      viewBox="0 0 ${t} ${n}"
       preserveAspectRatio="xMidYMid meet"
-      @click=${e=>this._mapClick(e,t)}
-      @pointerdown=${e=>this._pointerDown(e,t)}
-      @pointermove=${e=>this._pointerMove(e,t)}
-      @pointerup=${t=>this._pointerUp(t)}
-      @pointercancel=${t=>this._pointerUp(t)}
+      @click=${t=>this._mapClick(t,e)}
+      @pointerdown=${t=>this._pointerDown(t,e)}
+      @pointermove=${t=>this._pointerMove(t,e)}
+      @pointerup=${e=>this._pointerUp(e)}
+      @pointercancel=${e=>this._pointerUp(e)}
     >
-      ${t.rooms.map(e=>{const n=_e(t.toImage,{x:e.x,y:e.y}),r=s.indexOf(e.room_id),a=e.custom_name||e.name;return B`<g class="label ${r>=0?"chosen":""}">
-          <text x=${n.x} y=${n.y} font-size=${10*i}>${a}</text>
-          ${r>=0&&!this._taskRunning()&&s.length>1?B`<circle cx=${n.x} cy=${n.y-13*i} r=${7*i}></circle>
-                  <text class="badge" x=${n.x} y=${n.y-13*i} font-size=${9*i}>${r+1}</text>`:K}
+      ${e.rooms.map(t=>{const n=wt(e.toImage,{x:t.x,y:t.y}),s=a.indexOf(t.room_id),o=t.custom_name||t.name;return B`<g class="label ${s>=0?"chosen":""}">
+          <text x=${n.x} y=${n.y} font-size=${10*i}>${o}</text>
+          ${s>=0&&!this._taskRunning()&&a.length>1?B`<circle cx=${n.x} cy=${n.y-13*i} r=${7*i}></circle>
+                  <text class="badge" x=${n.x} y=${n.y-13*i} font-size=${9*i}>${s+1}</text>`:K}
         </g>`})}
-      ${a?this._charger(t.toImage,a,i):K}
-      ${"zones"!==this._target||this._taskRunning()?K:this._zoneShapes(t,i)}
-      ${"point"===this._target&&this._point&&!this._taskRunning()?this._pointMarker(t,i):K}
-      ${r?this._robotMarker(t.toImage,r,i):K}
-    </svg>`}_zoneRect(t,e){const n=_e(t.toImage,{x:e[0],y:e[1]}),i=_e(t.toImage,{x:e[2],y:e[3]});return{x:Math.min(n.x,i.x),y:Math.min(n.y,i.y),w:Math.abs(i.x-n.x),h:Math.abs(i.y-n.y)}}_zoneShapes(t,e){const n=7*e;return this._zones.map((i,s)=>{const r=this._zoneRect(t,i);return B`<g class="zone">
-        <rect x=${r.x} y=${r.y} width=${r.w} height=${r.h} data-zone=${s}></rect>
-        <circle class="handle" cx=${r.x+r.w} cy=${r.y+r.h} r=${n} data-resize=${s}></circle>
-        <g class="delete" data-delete=${s}>
-          <circle cx=${r.x+r.w} cy=${r.y} r=${n} data-delete=${s}></circle>
-          <path d="M ${r.x+r.w-.4*n} ${r.y-.4*n} L ${r.x+r.w+.4*n} ${r.y+.4*n} M ${r.x+r.w+.4*n} ${r.y-.4*n} L ${r.x+r.w-.4*n} ${r.y+.4*n}"></path>
+      ${o?this._charger(e.toImage,o,i):K}
+      ${"zones"!==this._target||this._taskRunning()?K:this._zoneShapes(e,i)}
+      ${"point"===this._target&&this._point&&!this._taskRunning()?this._pointMarker(e,i):K}
+      ${s?this._robotMarker(e.toImage,s,i):K}
+    </svg>`}_zoneRect(e,t){const n=wt(e.toImage,{x:t[0],y:t[1]}),i=wt(e.toImage,{x:t[2],y:t[3]});return{x:Math.min(n.x,i.x),y:Math.min(n.y,i.y),w:Math.abs(i.x-n.x),h:Math.abs(i.y-n.y)}}_zoneShapes(e,t){const n=7*t;return this._zones.map((i,a)=>{const s=this._zoneRect(e,i);return B`<g class="zone">
+        <rect x=${s.x} y=${s.y} width=${s.w} height=${s.h} data-zone=${a}></rect>
+        <circle class="handle" cx=${s.x+s.w} cy=${s.y+s.h} r=${n} data-resize=${a}></circle>
+        <g class="delete" data-delete=${a}>
+          <circle cx=${s.x+s.w} cy=${s.y} r=${n} data-delete=${a}></circle>
+          <path d="M ${s.x+s.w-.4*n} ${s.y-.4*n} L ${s.x+s.w+.4*n} ${s.y+.4*n} M ${s.x+s.w+.4*n} ${s.y-.4*n} L ${s.x+s.w-.4*n} ${s.y+.4*n}"></path>
         </g>
-        <text class="zone-label" x=${r.x+4*e} y=${r.y+8*e} font-size=${9*e}>${s+1}</text>
-      </g>`})}_pointMarker(t,e){const n=_e(t.toImage,this._point),i=e;return B`<g class="target">
+        <text class="zone-label" x=${s.x+4*t} y=${s.y+8*t} font-size=${9*t}>${a+1}</text>
+      </g>`})}_pointMarker(e,t){const n=wt(e.toImage,this._point),i=t;return B`<g class="target">
       <circle class="ring" cx=${n.x} cy=${n.y} r=${14*i}></circle>
       <path d="M ${n.x} ${n.y} l ${-6*i} ${-14*i} a ${6.5*i} ${6.5*i} 0 1 1 ${12*i} 0 z"></path>
       <circle class="dot" cx=${n.x} cy=${n.y-15*i} r=${2.4*i}></circle>
-    </g>`}_eventPoint(t,e){const n=t.currentTarget.getScreenCTM();if(!n)return;const i=new DOMPoint(t.clientX,t.clientY).matrixTransform(n.inverse());return{px:{x:i.x,y:i.y},mm:_e(e.toMm,{x:i.x,y:i.y})}}_pointerDown(t,e){if(this._taskRunning()||"zones"!==this._target||t.button>0)return;const n=this._eventPoint(t,e);if(!n)return;const i=t.target,s=i.closest("[data-delete]")?.getAttribute("data-delete");if(null!=s)return this._zones=this._zones.filter((t,e)=>e!==Number(s)),void t.preventDefault();const r=i.getAttribute("data-resize"),a=i.getAttribute("data-zone");let o;if(null!=r){const t=Number(r);o={mode:"resize",index:t,start:n.mm,orig:this._zones[t],moved:!1}}else if(null!=a){const t=Number(a);o={mode:"move",index:t,start:n.mm,orig:this._zones[t],moved:!1}}else{if(this._zones.length>=10)return;const t=[n.mm.x,n.mm.y,n.mm.x,n.mm.y];this._zones=[...this._zones,t],o={mode:"new",index:this._zones.length-1,start:n.mm,orig:t,moved:!1}}this._drag=o,t.currentTarget.setPointerCapture(t.pointerId),t.preventDefault()}_pointerMove(t,e){const n=this._drag;if(!n)return;const i=this._eventPoint(t,e);if(!i)return;const s=i.mm.x-n.start.x,r=i.mm.y-n.start.y;Math.hypot(s,r)>150&&(n.moved=!0);const a=n.orig;let o;if("move"===n.mode)o=[a[0]+s,a[1]+r,a[2]+s,a[3]+r];else if("new"===n.mode)o=[a[0],a[1],i.mm.x,i.mm.y];else{const t=this._zoneRect(e,a),n=_e(e.toMm,{x:t.x,y:t.y});o=[n.x,n.y,i.mm.x,i.mm.y]}this._zones=this._zones.map((t,e)=>e===n.index?o:t)}_pointerUp(t){const e=this._drag;if(!e)return;this._drag=void 0,t.currentTarget.releasePointerCapture?.(t.pointerId);let n=this._zones[e.index];if(n){if("new"===e.mode&&!e.moved){const t=750;n=[e.start.x-t,e.start.y-t,e.start.x+t,e.start.y+t]}this._zones=this._zones.map((t,i)=>i===e.index?yt(n):t)}}_charger(t,e,n){const i=_e(t,e),s=7*n;return B`<g class="charger">
-      <rect x=${i.x-s} y=${i.y-s} width=${2*s} height=${2*s} rx=${2.5*n}></rect>
+    </g>`}_eventPoint(e,t){const n=e.currentTarget.getScreenCTM();if(!n)return;const i=new DOMPoint(e.clientX,e.clientY).matrixTransform(n.inverse());return{px:{x:i.x,y:i.y},mm:wt(t.toMm,{x:i.x,y:i.y})}}_pointerDown(e,t){if(this._taskRunning()||"zones"!==this._target||e.button>0)return;const n=this._eventPoint(e,t);if(!n)return;const i=e.target,a=i.closest("[data-delete]")?.getAttribute("data-delete");if(null!=a)return this._zones=this._zones.filter((e,t)=>t!==Number(a)),void e.preventDefault();const s=i.getAttribute("data-resize"),o=i.getAttribute("data-zone");let r;if(null!=s){const e=Number(s);r={mode:"resize",index:e,start:n.mm,orig:this._zones[e],moved:!1}}else if(null!=o){const e=Number(o);r={mode:"move",index:e,start:n.mm,orig:this._zones[e],moved:!1}}else{if(this._zones.length>=10)return;const e=[n.mm.x,n.mm.y,n.mm.x,n.mm.y];this._zones=[...this._zones,e],r={mode:"new",index:this._zones.length-1,start:n.mm,orig:e,moved:!1}}this._drag=r,e.currentTarget.setPointerCapture(e.pointerId),e.preventDefault()}_pointerMove(e,t){const n=this._drag;if(!n)return;const i=this._eventPoint(e,t);if(!i)return;const a=i.mm.x-n.start.x,s=i.mm.y-n.start.y;Math.hypot(a,s)>150&&(n.moved=!0);const o=n.orig;let r;if("move"===n.mode)r=[o[0]+a,o[1]+s,o[2]+a,o[3]+s];else if("new"===n.mode)r=[o[0],o[1],i.mm.x,i.mm.y];else{const e=this._zoneRect(t,o),n=wt(t.toMm,{x:e.x,y:e.y});r=[n.x,n.y,i.mm.x,i.mm.y]}this._zones=this._zones.map((e,t)=>t===n.index?r:e)}_pointerUp(e){const t=this._drag;if(!t)return;this._drag=void 0,e.currentTarget.releasePointerCapture?.(e.pointerId);let n=this._zones[t.index];if(n){if("new"===t.mode&&!t.moved){const e=750;n=[t.start.x-e,t.start.y-e,t.start.x+e,t.start.y+e]}this._zones=this._zones.map((e,i)=>i===t.index?$e(n):e)}}_charger(e,t,n){const i=wt(e,t),a=7*n;return B`<g class="charger">
+      <rect x=${i.x-a} y=${i.y-a} width=${2*a} height=${2*a} rx=${2.5*n}></rect>
       <path d="M ${i.x+1.2*n} ${i.y-4.5*n} L ${i.x-2.5*n} ${i.y+.8*n} L ${i.x} ${i.y+.8*n} L ${i.x-1.2*n} ${i.y+4.5*n} L ${i.x+2.5*n} ${i.y-.8*n} L ${i.x} ${i.y-.8*n} Z"></path>
-    </g>`}_robotMarker(t,e,n){const i=_e(t,e),s=8*n;let r=K;if("number"==typeof e.a){const n=e.a*Math.PI/180,a=t.a*Math.cos(n)+t.b*Math.sin(n),o=t.d*Math.cos(n)+t.e*Math.sin(n),c=Math.hypot(a,o)||1,l=a/c,d=o/c;r=B`<circle class="eye" cx=${i.x+l*s*.45} cy=${i.y+d*s*.45} r=${.3*s}></circle>`}return B`<g class="robot">
-      <circle class="halo" cx=${i.x} cy=${i.y} r=${1.9*s}></circle>
-      <circle cx=${i.x} cy=${i.y} r=${s}></circle>
-      ${r}
-    </g>`}_mapClick(t,e){if(this._taskRunning()||"zones"===this._target)return;const n=this._eventPoint(t,e);if(!n)return;if("point"===this._target)return void(this._painter.roomAt(n.px.x,n.px.y)>=0&&(this._point=n.mm));const i=this._painter.roomAt(n.px.x,n.px.y);i<0||!e.rooms[i]||(this._selected=xt(this._selected,e.rooms[i].room_id))}updated(t){super.updated(t),this._paint();const e=this._dialogEl;e&&this._dialog&&!e.open?e.showModal():e&&!this._dialog&&e.open&&e.close()}_palette(t){const e=Boolean(this.hass?.themes?.darkMode),n=e?ke:we,i=getComputedStyle(this).getPropertyValue("--primary-color"),s=be(i,[3,169,244]),{selected:r,done:a}=this._highlighted(t),o=t.rooms.map((t,e)=>be(n.rooms[(t.color_index??e)%4],[200,200,200])),c=t.rooms.map((t,n)=>{if(a.includes(t.room_id))return ye(o[n],ze,e?.45:.4);const i=this._taskRunning()?.3:.45;return r.includes(t.room_id)?ye(o[n],s,e?i+.1:i):o[n]}),l={wall:be(n.wall,[150,150,150]),floor:be(n.floor,[230,230,230]),room:t=>c[t]??o[0]};return{palette:l,key:`${e}|${i}|${c.flat().join(",")}`}}_paint(){const t=this._canvas,e=this._robot;if(!(t&&this.hass&&e&&this._painter.ready))return;const n=this._mapInfo(this.hass,e);if(!n)return;const{palette:i,key:s}=this._palette(n),r=`${this._mapVersion}|${s}`;r===this._paintedKey&&t.width===this._painter.width||(this._paintedKey=r,this._painter.draw(t,i))}_rooms(t,e){if(!e||!e.rooms.length)return K;const n=this._taskRunning();if(!n&&"zones"===this._target)return V`<div class="rooms">
-        <span class="hint-line"><ha-icon icon="mdi:gesture-tap"></ha-icon>${Dt(t,"zone_hint")}</span>
+    </g>`}_robotMarker(e,t,n){const i=wt(e,t),a=8*n;let s=K;if("number"==typeof t.a){const n=t.a*Math.PI/180,o=e.a*Math.cos(n)+e.b*Math.sin(n),r=e.d*Math.cos(n)+e.e*Math.sin(n),c=Math.hypot(o,r)||1,l=o/c,d=r/c;s=B`<circle class="eye" cx=${i.x+l*a*.45} cy=${i.y+d*a*.45} r=${.3*a}></circle>`}return B`<g class="robot">
+      <circle class="halo" cx=${i.x} cy=${i.y} r=${1.9*a}></circle>
+      <circle cx=${i.x} cy=${i.y} r=${a}></circle>
+      ${s}
+    </g>`}_mapClick(e,t){if(this._taskRunning()||"zones"===this._target)return;const n=this._eventPoint(e,t);if(!n)return;if("point"===this._target)return void(this._painter.roomAt(n.px.x,n.px.y)>=0&&(this._point=n.mm));const i=this._painter.roomAt(n.px.x,n.px.y);i<0||!t.rooms[i]||(this._selected=xe(this._selected,t.rooms[i].room_id))}updated(e){super.updated(e),this._paint();const t=this._dialogEl;t&&this._dialog&&!t.open?t.showModal():t&&!this._dialog&&t.open&&t.close()}_palette(e){const t=Boolean(this.hass?.themes?.darkMode),n=t?Dt:Pt,i=getComputedStyle(this).getPropertyValue("--primary-color"),a=Mt(i,[3,169,244]),{selected:s,done:o}=this._highlighted(e),r=e.rooms.map((e,t)=>Mt(n.rooms[(e.color_index??t)%4],[200,200,200])),c=e.rooms.map((e,n)=>{if(o.includes(e.room_id))return Et(r[n],jt,t?.45:.4);const i=this._taskRunning()?.3:.45;return s.includes(e.room_id)?Et(r[n],a,t?i+.1:i):r[n]}),l={wall:Mt(n.wall,[150,150,150]),floor:Mt(n.floor,[230,230,230]),room:e=>c[e]??r[0]};return{palette:l,key:`${t}|${i}|${c.flat().join(",")}`}}_paint(){const e=this._canvas,t=this._robot;if(!(e&&this.hass&&t&&this._painter.ready))return;const n=this._mapInfo(this.hass,t);if(!n)return;const{palette:i,key:a}=this._palette(n),s=`${this._mapVersion}|${a}`;s===this._paintedKey&&e.width===this._painter.width||(this._paintedKey=s,this._painter.draw(e,i))}_rooms(e,t){if(!t||!t.rooms.length)return K;const n=this._taskRunning();if(!n&&"zones"===this._target)return V`<div class="rooms">
+        <span class="hint-line"><ha-icon icon="mdi:gesture-tap"></ha-icon>${Te(e,"zone_hint")}</span>
         ${this._zones.length?V`<button class="chip clear-zones" @click=${()=>this._zones=[]}>
-              <ha-icon icon="mdi:delete-outline"></ha-icon>${Dt(t,"zones_clear")}
+              <ha-icon icon="mdi:delete-outline"></ha-icon>${Te(e,"zones_clear")}
             </button>`:K}
       </div>`;if(!n&&"point"===this._target)return V`<div class="rooms">
-        <span class="hint-line"><ha-icon icon="mdi:gesture-tap"></ha-icon>${Dt(t,"point_hint")}</span>
-      </div>`;const{selected:i,done:s}=this._highlighted(e);return V`<div class="rooms">
+        <span class="hint-line"><ha-icon icon="mdi:gesture-tap"></ha-icon>${Te(e,"point_hint")}</span>
+      </div>`;const{selected:i,done:a}=this._highlighted(t);return V`<div class="rooms">
       <button
         class="chip ${n||i.length?"":"on"}"
         ?disabled=${n}
         @click=${()=>this._selected=[]}
       >
-        <ha-icon icon="mdi:home-outline"></ha-icon>${Dt(t,"scope_all")}
+        <ha-icon icon="mdi:home-outline"></ha-icon>${Te(e,"scope_all")}
       </button>
-      ${e.rooms.map(t=>{const e=i.includes(t.room_id),r=s.includes(t.room_id);return V`<button
-          class="chip room-chip ${e?"on":""} ${r?"done":""}"
-          data-room=${t.room_id}
+      ${t.rooms.map(e=>{const t=i.includes(e.room_id),s=a.includes(e.room_id);return V`<button
+          class="chip room-chip ${t?"on":""} ${s?"done":""}"
+          data-room=${e.room_id}
           ?disabled=${n}
-          @click=${()=>this._selected=xt(this._selected,t.room_id)}
+          @click=${()=>this._selected=xe(this._selected,e.room_id)}
         >
-          ${r?V`<ha-icon icon="mdi:check"></ha-icon>`:K}${t.custom_name||t.name}
+          ${s?V`<ha-icon icon="mdi:check"></ha-icon>`:K}${e.custom_name||e.name}
         </button>`})}
-    </div>`}_progress(t,e){if(!this._taskRunning())return K;const n=At(t,this._id("cleaning_progress")),i=At(t,this._id("cleaned_area")),s=At(t,this._id("cleaning_time")),r=this._state("current_room"),a=this._id("skip_current_area");return V`<div class="progress">
+    </div>`}_progress(e,t){if(!this._taskRunning())return K;const n=Se(e,this._id("cleaning_progress")),i=Se(e,this._id("cleaned_area")),a=Se(e,this._id("cleaning_time")),s=this._state("current_room"),o=this._id("skip_current_area");return V`<div class="progress">
       <div class="progress-line">
         <span class="value">${n??0} %</span>
         <span class="facts">
           ${void 0!==i?V`<span><ha-icon icon="mdi:texture-box"></ha-icon>${i} m²</span>`:K}
-          ${void 0!==s?V`<span><ha-icon icon="mdi:timer-outline"></ha-icon>${s} min</span>`:K}
+          ${void 0!==a?V`<span><ha-icon icon="mdi:timer-outline"></ha-icon>${a} min</span>`:K}
         </span>
       </div>
       <div class="bar"><div style="width: ${Math.min(100,Math.max(0,n??0))}%"></div></div>
-      ${r||a&&void 0!==zt(t,a)&&"cleaning"===e?V`<div class="progress-line small">
-            <span>${r?Dt(t,"now_in",{room:r}):""}</span>
-            ${a&&void 0!==zt(t,a)&&"cleaning"===e?V`<button class="text" @click=${()=>this._press("skip_current_area")}>
-                  <ha-icon icon="mdi:skip-next"></ha-icon>${Dt(t,"skip")}
+      ${s||o&&void 0!==ze(e,o)&&"cleaning"===t?V`<div class="progress-line small">
+            <span>${s?Te(e,"now_in",{room:s}):""}</span>
+            ${o&&void 0!==ze(e,o)&&"cleaning"===t?V`<button class="text" @click=${()=>this._press("skip_current_area")}>
+                  <ha-icon icon="mdi:skip-next"></ha-icon>${Te(e,"skip")}
                 </button>`:K}
           </div>`:K}
-    </div>`}_segmented(t,e,n,i={}){const s=this._id(n),r=s?t.states[s]:void 0;if(!r)return K;const a=r.attributes.options??[],o=kt.has(r.state),c=i.extra?.on??!1,l=i.onPick??(t=>this._select(n,t));return V`<div class="row">
+    </div>`}_segmented(e,t,n,i={}){const a=this._id(n),s=a?e.states[a]:void 0;if(!s)return K;const o=s.attributes.options??[],r=ke.has(s.state),c=i.extra?.on??!1,l=i.onPick??(e=>this._select(n,e));return V`<div class="row">
       <div class="row-title">
-        ${Dt(t,e)}
-        ${o&&this._taskRunning()?V`<span class="hint">${Dt(t,"locked")}</span>`:K}
+        ${Te(e,t)}
+        ${r&&this._taskRunning()?V`<span class="hint">${Te(e,"locked")}</span>`:K}
       </div>
-      <div class="segmented ${o?"locked":""}" role="radiogroup" data-key=${n}>
-        ${a.map(e=>V`<button
+      <div class="segmented ${r?"locked":""}" role="radiogroup" data-key=${n}>
+        ${o.map(t=>V`<button
               role="radio"
-              aria-checked=${!c&&r.state===e}
-              class=${c||r.state!==e?"":"on"}
-              ?disabled=${o}
-              @click=${()=>l(e)}
+              aria-checked=${!c&&s.state===t}
+              class=${c||s.state!==t?"":"on"}
+              ?disabled=${r}
+              @click=${()=>l(t)}
             >
-              ${Rt(t,e)}
+              ${Re(e,t)}
             </button>`)}
         ${i.extra?V`<button
               role="radio"
               aria-checked=${c}
               class=${c?"on":""}
-              ?disabled=${o}
+              ?disabled=${r}
               @click=${()=>l(i.extra.value)}
             >
               ${i.extra.label}
             </button>`:K}
       </div>
-    </div>`}_controls(t){const e=this._id("cleaning_mode"),n=e?t.states[e]:void 0,i=this._state("cleangenius"),s=void 0!==i&&"off"!==i,r="on"===this._state("customized_cleaning"),a=!n||kt.has(n.state),o="sweeping"===n?.state,c=this._id("max_suction_power"),l="on"===this._state("max_suction_power");return V`<div class="controls">
+    </div>`}_controls(e){const t=this._id("cleaning_mode"),n=t?e.states[t]:void 0,i=this._state("cleangenius"),a=void 0!==i&&"off"!==i,s="on"===this._state("customized_cleaning"),o=!n||ke.has(n.state),r="sweeping"===n?.state,c=this._id("max_suction_power"),l="on"===this._state("max_suction_power");return V`<div class="controls">
       ${n?V`<div class="modes" role="radiogroup" data-key="cleaning_mode">
-            ${(n.attributes.options??[]).map(e=>V`<button
+            ${(n.attributes.options??[]).map(t=>V`<button
                 role="radio"
-                aria-checked=${n.state===e}
-                class="mode ${n.state===e?"on":""}"
-                ?disabled=${a}
-                @click=${()=>this._select("cleaning_mode",e)}
+                aria-checked=${n.state===t}
+                class="mode ${n.state===t?"on":""}"
+                ?disabled=${o}
+                @click=${()=>this._select("cleaning_mode",t)}
               >
-                <ha-icon icon=${Ae[e]??"mdi:broom"}></ha-icon>
-                <span>${Rt(t,e)}</span>
+                <ha-icon icon=${Tt[t]??"mdi:broom"}></ha-icon>
+                <span>${Re(e,t)}</span>
               </button>`)}
           </div>`:K}
-      ${r?K:this._segmented(t,"cleangenius","cleangenius")}
-      ${r?V`<div class="note"><ha-icon icon="mdi:floor-plan"></ha-icon>${Dt(t,"customized_active")}</div>`:s?V`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${Dt(t,"cleangenius_active")}</div>`:V`${this._segmented(t,"suction","suction_level",{extra:c?{value:"max",label:Dt(t,"max"),on:l}:void 0,onPick:t=>this._suction(t)})}
-          ${o?K:this._segmented(t,"water","mop_pad_humidity")}`}
+      ${s?K:this._segmented(e,"cleangenius","cleangenius")}
+      ${s?V`<div class="note"><ha-icon icon="mdi:floor-plan"></ha-icon>${Te(e,"customized_active")}</div>`:a?V`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${Te(e,"cleangenius_active")}</div>`:V`${this._segmented(e,"suction","suction_level",{extra:c?{value:"max",label:Te(e,"max"),on:l}:void 0,onPick:e=>this._suction(e)})}
+          ${r?K:this._segmented(e,"water","mop_pad_humidity")}`}
       ${this._showRepeats()?V`<div class="row">
-            <div class="row-title">${Dt(t,"repeats")}</div>
+            <div class="row-title">${Te(e,"repeats")}</div>
             <div class="segmented" role="radiogroup" data-key="repeats">
-              ${[1,2,3].map(t=>V`<button
+              ${[1,2,3].map(e=>V`<button
                   role="radio"
-                  aria-checked=${this._repeats===t}
-                  class=${this._repeats===t?"on":""}
-                  @click=${()=>this._repeats=ft(t)}
+                  aria-checked=${this._repeats===e}
+                  class=${this._repeats===e?"on":""}
+                  @click=${()=>this._repeats=fe(e)}
                 >
-                  ×${t}
+                  ×${e}
                 </button>`)}
             </div>
           </div>`:K}
-    </div>`}_showRepeats(){return!this._taskRunning()&&("rooms"!==this._target||this._selected.length>0)}_label(t,e){switch(e.kind){case"pause":return Dt(t,"pause");case"resume":return Dt(t,"resume");case"clean_all":return Dt(t,"clean_all");case"clean_rooms":return 1===e.segments.length?Dt(t,"clean_room"):Dt(t,"clean_rooms",{count:e.segments.length});case"clean_zones":return 1===e.zones.length?Dt(t,"clean_zone"):Dt(t,"clean_zones",{count:e.zones.length});case"clean_spot":return Dt(t,"clean_spot");case"goto":return Dt(t,"goto");case"none":return Dt(t,"zone"===e.need?"need_zone":"need_point")}}_actions(t,e){const n=function(t,e,n){if(gt.has(t))return{kind:"pause"};if("paused"===t)return{kind:"resume"};const i=ft(n);switch(e.kind){case"rooms":return e.rooms.length?{kind:"clean_rooms",segments:[...e.rooms],repeats:i}:{kind:"clean_all"};case"zones":return e.zones.length?{kind:"clean_zones",zones:e.zones.map(yt),repeats:i}:{kind:"none",need:"zone"};case"point":return e.point?{kind:"clean_spot",...bt(e.point),repeats:i}:{kind:"none",need:"point"}}}(e,this._currentTarget(),this._repeats),i="pause"===n.kind?"mdi:pause":"mdi:play",s=this._taskRunning(),r="docked"===e,a=!s&&"point"===this._target&&this._point?{kind:"goto",...bt(this._point)}:void 0;return V`<div class="actions">
-      <button class="primary" ?disabled=${"none"===n.kind} @click=${()=>this._primary(n)}>
-        <ha-icon icon=${i}></ha-icon><span>${this._label(t,n)}</span>
+    </div>`}_showRepeats(){return!this._taskRunning()&&("rooms"!==this._target||this._selected.length>0)}_label(e,t){switch(t.kind){case"pause":return Te(e,"pause");case"resume":return Te(e,"resume");case"clean_all":return Te(e,"clean_all");case"clean_rooms":return 1===t.segments.length?Te(e,"clean_room"):Te(e,"clean_rooms",{count:t.segments.length});case"clean_zones":return 1===t.zones.length?Te(e,"clean_zone"):Te(e,"clean_zones",{count:t.zones.length});case"clean_spot":return Te(e,"clean_spot");case"goto":return Te(e,"goto");case"none":return Te(e,"zone"===t.need?"need_zone":"need_point")}}_actions(e,t,n,i){const a=function(e,t,n){if(ge.has(e))return{kind:"pause"};if("paused"===e)return{kind:"resume"};const i=fe(n);switch(t.kind){case"rooms":return t.rooms.length?{kind:"clean_rooms",segments:[...t.rooms],repeats:i}:{kind:"clean_all"};case"zones":return t.zones.length?{kind:"clean_zones",zones:t.zones.map($e),repeats:i}:{kind:"none",need:"zone"};case"point":return t.point?{kind:"clean_spot",...be(t.point),repeats:i}:{kind:"none",need:"point"}}}(t,this._currentTarget(),this._repeats),s="pause"===a.kind?"mdi:pause":"mdi:play",o=this._taskRunning(),r="docked"===t,c=!o&&"point"===this._target&&this._point?{kind:"goto",...be(this._point)}:void 0;return V`<div class="actions">
+      <button class="primary" ?disabled=${"none"===a.kind} @click=${()=>this._primary(a)}>
+        <ha-icon icon=${s}></ha-icon><span>${this._label(e,a)}</span>
       </button>
-      ${a?V`<button class="secondary" @click=${()=>this._primary(a)}>
-            <ha-icon icon="mdi:map-marker-path"></ha-icon><span>${Dt(t,"goto")}</span>
+      ${n&&i&&a.kind.startsWith("clean_")?V`<button
+            class="icon plan-button"
+            data-action="plan"
+            title=${Te(e,"plan")}
+            aria-label=${Te(e,"plan")}
+            @click=${()=>this._openPlan(i)}
+          >
+            <ha-icon icon="mdi:calendar-clock"></ha-icon>
           </button>`:K}
-      ${s?V`<button class="icon" title=${Dt(t,"stop")} aria-label=${Dt(t,"stop")} @click=${()=>this._vacuum("stop")}>
+      ${c?V`<button class="secondary" @click=${()=>this._primary(c)}>
+            <ha-icon icon="mdi:map-marker-path"></ha-icon><span>${Te(e,"goto")}</span>
+          </button>`:K}
+      ${o?V`<button class="icon" title=${Te(e,"stop")} aria-label=${Te(e,"stop")} @click=${()=>this._vacuum("stop")}>
             <ha-icon icon="mdi:stop"></ha-icon>
           </button>`:K}
       <button
         class="icon"
-        title=${Dt(t,"dock")}
-        aria-label=${Dt(t,"dock")}
+        title=${Te(e,"dock")}
+        aria-label=${Te(e,"dock")}
         ?disabled=${r}
         @click=${()=>this._vacuum("return_to_base")}
       >
         <ha-icon icon="mdi:home-import-outline"></ha-icon>
       </button>
-      ${a?K:V`<button class="icon" title=${Dt(t,"locate")} aria-label=${Dt(t,"locate")} @click=${()=>this._vacuum("locate")}>
+      ${c?K:V`<button class="icon" title=${Te(e,"locate")} aria-label=${Te(e,"locate")} @click=${()=>this._vacuum("locate")}>
             <ha-icon icon="mdi:map-marker-question-outline"></ha-icon>
           </button>`}
-    </div>`}_coverage(t,e){const n=Lt.filter(t=>e.missing.includes(t));if(!n.length)return K;const i=Object.values(Ut).reduce((t,e)=>t+Object.keys(e).length,0),s=i-e.missing.length;return V`<details class="coverage">
+    </div>`}_coverage(e,t){const n=Le.filter(e=>t.missing.includes(e));if(!n.length)return K;const i=Object.values(We).reduce((e,t)=>e+Object.keys(t).length,0),a=i-t.missing.length;return V`<details class="coverage">
       <summary>
         <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
-        ${Dt(t,"entities_found",{found:s,total:i})}
+        ${Te(e,"entities_found",{found:a,total:i})}
       </summary>
-      <div class="warning">${Dt(t,"required_missing")}</div>
-      ${Object.keys(Ut).map(n=>{const i=Object.keys(Ut[n]),s=i.filter(t=>e.missing.includes(t));return V`<div class="group">
-          <span class="group-name">${Dt(t,`group_${n}`)}</span>
-          <span class="group-count ${s.length?"partial":""}">${i.length-s.length}/${i.length}</span>
-          ${s.length?V`<div class="missing">${Dt(t,"entities_missing")}: ${s.join(", ")}</div>`:K}
+      <div class="warning">${Te(e,"required_missing")}</div>
+      ${Object.keys(We).map(n=>{const i=Object.keys(We[n]),a=i.filter(e=>t.missing.includes(e));return V`<div class="group">
+          <span class="group-name">${Te(e,`group_${n}`)}</span>
+          <span class="group-count ${a.length?"partial":""}">${i.length-a.length}/${i.length}</span>
+          ${a.length?V`<div class="missing">${Te(e,"entities_missing")}: ${a.join(", ")}</div>`:K}
         </div>`})}
-      <div class="version">MOVA Vacuum Card ${xe}</div>
-    </details>`}}Me.styles=[ce,a`
+      <div class="version">MOVA Vacuum Card ${Ct}</div>
+    </details>`}}Nt.styles=[ct,$t,o`
     :host {
       --mvc-accent: var(--primary-color, #03a9f4);
       --mvc-radius: var(--ha-card-border-radius, 16px);
@@ -937,6 +1094,52 @@ function t(t,e,n,i){var s,r=arguments.length,a=r<3?e:null===i?i=Object.getOwnPro
       border-color: var(--mvc-accent);
       color: var(--mvc-on-accent);
       opacity: 1;
+    }
+    .favorites {
+      padding-top: 6px;
+    }
+    .fav-chip ha-icon {
+      --mdc-icon-size: 18px;
+      color: var(--warning-color, #ffa000);
+    }
+    .chip.add-fav {
+      border-style: dashed;
+      color: var(--secondary-text-color);
+    }
+    .chip.add-fav ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    .plans {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 10px 16px 0;
+    }
+    .plan {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 0 4px 0 12px;
+      border-radius: 12px;
+      background: color-mix(in srgb, var(--mvc-accent) 10%, transparent);
+      font-size: 0.9rem;
+    }
+    .plan > ha-icon {
+      --mdc-icon-size: 20px;
+      color: var(--mvc-accent);
+    }
+    .plan-when {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .plan-what {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--secondary-text-color);
     }
     .chip.done {
       border-color: var(--success-color, #43a047);
@@ -1257,4 +1460,4 @@ function t(t,e,n,i){var s,r=arguments.length,a=r<3?e:null===i?i=Object.getOwnPro
       padding: 12px 16px;
       color: var(--error-color, #db4437);
     }
-  `],t([pt({attribute:!1})],Me.prototype,"hass",void 0),t([_t()],Me.prototype,"_config",void 0),t([_t()],Me.prototype,"_selected",void 0),t([_t()],Me.prototype,"_repeats",void 0),t([_t()],Me.prototype,"_mapVersion",void 0),t([_t()],Me.prototype,"_target",void 0),t([_t()],Me.prototype,"_zones",void 0),t([_t()],Me.prototype,"_point",void 0),t([_t()],Me.prototype,"_dialog",void 0),t([_t()],Me.prototype,"_selectedRun",void 0),t([_t()],Me.prototype,"_confirmReset",void 0),t([mt("canvas")],Me.prototype,"_canvas",void 0),t([mt("dialog")],Me.prototype,"_dialogEl",void 0);const Ee=window;Ee.__movaVacuumCard||(Ee.__movaVacuumCard=!0,function t(e,n=0){window.customElements.get("home-assistant")||n>=3e4?e():setTimeout(()=>t(e,n+100),100)}(function(){const t=window.customElements;t.get("mova-vacuum-card")||t.define("mova-vacuum-card",class extends Me{}),t.get("mova-vacuum-card-editor")||t.define("mova-vacuum-card-editor",class extends he{})}),Ee.customCards=Ee.customCards??[],Ee.customCards.push({type:"mova-vacuum-card",name:"MOVA Vacuum Card",description:"Steuerung, Karte, Wartung und Station für MOVA-Roboter – auf Basis des Add-ons MOVA Local von JustAnotherPU",preview:!1,documentationURL:"https://github.com/hubelbubel/ha-mova-vacuum-card"}),console.info(`%c MOVA Vacuum Card ${xe} `,"background:#2a78d6;color:#fff;border-radius:4px"));export{Me as MovaVacuumCard};
+  `],e([pe({attribute:!1})],Nt.prototype,"hass",void 0),e([_e()],Nt.prototype,"_config",void 0),e([_e()],Nt.prototype,"_selected",void 0),e([_e()],Nt.prototype,"_repeats",void 0),e([_e()],Nt.prototype,"_mapVersion",void 0),e([_e()],Nt.prototype,"_target",void 0),e([_e()],Nt.prototype,"_zones",void 0),e([_e()],Nt.prototype,"_point",void 0),e([_e()],Nt.prototype,"_dialog",void 0),e([_e()],Nt.prototype,"_selectedRun",void 0),e([_e()],Nt.prototype,"_confirmReset",void 0),e([_e()],Nt.prototype,"_job",void 0),e([_e()],Nt.prototype,"_favorite",void 0),e([_e()],Nt.prototype,"_planValue",void 0),e([_e()],Nt.prototype,"_favName",void 0),e([_e()],Nt.prototype,"_confirmDelete",void 0),e([_e()],Nt.prototype,"_confirmPlan",void 0),e([me("canvas")],Nt.prototype,"_canvas",void 0),e([me("dialog")],Nt.prototype,"_dialogEl",void 0);const Wt=window;Wt.__movaVacuumCard||(Wt.__movaVacuumCard=!0,function e(t,n=0){window.customElements.get("home-assistant")||n>=3e4?t():setTimeout(()=>e(t,n+100),100)}(function(){const e=window.customElements;e.get("mova-vacuum-card")||e.define("mova-vacuum-card",class extends Nt{}),e.get("mova-vacuum-card-editor")||e.define("mova-vacuum-card-editor",class extends ht{})}),Wt.customCards=Wt.customCards??[],Wt.customCards.push({type:"mova-vacuum-card",name:"MOVA Vacuum Card",description:"Steuerung, Karte, Wartung und Station für MOVA-Roboter – auf Basis des Add-ons MOVA Local von JustAnotherPU",preview:!1,documentationURL:"https://github.com/hubelbubel/ha-mova-vacuum-card"}),console.info(`%c MOVA Vacuum Card ${Ct} `,"background:#2a78d6;color:#fff;border-radius:4px"));export{Nt as MovaVacuumCard};

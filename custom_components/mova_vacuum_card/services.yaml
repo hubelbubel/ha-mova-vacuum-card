@@ -1,0 +1,170 @@
+# Aktionen der Integration. Texte: dev/build_translations.py
+favorit_speichern:
+  fields:
+    sauger:
+      required: true
+      selector:
+        entity:
+          domain: vacuum
+    name:
+      required: true
+      example: Flur 2× saugen
+      selector:
+        text: {}
+    ziel:
+      example: raeume
+      selector:
+        select:
+          options:
+          - alles
+          - raeume
+          - zonen
+          - punkt
+          translation_key: ziel
+    raeume:
+      example: '[2, 5]'
+      selector:
+        object: {}
+    raumnamen:
+      example: '["Küche", "Flur"]'
+      selector:
+        object: {}
+    zonen:
+      example: '[[1000, 2000, 2500, 3500]]'
+      selector:
+        object: {}
+    punkt:
+      example: '[1500, 2200]'
+      selector:
+        object: {}
+    wiederholungen:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 3
+          mode: box
+    einstellungen:
+      example: '{"cleaning_mode": "sweeping", "suction_level": "strong"}'
+      selector:
+        object: {}
+favorit_loeschen:
+  fields:
+    sauger:
+      required: true
+      selector:
+        entity:
+          domain: vacuum
+    favorit:
+      required: true
+      selector:
+        text: {}
+starten:
+  fields:
+    sauger:
+      required: true
+      selector:
+        entity:
+          domain: vacuum
+    favorit:
+      selector:
+        text: {}
+    ziel:
+      example: raeume
+      selector:
+        select:
+          options:
+          - alles
+          - raeume
+          - zonen
+          - punkt
+          translation_key: ziel
+    raeume:
+      example: '[2, 5]'
+      selector:
+        object: {}
+    raumnamen:
+      example: '["Küche", "Flur"]'
+      selector:
+        object: {}
+    zonen:
+      example: '[[1000, 2000, 2500, 3500]]'
+      selector:
+        object: {}
+    punkt:
+      example: '[1500, 2200]'
+      selector:
+        object: {}
+    wiederholungen:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 3
+          mode: box
+    einstellungen:
+      example: '{"cleaning_mode": "sweeping", "suction_level": "strong"}'
+      selector:
+        object: {}
+planen:
+  fields:
+    sauger:
+      required: true
+      selector:
+        entity:
+          domain: vacuum
+    zeitpunkt:
+      required: true
+      selector:
+        datetime: {}
+    favorit:
+      selector:
+        text: {}
+    ziel:
+      example: raeume
+      selector:
+        select:
+          options:
+          - alles
+          - raeume
+          - zonen
+          - punkt
+          translation_key: ziel
+    raeume:
+      example: '[2, 5]'
+      selector:
+        object: {}
+    raumnamen:
+      example: '["Küche", "Flur"]'
+      selector:
+        object: {}
+    zonen:
+      example: '[[1000, 2000, 2500, 3500]]'
+      selector:
+        object: {}
+    punkt:
+      example: '[1500, 2200]'
+      selector:
+        object: {}
+    wiederholungen:
+      default: 1
+      selector:
+        number:
+          min: 1
+          max: 3
+          mode: box
+    einstellungen:
+      example: '{"cleaning_mode": "sweeping", "suction_level": "strong"}'
+      selector:
+        object: {}
+plan_loeschen:
+  fields:
+    sauger:
+      required: true
+      selector:
+        entity:
+          domain: vacuum
+    plan:
+      required: true
+      selector:
+        text: {}

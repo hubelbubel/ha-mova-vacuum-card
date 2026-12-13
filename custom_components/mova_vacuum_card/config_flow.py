@@ -9,19 +9,29 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import (
+    ConfigEntry,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlowWithReload,
+)
+from homeassistant.core import callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
+    SelectSelector,
+    SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
     TextSelectorConfig,
     TextSelectorType,
 )
 import probatio
 
-from .const import CONF_URL, CONF_VACUUM, DEFAULT_URL, DOMAIN
+from . import regeln
+from .const import CONF_EREIGNISSE, CONF_URL, CONF_VACUUM, CONF_ZIELE, DEFAULT_URL, DOMAIN
 from .geraet import DEMO, AddonApi, AddonFehler
 
 FALLBACK_TITLE = "MOVA"
@@ -45,6 +55,11 @@ class MovaVacuumCardConfigFlow(ConfigFlow, domain=DOMAIN):
     """Verbindet einen Sauger mit seiner Add-on-Instanz."""
 
     VERSION = 1
+
+    @staticmethod
+    @callback
+    def async_get_options_flow(config_entry: ConfigEntry) -> MeldungenFlow:
+        return MeldungenFlow()
 
     async def _async_check(self, user_input: dict[str, Any]) -> tuple[str, dict[str, str]]:
         """Gibt (Unique ID, Fehler) zurück."""
@@ -97,3 +112,47 @@ class MovaVacuumCardConfigFlow(ConfigFlow, domain=DOMAIN):
         return self.async_show_form(
             step_id="reconfigure", data_schema=_schema(user_input or entry.data), errors=errors
         )
+
+
+# Dienste, die keine Meldung an eine Person sind (Entitäten-Dienst, keine Ziele).
+KEINE_ZIELE = frozenset({"send_message"})
+
+
+class MeldungenFlow(OptionsFlowWithReload):
+    """Optionen: wohin Meldungen gehen und welche."""
+
+    async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        if user_input is not None:
+            return self.async_create_entry(data=user_input)
+        dienste = sorted(
+            f"notify.{name}"
+            for name in self.hass.services.async_services_for_domain("notify")
+            if name not in KEINE_ZIELE
+        )
+        options = self.config_entry.options
+        schema = probatio.Schema(
+            {
+                probatio.Optional(CONF_ZIELE, default=list(options.get(CONF_ZIELE, []))): (
+                    SelectSelector(
+                        SelectSelectorConfig(
+                            options=dienste,
+                            multiple=True,
+                            custom_value=True,
+                            mode=SelectSelectorMode.DROPDOWN,
+                        )
+                    )
+                ),
+                probatio.Optional(
+                    CONF_EREIGNISSE,
+                    default=list(options.get(CONF_EREIGNISSE, regeln.STANDARD_EREIGNISSE)),
+                ): SelectSelector(
+                    SelectSelectorConfig(
+                        options=list(regeln.EREIGNISSE),
+                        multiple=True,
+                        mode=SelectSelectorMode.LIST,
+                        translation_key=CONF_EREIGNISSE,
+                    )
+                ),
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)

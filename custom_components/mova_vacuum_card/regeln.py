@@ -1,0 +1,235 @@
+"""Regeln ohne Home Assistant: Aufträge, Befehle an den Sauger, wann eine Meldung fällig ist.
+
+Ein Auftrag ist das, was in der Karte gewählt ist (Ziel, Wiederholungen, Einstellungen). Er wird
+als Favorit gespeichert, geplant oder sofort ausgeführt.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from dataclasses import dataclass
+import re
+from typing import Any, Literal
+
+type Ziel = Literal["alles", "raeume", "zonen", "punkt"]
+ZIELE: tuple[Ziel, ...] = ("alles", "raeume", "zonen", "punkt")
+
+ZONE_MIN_MM = 100
+MAX_ZONEN = 10
+COORD = 32767
+MAX_FAVORITEN = 20
+MAX_PLAENE = 20
+NAME_MAX = 40
+
+# Einstellungen, die ein Auftrag mitnimmt, in der Reihenfolge, in der sie gesetzt werden:
+# CleanGenius zuerst (es sperrt sonst Saugstärke und Wasser), dann Modus, dann der Rest.
+EINSTELLUNGEN: tuple[tuple[str, str], ...] = (
+    ("cleangenius", "select"),
+    ("cleaning_mode", "select"),
+    ("max_suction_power", "switch"),
+    ("suction_level", "select"),
+    ("mop_pad_humidity", "select"),
+)
+EINSTELLUNG_DOMAIN = dict(EINSTELLUNGEN)
+
+# Zustände des Saugers, in denen ein neuer Auftrag nicht startet.
+BESCHAEFTIGT = frozenset({"cleaning", "paused", "unavailable", "unknown"})
+
+
+class AuftragFehler(ValueError):
+    """Auftrag ist unvollständig oder ungültig; `key` ist der Übersetzungsschlüssel."""
+
+    def __init__(self, key: str) -> None:
+        super().__init__(key)
+        self.key = key
+
+
+def _coord(v: Any) -> int:
+    return max(-COORD, min(COORD, round(float(v))))
+
+
+def _zone(z: Any) -> list[int]:
+    if not isinstance(z, (list, tuple)) or len(z) != 4:
+        raise AuftragFehler("zone_ungueltig")
+    x0, y0, x1, y1 = (_coord(v) for v in z)
+    x0, x1 = sorted((x0, x1))
+    y0, y1 = sorted((y0, y1))
+    if x1 - x0 <= ZONE_MIN_MM:
+        mid = (x0 + x1) // 2
+        x0, x1 = mid - ZONE_MIN_MM, mid + ZONE_MIN_MM
+    if y1 - y0 <= ZONE_MIN_MM:
+        mid = (y0 + y1) // 2
+        y0, y1 = mid - ZONE_MIN_MM, mid + ZONE_MIN_MM
+    return [_coord(x0), _coord(y0), _coord(x1), _coord(y1)]
+
+
+def auftrag(daten: Mapping[str, Any]) -> dict[str, Any]:
+    """Prüft und vereinheitlicht einen Auftrag (aus einem Dienstaufruf oder dem Speicher)."""
+    ziel = daten.get("ziel", "alles")
+    if ziel not in ZIELE:
+        raise AuftragFehler("ziel_ungueltig")
+    out: dict[str, Any] = {
+        "ziel": ziel,
+        "wiederholungen": min(3, max(1, int(daten.get("wiederholungen", 1) or 1))),
+    }
+    if ziel == "raeume":
+        raeume = [int(r) for r in daten.get("raeume") or []]
+        if not raeume:
+            raise AuftragFehler("raeume_fehlen")
+        out["raeume"] = list(dict.fromkeys(raeume))
+        namen = [str(n) for n in daten.get("raumnamen") or []]
+        if namen:
+            out["raumnamen"] = namen[: len(out["raeume"])]
+    elif ziel == "zonen":
+        zonen = [_zone(z) for z in daten.get("zonen") or []]
+        if not zonen:
+            raise AuftragFehler("zonen_fehlen")
+        if len(zonen) > MAX_ZONEN:
+            raise AuftragFehler("zu_viele_zonen")
+        out["zonen"] = zonen
+    elif ziel == "punkt":
+        punkt = daten.get("punkt")
+        if not isinstance(punkt, (list, tuple)) or len(punkt) != 2:
+            raise AuftragFehler("punkt_fehlt")
+        out["punkt"] = [_coord(punkt[0]), _coord(punkt[1])]
+    einstellungen = {
+        str(k): str(v)
+        for k, v in (daten.get("einstellungen") or {}).items()
+        if k in EINSTELLUNG_DOMAIN and v not in (None, "")
+    }
+    if einstellungen:
+        out["einstellungen"] = einstellungen
+    return out
+
+
+def befehl(vacuum: str, a: Mapping[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Dienst des Saugers und seine Daten für einen geprüften Auftrag."""
+    r = a["wiederholungen"]
+    match a["ziel"]:
+        case "raeume":
+            params: dict[str, Any] = {"segments": a["raeume"], "repeats": r}
+            return "send_command", {
+                "entity_id": vacuum,
+                "command": "clean_segment",
+                "params": params,
+            }
+        case "zonen":
+            params = {"zones": a["zonen"], "repeats": r}
+            return "send_command", {"entity_id": vacuum, "command": "clean_zone", "params": params}
+        case "punkt":
+            params = {"points": [a["punkt"]], "repeats": r}
+            return "send_command", {"entity_id": vacuum, "command": "clean_spot", "params": params}
+    return "start", {"entity_id": vacuum}
+
+
+def namensteil(entity_id: str) -> str:
+    """`vacuum.mova_e40_ultra` → `mova_e40_ultra` (Präfix der Entitäten des Add-ons)."""
+    return entity_id.split(".", 1)[1]
+
+
+def name_ok(name: Any) -> str:
+    text = re.sub(r"\s+", " ", str(name or "")).strip()
+    if not text:
+        raise AuftragFehler("name_fehlt")
+    return text[:NAME_MAX]
+
+
+# Meldungen
+
+EREIGNISSE: tuple[str, ...] = ("fertig", "fehler", "wartung", "station", "plan", "offline")
+STANDARD_EREIGNISSE: tuple[str, ...] = ("fertig", "fehler", "wartung", "station", "plan")
+
+# Wie in frontend/src/maintenance.ts: Teil und Sensor mit den verbleibenden Prozent.
+TEILE: tuple[tuple[str, str], ...] = (
+    ("main_brush", "main_brush_left"),
+    ("side_brush", "side_brush_left"),
+    ("filter", "filter_left"),
+    ("sensor", "sensor_dirty_left"),
+    ("wheel", "wheel_dirty_left"),
+    ("mop_pad", "mop_pad_left"),
+    ("silver_ion", "silver_ion_left"),
+    ("tank_filter", "tank_filter_left"),
+    ("squeegee", "squeegee_left"),
+    ("detergent", "detergent_left"),
+    ("dirty_water_channel", "dirty_water_channel_dirty_left"),
+    ("deodorizer", "deodorizer_left"),
+    ("water_outlet_filter", "water_outlet_filter_dirty_left"),
+    ("onboard_dirty_water_tank", "onboard_dirty_water_tank_left"),
+    ("fluffing_roller", "fluffing_roller_dirty_left"),
+    ("roller_mop_filter", "roller_mop_filter_dirty_left"),
+    ("track_cleaning", "track_cleaning_left"),
+    ("washboard_cleaning", "washboard_cleaning_left"),
+    ("filter_cleaning", "filter_cleaning_left"),
+    ("antiscalant", "antiscalant"),
+)
+FAELLIG = 5
+"""Ab hier (Prozent) ist ein Teil fällig, wie in der Karte."""
+
+# Sensoren der Station und ihre Werte, die eine Meldung auslösen.
+STATION: dict[str, frozenset[str]] = {
+    "clean_water_tank_status": frozenset({"not_installed", "low_water"}),
+    "dirty_water_tank_status": frozenset({"not_installed_or_full"}),
+    "detergent_status": frozenset({"low_detergent"}),
+    "dust_bag_status": frozenset({"not_installed", "check"}),
+    "low_water_warning": frozenset(
+        {"no_water_left", "no_water_left_after_clean", "no_water_for_clean", "tank_not_installed"}
+    ),
+}
+
+
+def prozent(state: str | None) -> float | None:
+    try:
+        return float(state) if state is not None else None
+    except ValueError:
+        return None
+
+
+def wartung_faellig(alt: str | None, neu: str | None) -> bool:
+    """True, wenn ein Teil gerade fällig geworden ist (nicht beim Start, nicht wiederholt)."""
+    a, n = prozent(alt), prozent(neu)
+    return a is not None and n is not None and a > FAELLIG >= n
+
+
+def station_problem(sensor: str, alt: str | None, neu: str | None) -> bool:
+    """True, wenn ein Sensor der Station gerade in einen Problemwert gewechselt ist."""
+    werte = STATION.get(sensor, frozenset())
+    bekannt = alt not in (None, "unavailable", "unknown")
+    return bekannt and neu in werte and alt not in werte
+
+
+@dataclass(frozen=True)
+class Lauf:
+    """Eine Reinigung aus dem Verlauf (`sensor.<P>_cleaning_history`)."""
+
+    start: float
+    minuten: int | None
+    flaeche: int | None
+    fertig: bool
+
+
+def _zahl(text: Any) -> int | None:
+    m = re.match(r"\s*(\d+)", str(text or ""))
+    return int(m.group(1)) if m else None
+
+
+def letzter_lauf(attributes: Mapping[str, Any]) -> Lauf | None:
+    """Jüngste Reinigung aus den Attributen des Verlaufs."""
+    best: Lauf | None = None
+    for v in attributes.values():
+        if not isinstance(v, Mapping) or not isinstance(v.get("timestamp"), (int, float)):
+            continue
+        lauf = Lauf(
+            start=float(v["timestamp"]),
+            minuten=_zahl(v.get("cleaning_time")),
+            flaeche=_zahl(v.get("cleaned_area")),
+            fertig=bool(v.get("completed", True)),
+        )
+        if best is None or lauf.start > best.start:
+            best = lauf
+    return best
+
+
+def menschlich(key: str) -> str:
+    """`wheel_stuck` → `Wheel stuck`, für Codes ohne Übersetzung."""
+    text = key.replace("_", " ").strip()
+    return text[:1].upper() + text[1:]
