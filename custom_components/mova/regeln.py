@@ -34,6 +34,8 @@ EINSTELLUNG_DOMAIN = dict(EINSTELLUNGEN)
 
 # Zustände des Saugers, in denen ein neuer Auftrag nicht startet.
 BESCHAEFTIGT = frozenset({"cleaning", "paused", "unavailable", "unknown"})
+# Zustände, in denen der Sauger (noch) nicht erreichbar ist; ein fälliger Plan wartet dann.
+NICHT_ERREICHBAR = frozenset({"unavailable", "unknown"})
 
 
 class AuftragFehler(ValueError):

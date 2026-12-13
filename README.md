@@ -126,7 +126,7 @@ Der vollständige Plan steht in `PLAN.md`.
 
 ### Favoriten und Planen
 
-Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht der Roboter; sie sind deshalb nicht in der MOVA-App zu sehen. Ausgeführt wird zum Startzeitpunkt in Home Assistant: erst die gespeicherten Einstellungen setzen (CleanGenius, Modus, Max, Saugkraft, Wasser), eine Sekunde warten, dann starten.
+Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht der Roboter; sie sind deshalb nicht in der MOVA-App zu sehen. Ausgeführt wird zum Startzeitpunkt in Home Assistant: erst die gespeicherten Einstellungen setzen (CleanGenius, Modus, Max, Saugkraft, Wasser), eine Sekunde warten, dann starten. Geplante Läufe bleiben über einen Neustart von Home Assistant erhalten.
 
 | Grenze | Wert |
 |---|---|
@@ -134,7 +134,8 @@ Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht
 | Geplante Läufe je Roboter | 20 |
 | Länge eines Namens | 40 Zeichen |
 | Ein Lauf, den Home Assistant verpasst hat (etwa Neustart), startet noch bis | 15 Minuten später |
-| Kein Start, wenn der Sauger ist | `cleaning`, `paused`, nicht verfügbar |
+| Ist der Sauger zur Startzeit nicht verfügbar (etwa direkt nach einem Neustart), wartet der Lauf auf ihn bis | 10 Minuten, dann entfällt er mit Meldung |
+| Kein Start, wenn der Sauger ist | `cleaning`, `paused` |
 
 ## Benachrichtigungen
 

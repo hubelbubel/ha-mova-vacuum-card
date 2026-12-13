@@ -12,6 +12,7 @@ Die Integration heißt jetzt „MOVA“ und wird neu eingerichtet. Bitte die Hin
 - Die Sensoren „Favoriten“ und „Nächster geplanter Lauf“ hängen jetzt am Gerät des Roboters, z. B. `sensor.mova_e40_ultra_favoriten`. Der Sensor „Roboter verbunden“ und das Gerät „Add-on-Verbindung“ entfallen.
 - Aktionen heißen jetzt `mova.starten`, `mova.planen`, `mova.plan_loeschen`, `mova.favorit_speichern`, `mova.favorit_loeschen`. Automationen mit `mova_vacuum_card.*` bitte anpassen.
 - Benachrichtigungen gelten für alle Roboter des Eintrags.
+- Geplante Läufe nach einem Neustart von Home Assistant: Meldet das Add-on den Roboter zur Startzeit noch nicht, wartet der Lauf bis zu 10 Minuten auf ihn, statt sofort zu entfallen. Ein Lauf, der während des Neustarts fällig war, startet so, sobald der Roboter wieder da ist (bis 15 Minuten nach der geplanten Zeit).
 
 ## 0.6.0b1 – 13.12.2026
 

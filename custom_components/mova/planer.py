@@ -14,10 +14,13 @@ import logging
 from typing import Any
 import uuid
 
-from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
+from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_point_in_utc_time
+from homeassistant.helpers.event import (
+    async_track_point_in_utc_time,
+    async_track_state_change_event,
+)
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -29,6 +32,8 @@ _LOGGER = logging.getLogger(__name__)
 STORE_VERSION = 1
 VERSPAETET = timedelta(minutes=15)
 """Ein Lauf, den HA (etwa wegen Neustart) um höchstens so viel verpasst hat, startet noch."""
+WARTEN_AUF_ROBOTER = timedelta(minutes=10)
+"""So lange wartet ein fälliger Lauf, wenn der Sauger nicht erreichbar ist (etwa nach Neustart)."""
 PAUSE_NACH_EINSTELLUNG = 1.0
 """Sekunden zwischen dem Setzen der Einstellungen und dem Start."""
 
@@ -181,17 +186,64 @@ class Planer:
             self._timer.pop(plan_id, None)
             if plan not in self.plaene:
                 return
-            self.plaene.remove(plan)
-            await self._sichern()
-            try:
-                await self.async_ausfuehren(plan)
-            except HomeAssistantError as err:
-                _LOGGER.warning("Geplanter Lauf nicht gestartet: %s", err)
-                await self._meldung("uebersprungen", plan)
+            if self._erreichbar():
+                await self._starten(plan)
             else:
-                await self._meldung("gestartet", plan)
+                self._warten(plan)
 
         self._timer[plan_id] = async_track_point_in_utc_time(self.hass, faellig, zeit)
+
+    def _erreichbar(self) -> bool:
+        state = self.hass.states.get(self.vacuum)
+        return state is not None and state.state not in regeln.NICHT_ERREICHBAR
+
+    def _warten(self, plan: dict[str, Any]) -> None:
+        """Fälliger Lauf, Sauger nicht erreichbar: starten, sobald er da ist, höchstens
+        `WARTEN_AUF_ROBOTER` lang. Nach einem Neustart meldet das Add-on die Roboter erst nach
+        einigen Sekunden. Der Plan bleibt so lange in der Liste und im Speicher."""
+        plan_id = plan["id"]
+        _LOGGER.info("Geplanter Lauf wartet, bis %s erreichbar ist", self.vacuum)
+        abmelden: list[CALLBACK_TYPE] = []
+
+        def beenden() -> None:
+            for unsub in abmelden:
+                unsub()
+            abmelden.clear()
+
+        async def geaendert(event: Event[EventStateChangedData]) -> None:
+            neu = event.data["new_state"]
+            if neu is None or neu.state in regeln.NICHT_ERREICHBAR:
+                return
+            if self._timer.pop(plan_id, None) is beenden:
+                beenden()
+                await self._starten(plan)
+
+        async def zu_spaet(_: datetime) -> None:
+            if self._timer.pop(plan_id, None) is beenden:
+                beenden()
+                await self._starten(plan)
+
+        abmelden.append(async_track_state_change_event(self.hass, [self.vacuum], geaendert))
+        abmelden.append(
+            async_track_point_in_utc_time(
+                self.hass, zu_spaet, dt_util.utcnow() + WARTEN_AUF_ROBOTER
+            )
+        )
+        self._timer[plan_id] = beenden
+
+    async def _starten(self, plan: dict[str, Any]) -> None:
+        """Plan aus der Liste nehmen und ausführen; Meldung gestartet oder übersprungen."""
+        if plan not in self.plaene:
+            return
+        self.plaene.remove(plan)
+        await self._sichern()
+        try:
+            await self.async_ausfuehren(plan)
+        except HomeAssistantError as err:
+            _LOGGER.warning("Geplanter Lauf nicht gestartet: %s", err)
+            await self._meldung("uebersprungen", plan)
+        else:
+            await self._meldung("gestartet", plan)
 
     async def _meldung(self, art: str, plan: dict[str, Any]) -> None:
         if self._melden:

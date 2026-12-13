@@ -19,7 +19,7 @@ from pytest_homeassistant_custom_component.common import (
 
 from custom_components.mova.const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
 
-from .conftest import VACUUM
+from .conftest import DID, VACUUM
 
 FAVORITEN = "sensor.mova_e40_ultra_favoriten"
 NAECHSTER = "sensor.mova_e40_ultra_nachster_geplanter_lauf"
@@ -204,3 +204,97 @@ async def test_plan_uebersteht_neustart(
     await hass.async_block_till_done()
     assert len(hass.states.get(NAECHSTER).attributes["plaene"]) == 1
     assert hass.states.get(FAVORITEN).state == "1"
+
+
+def _faelliger_plan(hass_storage: dict[str, Any], vor: timedelta) -> None:
+    """Gespeicherter Plan, der vor `vor` fällig war (Home Assistant lief da nicht)."""
+    hass_storage[f"{DOMAIN}.{DID}"] = {
+        "version": 1,
+        "minor_version": 1,
+        "key": f"{DOMAIN}.{DID}",
+        "data": {
+            "favoriten": [],
+            "plaene": [
+                {
+                    "id": "p1",
+                    "zeit": (dt_util.utcnow() - vor).replace(microsecond=0).isoformat(),
+                    "ziel": "alles",
+                }
+            ],
+        },
+    }
+
+
+async def test_nach_neustart_wartet_plan_auf_roboter(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sauger: str,
+    dienste: dict[str, list[ServiceCall]],
+    hass_storage: dict[str, Any],
+) -> None:
+    _faelliger_plan(hass_storage, timedelta(minutes=3))
+    hass.states.async_set(VACUUM, "unavailable")
+    entry.add_to_hass(hass)
+    await hass.config.async_update(language="de")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not dienste["start"]
+    assert [p["id"] for p in hass.states.get(NAECHSTER).attributes["plaene"]] == ["p1"]
+
+    hass.states.async_set(VACUUM, "docked")
+    await hass.async_block_till_done()
+    assert len(dienste["start"]) == 1
+    assert hass.states.get(NAECHSTER).attributes["plaene"] == []
+
+
+@pytest.mark.usefixtures("sauger")
+async def test_nach_neustart_roboter_bleibt_weg(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    dienste: dict[str, list[ServiceCall]],
+    hass_storage: dict[str, Any],
+    freezer: FrozenDateTimeFactory,
+) -> None:
+    _faelliger_plan(hass_storage, timedelta(minutes=3))
+    hass.states.async_set(VACUUM, "unavailable")
+    entry.add_to_hass(hass)
+    hass.config_entries.async_update_entry(entry, options={CONF_ZIELE: ["notify.handy"]})
+    await hass.config.async_update(language="de")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    freezer.tick(timedelta(seconds=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(minutes=9))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not dienste["start"]
+    assert len(hass.states.get(NAECHSTER).attributes["plaene"]) == 1
+
+    freezer.tick(timedelta(minutes=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not dienste["start"]
+    assert hass.states.get(NAECHSTER).attributes["plaene"] == []
+    assert dienste["notify"][0].data["title"] == "MOVA E40 Ultra: Geplanter Lauf übersprungen"
+
+    hass.states.async_set(VACUUM, "docked")
+    await hass.async_block_till_done()
+    assert not dienste["start"]
+
+
+async def test_lange_verpasster_plan_entfaellt(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sauger: str,
+    dienste: dict[str, list[ServiceCall]],
+    hass_storage: dict[str, Any],
+) -> None:
+    _faelliger_plan(hass_storage, timedelta(minutes=20))
+    entry.add_to_hass(hass)
+    await hass.config.async_update(language="de")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert not dienste["start"]
+    assert hass.states.get(NAECHSTER).attributes["plaene"] == []
