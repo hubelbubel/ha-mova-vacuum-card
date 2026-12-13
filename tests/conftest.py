@@ -1,16 +1,18 @@
-"""Gemeinsame Fixtures: echtes Home Assistant, Add-on im Demo-Modus."""
+"""Gemeinsame Fixtures: echtes Home Assistant, Roboter wie vom Add-on, Add-on-API im Demo-Modus."""
 
 from __future__ import annotations
 
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.mova_vacuum_card.const import CONF_URL, CONF_VACUUM, DOMAIN
+from custom_components.mova.const import CONF_URL, DOMAIN
 
 VACUUM = "vacuum.mova_e40_ultra"
+DID = "1001"
 URL = "http://addon.local:8099"
 
 
@@ -19,21 +21,43 @@ def auto_enable_custom_integrations(enable_custom_integrations: Any) -> None:
     """Die Integration aus custom_components laden."""
 
 
+def roboter_anlegen(hass: HomeAssistant, did: str, name: str, object_id: str) -> str:
+    """Gerät `mova_local_<did>` mit Sauger, wie es das Add-on über MQTT anlegt."""
+    mqtt = hass.config_entries.async_entries("mqtt")
+    if mqtt:
+        mqtt_entry = mqtt[0]
+    else:
+        mqtt_entry = MockConfigEntry(domain="mqtt")
+        mqtt_entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=mqtt_entry.entry_id,
+        identifiers={("mqtt", f"mova_local_{did}")},
+        name=name,
+        manufacturer="MOVA",
+    )
+    eintrag = er.async_get(hass).async_get_or_create(
+        "vacuum",
+        "mqtt",
+        f"mova_local_{did}_vacuum",
+        suggested_object_id=object_id,
+        device_id=device.id,
+        config_entry=mqtt_entry,
+    )
+    hass.states.async_set(eintrag.entity_id, "docked", {"friendly_name": name})
+    return eintrag.entity_id
+
+
 @pytest.fixture
 def sauger(hass: HomeAssistant) -> str:
-    """Ein Sauger, wie ihn das Add-on über MQTT anlegt."""
-    hass.states.async_set(VACUUM, "docked", {"friendly_name": "MOVA E40 Ultra"})
-    return VACUUM
+    """Der Roboter E40 Ultra, wie ihn das Add-on über MQTT anlegt."""
+    vacuum = roboter_anlegen(hass, DID, "MOVA E40 Ultra", "mova_e40_ultra")
+    assert vacuum == VACUUM
+    return vacuum
 
 
 @pytest.fixture
 def entry() -> MockConfigEntry:
-    return MockConfigEntry(
-        domain=DOMAIN,
-        title="MOVA E40 Ultra",
-        data={CONF_VACUUM: VACUUM, CONF_URL: "demo"},
-        unique_id=VACUUM,
-    )
+    return MockConfigEntry(domain=DOMAIN, title="MOVA Local", data={CONF_URL: "demo"})
 
 
 @pytest.fixture

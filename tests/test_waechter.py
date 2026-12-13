@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.mova_vacuum_card.const import CONF_EREIGNISSE, CONF_ZIELE
+from custom_components.mova.const import CONF_EREIGNISSE, CONF_ZIELE
 
 from .conftest import VACUUM
 
@@ -58,7 +58,7 @@ async def test_optionen(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert loaded.options[CONF_ZIELE] == ["notify.mobile_app_handy"]
-    assert loaded.runtime_data.waechter.ereignisse == {"fertig"}
+    assert next(iter(loaded.runtime_data.roboter.values())).waechter.ereignisse == {"fertig"}
 
 
 async def test_reinigung_fertig(hass: HomeAssistant, gemeldet: list[ServiceCall]) -> None:

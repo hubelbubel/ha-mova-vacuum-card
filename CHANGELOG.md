@@ -1,5 +1,18 @@
 # Änderungen
 
+## 0.7.0b1 – 13.12.2026
+
+Die Integration heißt jetzt „MOVA“ und wird neu eingerichtet. Bitte die Hinweise zum Umstieg im README lesen.
+
+- Ein Eintrag für das Add-on statt einer je Roboter: Die Einrichtung fragt nur noch die Adresse des Add-ons und findet alle Roboter selbst, auch später hinzukommende.
+- Favoriten, geplante Läufe und das Archiv aus „MOVA Vacuum Card“ werden beim ersten Start übernommen. Eine Reparatur „MOVA Vacuum Card entfernen“ räumt danach die alten Einträge und die alte Seitenleiste ab.
+- Die Seitenleiste „MOVA“ ist jetzt die ganze App mit vier Reitern: Steuerung (Wohnungskarte, Räume, Zonen, Favoriten, Planen), Pflege (Station mit Mopps waschen, trocknen und Absaugen, dazu alle Verbrauchsteile), Einstellungen und Statistik (Diagramm und Liste der letzten Reinigungen). Auf breiten Bildschirmen stehen Wohnungskarte und Bedienung nebeneinander.
+- Die Dashboard-Karte heißt `custom:mova-card` und gibt es in zwei Ansichten: `voll` wie bisher und `kompakt` (Status, Favoriten, Start und Stopp, geplante Läufe). Die Symbole oben rechts öffnen Pflege, Statistik oder Steuerung in der Seitenleiste. Bestehende Karten `custom:mova-vacuum-card` laufen weiter.
+- Wartung, Station und Statistik sind aus der Karte in die Seitenleiste gewandert.
+- Die Sensoren „Favoriten“ und „Nächster geplanter Lauf“ hängen jetzt am Gerät des Roboters, z. B. `sensor.mova_e40_ultra_favoriten`. Der Sensor „Roboter verbunden“ und das Gerät „Add-on-Verbindung“ entfallen.
+- Aktionen heißen jetzt `mova.starten`, `mova.planen`, `mova.plan_loeschen`, `mova.favorit_speichern`, `mova.favorit_loeschen`. Automationen mit `mova_vacuum_card.*` bitte anpassen.
+- Benachrichtigungen gelten für alle Roboter des Eintrags.
+
 ## 0.6.0b1 – 13.12.2026
 
 - Neue Seitenleiste „MOVA“ für alle Benutzer, mit beiden Robotern zum Umschalten.

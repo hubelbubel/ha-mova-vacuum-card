@@ -20,9 +20,9 @@ from homeassistant.helpers import config_validation as cv
 import probatio as vol
 
 from . import regeln
-from .const import CONF_VACUUM, DOMAIN
-from .coordinator import MovaVacuumCardConfigEntry
+from .const import DOMAIN
 from .planer import Planer, fehler
+from .roboter import MovaConfigEntry
 
 SAUGER = "sauger"
 AUFTRAG: dict[Any, Any] = {
@@ -53,10 +53,12 @@ SCHEMATA = {
 
 
 def planer_fuer(hass: HomeAssistant, sauger: str) -> Planer:
-    entries: list[MovaVacuumCardConfigEntry] = hass.config_entries.async_entries(DOMAIN)
+    entries: list[MovaConfigEntry] = hass.config_entries.async_entries(DOMAIN)
     for entry in entries:
-        if entry.data.get(CONF_VACUUM) == sauger and entry.state is ConfigEntryState.LOADED:
-            return entry.runtime_data.planer
+        if entry.state is ConfigEntryState.LOADED and (
+            roboter := entry.runtime_data.nach_sauger(sauger)
+        ):
+            return roboter.planer
     raise fehler("sauger_unbekannt", sauger=sauger)
 
 

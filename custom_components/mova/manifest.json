@@ -1,6 +1,9 @@
 {
-  "domain": "mova_vacuum_card",
-  "name": "MOVA Vacuum Card",
+  "domain": "mova",
+  "name": "MOVA",
+  "after_dependencies": [
+    "mqtt"
+  ],
   "codeowners": [
     "@hubelbubel"
   ],
@@ -9,12 +12,14 @@
     "frontend",
     "http",
     "panel_custom",
+    "repairs",
     "websocket_api"
   ],
   "documentation": "https://github.com/hubelbubel/ha-mova-vacuum-card",
   "integration_type": "service",
-  "iot_class": "local_polling",
+  "iot_class": "local_push",
   "issue_tracker": "https://github.com/hubelbubel/ha-mova-vacuum-card/issues",
   "requirements": [],
-  "version": "0.6.0b1"
+  "single_config_entry": true,
+  "version": "0.7.0b1"
 }

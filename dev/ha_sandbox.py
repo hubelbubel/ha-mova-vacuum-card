@@ -3,7 +3,7 @@
 
 Ablauf: Simulator starten (falls in dev/sandbox.json angegeben), frisches HA mit der
 Integration aus diesem Repo starten, Onboarding per API, Einrichtungen per Config-Flow-API
-(`flows`, jeweils optional erst warten, bis eine Entität da ist), Dashboard aus `dashboard`
+(`flows`, jeweils optional erst warten, bis eine oder mehrere Entitäten da sind), Dashboard aus `dashboard`
 speichern, dann mit Playwright angemeldet die Seiten aus dev/sandbox.json fotografieren.
 Ein Bild kann vorher Knöpfe drücken (`press`: Liste von [Domain, Dienst, Daten]) und
 Elemente anklicken (`click`: CSS-Selektoren, auch durch Shadow-DOM); `full_page` nimmt die
@@ -299,8 +299,9 @@ def main() -> int:
         wait_running(tokens["access_token"])
         flows = cfg.get("flows") or [{"domain": domain, "steps": cfg["flow"]}]
         for flow in flows:
-            if wait := flow.get("wait_for"):
-                wait_entity(wait, tokens["access_token"])
+            wait = flow.get("wait_for") or []
+            for entity_id in [wait] if isinstance(wait, str) else wait:
+                wait_entity(entity_id, tokens["access_token"])
             entry = run_flow(flow["domain"], flow["steps"], tokens["access_token"])
             print(f"Eingerichtet: {entry['title']}")
             if options := flow.get("options"):

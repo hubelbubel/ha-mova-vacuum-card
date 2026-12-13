@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Vorschau der Seitenleiste ohne Home Assistant: Bilder für Handy und Tablet.
 
-Die Daten kommen aus dem Simulator (dieselben Entitäten wie im Sandkasten), das Archiv aus dem
-Verlauf wie in der Integration (`regeln.archiv_laeufe`). Die Seite `dev/vorschau/` lädt die gebaute
-`mova-vacuum-panel.js` mit einer Attrappe von hass. Vorher `npm run build` im Ordner frontend.
+Die Daten kommen aus dem Simulator (dieselben Entitäten und dasselbe Kartenbild wie im Sandkasten),
+das Archiv aus dem Verlauf wie in der Integration (`regeln.archiv_laeufe`). Die Seite
+`dev/vorschau/` lädt die gebaute `mova.js` mit einer Attrappe von hass. Vorher `npm run build` im
+Ordner frontend.
 
 Aufruf (im Hauptordner, in der .venv):  python dev/screenshot.py /tmp/shots
 """
@@ -23,13 +24,14 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dev"))
+import kartenbild as kb  # noqa: E402
 import simulator as sim  # noqa: E402
 
 
 def _regeln() -> Any:
     """`regeln.py` ohne das Paket der Integration (das Home Assistant braucht)."""
     spec = importlib.util.spec_from_file_location(
-        "regeln", ROOT / "custom_components/mova_vacuum_card/regeln.py"
+        "regeln", ROOT / "custom_components/mova/regeln.py"
     )
     assert spec and spec.loader
     mod = importlib.util.module_from_spec(spec)
@@ -61,6 +63,27 @@ def _zustand(r: sim.Roboter, component: str, suffix: str) -> Any:
     return "unknown" if component == "button" else "idle"
 
 
+FAVORITEN = [
+    {
+        "id": "f1",
+        "name": "Küche nass",
+        "ziel": "raeume",
+        "raeume": [2],
+        "raumnamen": ["Küche"],
+        "wiederholungen": 2,
+        "einstellungen": {"cleaning_mode": "mopping"},
+    },
+    {
+        "id": "f2",
+        "name": "Flur und Bad",
+        "ziel": "raeume",
+        "raeume": [3, 5],
+        "raumnamen": ["Flur", "Bad"],
+        "wiederholungen": 1,
+    },
+]
+
+
 def daten() -> dict[str, Any]:
     """States, Registry und Archiv wie im Sandkasten (ohne Home Assistant)."""
     regeln = _regeln()
@@ -83,6 +106,16 @@ def daten() -> dict[str, Any]:
                 if key in cfg:
                     attrs[key] = cfg[key]
             attrs |= r.attribute.get(suffix, {}) if component == "sensor" else {}
+            if component == "camera" and suffix == "map":
+                attrs |= {
+                    "entity_picture": f"/karte/{r.did}.png",
+                    "rooms": kb.raeume_attribut(r.wohnung),
+                    "calibration_points": kb.kalibrierung(r.wohnung),
+                    "vacuum_position": r.pose,
+                    "charger_position": kb.station_mm(r.wohnung),
+                    "map_id": 1,
+                    "updated_at": 1,
+                }
             states[eid] = {
                 "entity_id": eid,
                 "state": "unknown" if value is None else str(value),
@@ -96,11 +129,23 @@ def daten() -> dict[str, Any]:
                 "entity_category": cfg.get("entity_category"),
             }
         vacuum = f"vacuum.{r.p}"
+        favoriten = FAVORITEN if r.reinigungsmittel else []
         fav = f"sensor.{r.p}_favoriten"
         states[fav] = {
             "entity_id": fav,
-            "state": "0",
-            "attributes": {"sauger": vacuum, "favoriten": [], "friendly_name": "Favoriten"},
+            "state": str(len(favoriten)),
+            "attributes": {"sauger": vacuum, "favoriten": favoriten, "friendly_name": "Favoriten"},
+        }
+        plaene = (
+            [{**FAVORITEN[0], "id": "p1", "zeit": (jetzt + timedelta(days=1)).isoformat()}]
+            if r.reinigungsmittel
+            else []
+        )
+        plan = f"sensor.{r.p}_nachster_geplanter_lauf"
+        states[plan] = {
+            "entity_id": plan,
+            "state": plaene[0]["zeit"] if plaene else "unknown",
+            "attributes": {"sauger": vacuum, "plaene": plaene, "friendly_name": "Nächster Lauf"},
         }
         tage = (40, 12) if r.reinigungsmittel else (75, 30)
         archiv[vacuum] = {
@@ -126,29 +171,51 @@ E30 = "vacuum.mova_e30_ultra"
 HANDY, TABLET = (390, 844), (820, 1180)
 # Name, Größe, Sauger, Reiter, dunkel, Element zum Hinrollen, Klicks
 SHOTS: list[tuple[str, tuple[int, int], str, str, bool, str | None, list[str]]] = [
-    ("vorschau-handy-teile", HANDY, E40, "teile", False, None, []),
-    ("vorschau-handy-teile-2", HANDY, E40, "teile", False, ".part[data-part='main_brush']", []),
+    ("vorschau-handy-steuerung", HANDY, E40, "steuerung", False, None, []),
+    ("vorschau-tablet-steuerung", TABLET, E40, "steuerung", False, None, []),
+    ("vorschau-tablet-steuerung-quer", (1180, 820), E40, "steuerung", False, None, []),
+    ("vorschau-handy-pflege", HANDY, E40, "pflege", False, None, []),
+    ("vorschau-handy-pflege-2", HANDY, E40, "pflege", False, ".part[data-part='main_brush']", []),
     (
         "vorschau-handy-zuruecksetzen",
         HANDY,
         E40,
-        "teile",
+        "pflege",
         False,
         None,
         [".part[data-part='filter'] .reset"],
     ),
-    ("vorschau-tablet-teile", TABLET, E40, "teile", False, None, []),
+    ("vorschau-tablet-pflege", TABLET, E40, "pflege", False, None, []),
     ("vorschau-handy-einstellungen", HANDY, E40, "einstellungen", False, None, []),
     ("vorschau-handy-nicht-stoeren", HANDY, E40, "einstellungen", False, "[data-group='akku']", []),
     ("vorschau-tablet-einstellungen", TABLET, E40, "einstellungen", False, None, []),
-    ("vorschau-handy-e30", HANDY, E30, "teile", False, None, []),
+    ("vorschau-handy-e30", HANDY, E30, "pflege", False, None, []),
     ("vorschau-handy-statistik", HANDY, E40, "statistik", False, None, []),
-    ("vorschau-handy-dunkel", HANDY, E40, "teile", True, None, []),
+    ("vorschau-tablet-statistik", TABLET, E40, "statistik", False, None, []),
+    ("vorschau-handy-dunkel", HANDY, E40, "steuerung", True, None, []),
     ("vorschau-tablet-einstellungen-dunkel", TABLET, E40, "einstellungen", True, None, []),
 ]
 
 
 class _Leise(http.server.SimpleHTTPRequestHandler):
+    """Liefert den Hauptordner und unter /karte/<did>.png das Kartenbild des Simulators."""
+
+    def do_GET(self) -> None:
+        if self.path.startswith("/karte/"):
+            did = self.path.removeprefix("/karte/").split(".")[0]
+            r = next((r for r in sim.ROBOTER if r.did == did), None)
+            if r is None:
+                self.send_error(404)
+                return
+            bild = kb.png(r.wohnung)
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(bild)))
+            self.end_headers()
+            self.wfile.write(bild)
+            return
+        super().do_GET()
+
     def log_message(self, *_: Any) -> None:
         pass
 
@@ -180,13 +247,13 @@ def main() -> int:
                 lambda m, n=name: fehler.append(f"{n}: {m.text}") if m.type == "error" else None,
             )
             page.goto(url)
-            page.wait_for_selector("mova-vacuum-panel .content")
-            page.wait_for_timeout(400)
+            page.wait_for_selector("mova-panel .content")
+            page.wait_for_timeout(900 if tab == "steuerung" else 400)
             for selector in klicks:
-                page.locator(f"mova-vacuum-panel {selector}").first.click()
+                page.locator(f"mova-panel {selector}").first.click()
                 page.wait_for_timeout(300)
             if ziel:
-                page.locator(f"mova-vacuum-panel {ziel}").first.scroll_into_view_if_needed()
+                page.locator(f"mova-panel {ziel}").first.scroll_into_view_if_needed()
                 page.wait_for_timeout(300)
             page.screenshot(path=str(out / f"{name}.png"))
             context.close()

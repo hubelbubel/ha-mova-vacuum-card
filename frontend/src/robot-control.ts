@@ -1,9 +1,10 @@
 /**
- * MOVA Vacuum Card: Dashboard-Karte für Roboter am Add-on MOVA Local.
+ * Steuerung eines Roboters: Karte der Wohnung mit Räumen, Zonen und Punkt, Reinigungsart,
+ * CleanGenius, Saugkraft, Wasser, Durchgänge, Start/Pause/Stopp/Station, Fortschritt, Fehler,
+ * Favoriten und Planen (mit ihren Dialogen).
  *
- * Kopfzeile mit Status, Akku, Wartung und Station; Karte mit antippbaren Räumen, Zonen und Zielpunkt;
- * Modus, CleanGenius, Saugkraft, Wasser, Durchgänge, Start/Pause/Stopp/Station, Fortschritt und
- * Fehlermeldung. Wartung und Station als Dialog (`dialogs.ts`). Statistik folgt (siehe PLAN.md).
+ * Ein Baustein für Karte und Seitenleiste: `mode` „voll“ (Karte, eine Spalte), „kompakt“ (ohne
+ * Karte und Einstellungen) oder „seite“ (Seitenleiste; breit: Karte links, Steuerung rechts).
  */
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
@@ -21,9 +22,7 @@ import {
   type Target,
   type Zone,
 } from "./actions";
-import { dialogStyles, maintenanceDialog, stationDialog, statsDialog, type DialogHost } from "./dialogs";
-import { MovaVacuumCardEditor } from "./editor";
-import { GROUPS, REQUIRED, candidates, resolve, type Group, type Key, type Robot } from "./entities";
+import { GROUPS, REQUIRED, resolve, type Group, type Key, type Robot } from "./entities";
 import { favoriteDialog, jobStyles, planDialog, saveDialog } from "./job-dialogs";
 import {
   DOMAIN,
@@ -41,11 +40,12 @@ import {
   type Planner,
 } from "./jobs";
 import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
-import { optionLabel, stateLabel, t, toneOf, type UiKey } from "./i18n";
-import { parts, stationNeedsCare, worst } from "./maintenance";
+import { optionLabel, stateLabel, t, type UiKey } from "./i18n";
 import { affineFrom, apply, mix, parseColour, type Affine, type CalibrationPoint, type Palette, type Rgb } from "./map";
 import { MapPainter } from "./map-painter";
-import type { CardConfig, Pose, Room } from "./types";
+import { statusHeader } from "./header";
+import { baseStyles, headerStyles } from "./styles";
+import type { Pose, Room } from "./types";
 import { VERSION } from "./version";
 
 const LIGHT = {
@@ -68,7 +68,8 @@ const MODE_ICONS: Record<string, string> = {
 };
 
 type TargetKind = Target["kind"];
-type DialogKind = "maintenance" | "station" | "statistics" | "plan" | "favorite" | "save_favorite";
+type DialogKind = "plan" | "favorite" | "save_favorite";
+export type ControlMode = "voll" | "kompakt" | "seite";
 
 const TARGET_ICONS: Record<TargetKind, string> = {
   rooms: "mdi:floor-plan",
@@ -96,9 +97,11 @@ interface MapInfo {
   attrs: Record<string, any>;
 }
 
-export class MovaVacuumCard extends LitElement {
+export class MovaControl extends LitElement {
   @property({ attribute: false }) hass?: Hass;
-  @state() private _config?: CardConfig;
+  /** Sauger-Entität des Add-ons, etwa vacuum.mova_e40_ultra. */
+  @property() vacuum = "";
+  @property({ reflect: true }) mode: ControlMode = "voll";
   @state() private _selected: number[] = [];
   @state() private _repeats = 1;
   @state() private _mapVersion = 0;
@@ -106,8 +109,6 @@ export class MovaVacuumCard extends LitElement {
   @state() private _zones: Zone[] = [];
   @state() private _point?: { x: number; y: number };
   @state() private _dialog?: DialogKind;
-  @state() private _selectedRun?: number;
-  @state() private _confirmReset?: string;
   /** Auftrag bzw. Favorit im Dialog „Planen“, „Favorit“ oder „Favorit speichern“. */
   @state() private _job?: Job;
   @state() private _favorite?: Favorite;
@@ -126,40 +127,22 @@ export class MovaVacuumCard extends LitElement {
   private _painter = new MapPainter();
   private _paintedKey = "";
 
-  static getConfigElement(): HTMLElement {
-    return document.createElement("mova-vacuum-card-editor");
-  }
-
-  static getStubConfig(hass: Hass): Partial<CardConfig> {
-    return { entity: candidates(hass)[0] ?? "" };
-  }
-
-  setConfig(config: CardConfig): void {
-    if (!config || typeof config.entity !== "string" || !config.entity.startsWith("vacuum.")) {
-      throw new Error("entity: vacuum.… fehlt / missing");
-    }
-    if (config.entity !== this._config?.entity) {
+  /** Anderer Roboter: Auswahl, Zonen und Punkt gelten nicht mehr. */
+  protected willUpdate(changed: PropertyValues): void {
+    if (changed.has("vacuum") && changed.get("vacuum") !== undefined) {
       this._selected = [];
       this._zones = [];
       this._point = undefined;
+      this._dialog = undefined;
     }
-    this._config = config;
-    this._robotKey = "";
-  }
-
-  getCardSize(): number {
-    return 12;
-  }
-
-  getGridOptions() {
-    return { columns: 12, min_columns: 6, rows: "auto" };
+    if (changed.has("vacuum")) this._robotKey = "";
   }
 
   /** Entitäten nur neu suchen, wenn sich die Menge der Entitäten geändert hat. */
   private _resolved(hass: Hass): Robot {
-    const key = `${this._config!.entity}|${Object.keys(hass.states).length}|${Object.keys(hass.entities ?? {}).length}`;
+    const key = `${this.vacuum}|${Object.keys(hass.states).length}|${Object.keys(hass.entities ?? {}).length}`;
     if (!this._robot || key !== this._robotKey) {
-      this._robot = resolve(hass, this._config!.entity);
+      this._robot = resolve(hass, this.vacuum);
       this._robotKey = key;
     }
     return this._robot;
@@ -202,16 +185,12 @@ export class MovaVacuumCard extends LitElement {
     if (id) void this._call("button", "press", { entity_id: id });
   }
 
-  private _pressId(entityId: string): void {
-    void this._call("button", "press", { entity_id: entityId });
-  }
-
   private _vacuum(service: string): void {
-    void this._call("vacuum", service, { entity_id: this._config!.entity });
+    void this._call("vacuum", service, { entity_id: this.vacuum });
   }
 
   private _primary(action: Primary): void {
-    const call = serviceFor(this._config!.entity, action);
+    const call = serviceFor(this.vacuum, action);
     if (call) void this._call(call.domain, call.service, call.data);
   }
 
@@ -229,122 +208,35 @@ export class MovaVacuumCard extends LitElement {
 
   protected render() {
     const hass = this.hass;
-    const config = this._config;
-    if (!hass || !config) return nothing;
-    const vacuum = hass.states[config.entity];
-    if (!vacuum) {
-      return html`<ha-card><div class="warning">${t(hass, "entity_missing", { entity: config.entity })}</div></ha-card>`;
-    }
+    if (!hass || !this.vacuum) return nothing;
+    const vacuum = hass.states[this.vacuum];
+    if (!vacuum) return html`<div class="warning">${t(hass, "entity_missing", { entity: this.vacuum })}</div>`;
     const robot = this._resolved(hass);
+    const planner = plannerFor(hass, this.vacuum);
+    if (this.mode === "kompakt") {
+      return html`${this._problem(hass)} ${this._progress(hass, vacuum.state)} ${this._favorites(hass, planner, undefined)}
+        ${this._actions(hass, vacuum.state, planner, undefined)} ${this._plans(hass, planner)} ${this._dialogs(hass, planner)}`;
+    }
     const map = this._mapInfo(hass, robot);
-    const planner = plannerFor(hass, config.entity);
     const job = planner ? this._currentJob(map) : undefined;
-    return html`<ha-card>
-      ${this._header(hass, robot)} ${this._problem(hass)} ${this._map(hass, map)} ${this._rooms(hass, map)}
-      ${this._favorites(hass, planner, job)} ${this._progress(hass, vacuum.state)} ${this._controls(hass)}
-      ${this._actions(hass, vacuum.state, planner, job)} ${this._plans(hass, planner)}
-      ${this._coverage(hass, robot)} ${this._dialogs(hass, robot, planner)}
-    </ha-card>`;
-  }
-
-  private _header(hass: Hass, robot: Robot) {
-    const vacuum = hass.states[robot.vacuum];
-    const name = this._config!.name ?? vacuum.attributes.friendly_name ?? robot.prefix;
-    const detail = stateOf(hass, robot.ids.state);
-    const battery = numberOf(hass, robot.ids.battery_level);
-    const charging = detail === "charging" || detail === "smart_charging";
-    const tone = toneOf(vacuum.state);
-    const icon =
-      battery === undefined
-        ? "mdi:battery-unknown"
-        : `mdi:battery${charging ? "-charging" : ""}${battery >= 95 ? "" : `-${Math.max(10, Math.round(battery / 10) * 10)}`}`;
-    return html`<div class="header">
-      <div class="title">
-        <div class="name">${name}</div>
-        <div class="status">
-          <span class="dot ${tone}"></span>
-          <span class="state-text">${stateLabel(hass, detail ?? vacuum.state)}</span>
-          ${battery === undefined
-            ? nothing
-            : html`<span class="battery" title=${t(hass, "battery")}>
-                <ha-icon .icon=${icon}></ha-icon>${battery} %
-              </span>`}
+    const head =
+      this.mode === "seite"
+        ? statusHeader(hass, robot, String(vacuum.attributes.friendly_name ?? robot.prefix))
+        : nothing;
+    return html`${head} ${this._problem(hass)}
+      <div class="layout">
+        <div class="col-map">${this._map(hass, map)} ${this._rooms(hass, map)}</div>
+        <div class="col-side">
+          ${this._favorites(hass, planner, job)} ${this._progress(hass, vacuum.state)} ${this._controls(hass)}
+          ${this._actions(hass, vacuum.state, planner, job)} ${this._plans(hass, planner)}
         </div>
       </div>
-      ${this._headerTools(hass, robot)}
-    </div>`;
+      ${this._coverage(hass, robot)} ${this._dialogs(hass, planner)}`;
   }
 
-  /** Wartung und Station; ein Punkt zeigt, dass etwas fällig ist. */
-  private _headerTools(hass: Hass, robot: Robot) {
-    const items = parts(hass, robot);
-    const level = worst(items);
-    const station = robot.ids.self_wash_base_status || robot.ids.dust_bag_status || robot.ids.clean_water_tank_status;
-    const care = station ? stationNeedsCare(hass, robot) : false;
-    return html`<div class="tools">
-      ${items.length
-        ? html`<button
-            class="tool"
-            data-dialog="maintenance"
-            title=${t(hass, "maintenance")}
-            aria-label=${t(hass, "maintenance")}
-            @click=${() => this._open("maintenance")}
-          >
-            <ha-icon icon="mdi:wrench-outline"></ha-icon>
-            ${level !== "ok" ? html`<span class="badge ${level}"></span>` : nothing}
-          </button>`
-        : nothing}
-      ${station
-        ? html`<button
-            class="tool"
-            data-dialog="station"
-            title=${t(hass, "station")}
-            aria-label=${t(hass, "station")}
-            @click=${() => this._open("station")}
-          >
-            <ha-icon icon="mdi:washing-machine"></ha-icon>
-            ${care ? html`<span class="badge soon"></span>` : nothing}
-          </button>`
-        : nothing}
-      ${robot.ids.cleaning_count || robot.ids.cleaning_history
-        ? html`<button
-            class="tool"
-            data-dialog="statistics"
-            title=${t(hass, "statistics")}
-            aria-label=${t(hass, "statistics")}
-            @click=${() => this._open("statistics")}
-          >
-            <ha-icon icon="mdi:chart-bar"></ha-icon>
-          </button>`
-        : nothing}
-    </div>`;
-  }
-
-  private _open(dialog: DialogKind): void {
-    this._confirmReset = undefined;
-    this._selectedRun = undefined;
-    this._dialog = dialog;
-  }
-
-  private _dialogs(hass: Hass, robot: Robot, planner: Planner | undefined) {
-    const host: DialogHost = {
-      hass,
-      robot,
-      close: () => (this._dialog = undefined),
-      press: (id) => this._pressId(id),
-      select: (id, option) => void this._call("select", "select_option", { entity_id: id, option }),
-      toggle: (id, on) => void this._call("switch", on ? "turn_on" : "turn_off", { entity_id: id }),
-      confirm: this._confirmReset,
-      setConfirm: (part) => (this._confirmReset = part),
-      openDevice: () => this._openDevice(),
-      openPanel: (tab) => this._navigate(`/mova-vacuum?sauger=${encodeURIComponent(this._config!.entity)}&tab=${tab}`),
-      selectedRun: this._selectedRun,
-      selectRun: (i) => (this._selectedRun = i),
-    };
+  /** Dialoge für Favoriten und Planen. */
+  private _dialogs(hass: Hass, planner: Planner | undefined) {
     return html`<dialog @close=${() => (this._dialog = undefined)} @click=${this._backdrop}>
-      ${this._dialog === "maintenance" ? maintenanceDialog(host) : nothing}
-      ${this._dialog === "station" ? stationDialog(host) : nothing}
-      ${this._dialog === "statistics" ? statsDialog(host) : nothing}
       ${this._jobDialog(hass, planner)}
     </dialog>`;
   }
@@ -404,7 +296,7 @@ export class MovaVacuumCard extends LitElement {
       return;
     }
     this._confirmPlan = undefined;
-    void this._call(DOMAIN, "plan_loeschen", { sauger: this._config!.entity, plan: id });
+    void this._call(DOMAIN, "plan_loeschen", { sauger: this.vacuum, plan: id });
   }
 
   private _openPlan(job: Job, favorite?: Favorite): void {
@@ -427,7 +319,7 @@ export class MovaVacuumCard extends LitElement {
   }
 
   private async _service(service: string, data: Record<string, unknown>): Promise<void> {
-    if (await this._call(DOMAIN, service, { sauger: this._config!.entity, ...data })) this._dialog = undefined;
+    if (await this._call(DOMAIN, service, { sauger: this.vacuum, ...data })) this._dialog = undefined;
   }
 
   private _jobDialog(hass: Hass, planner: Planner | undefined) {
@@ -487,17 +379,6 @@ export class MovaVacuumCard extends LitElement {
     const inside =
       ev.clientX >= box.left && ev.clientX <= box.right && ev.clientY >= box.top && ev.clientY <= box.bottom;
     if (!inside && ev.target === dialog) this._dialog = undefined;
-  }
-
-  private _openDevice(): void {
-    const device = this.hass?.entities?.[this._config!.entity]?.device_id;
-    if (device) this._navigate(`/config/devices/device/${device}`);
-  }
-
-  private _navigate(path: string): void {
-    this._dialog = undefined;
-    history.pushState(null, "", path);
-    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 
   /** Fehler des Roboters oder Warnung der Station, mit „Bestätigen“. */
@@ -600,7 +481,7 @@ export class MovaVacuumCard extends LitElement {
   }
 
   private _taskRunning(): boolean {
-    const s = this.hass?.states[this._config!.entity]?.state ?? "";
+    const s = this.hass?.states[this.vacuum]?.state ?? "";
     return RUNNING.has(s) || s === "paused" || s === "returning";
   }
 
@@ -1112,104 +993,29 @@ export class MovaVacuumCard extends LitElement {
             : nothing}
         </div>`;
       })}
-      <div class="version">MOVA Vacuum Card ${VERSION}</div>
+      <div class="version">MOVA ${VERSION}</div>
     </details>`;
   }
 
   static styles = [
-    dialogStyles,
+    baseStyles,
+    headerStyles,
     jobStyles,
     css`
     :host {
-      --mvc-accent: var(--primary-color, #03a9f4);
-      --mvc-radius: var(--ha-card-border-radius, 16px);
-      --mvc-surface: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
-      --mvc-on-accent: var(--text-primary-color, #fff);
+      display: block;
+      container-type: inline-size;
     }
-    ha-card {
-      overflow: hidden;
-      padding-bottom: 16px;
-    }
-    button {
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-      border: none;
-      background: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-    button:disabled {
-      cursor: default;
-      opacity: 0.45;
-    }
-    button:focus-visible {
-      outline: 2px solid var(--mvc-accent);
-      outline-offset: 2px;
-    }
-    ha-icon {
-      --mdc-icon-size: 18px;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 16px 8px;
-    }
-    .title {
-      flex: 1;
-      min-width: 0;
-    }
-    .name {
-      font-size: 1.15rem;
-      font-weight: 600;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--secondary-text-color);
-      font-size: 0.9rem;
-      margin-top: 2px;
-    }
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--disabled-text-color, #9e9e9e);
-      flex: none;
-    }
-    .dot.active {
-      background: var(--mvc-accent);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--mvc-accent) 25%, transparent);
-    }
-    .dot.ok {
-      background: var(--success-color, #43a047);
-    }
-    .dot.warn {
-      background: var(--warning-color, #ffa000);
-    }
-    .dot.error {
-      background: var(--error-color, #db4437);
-    }
-    .state-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .battery {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      margin-left: 4px;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .battery ha-icon {
-      --mdc-icon-size: 18px;
-      color: var(--success-color, #43a047);
+    @container (min-width: 720px) {
+      :host([mode="seite"]) .layout {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+        gap: 8px;
+        align-items: start;
+      }
+      :host([mode="seite"]) .col-side {
+        padding-top: 8px;
+      }
     }
     .problem {
       display: flex;
@@ -1594,36 +1400,6 @@ export class MovaVacuumCard extends LitElement {
       font-size: 0.75rem;
       opacity: 0.7;
     }
-    .tools {
-      display: flex;
-      gap: 4px;
-    }
-    button.tool {
-      position: relative;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 50%;
-      background: var(--mvc-surface);
-    }
-    button.tool ha-icon {
-      --mdc-icon-size: 20px;
-    }
-    button.tool .badge {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      border: 2px solid var(--card-background-color, #fff);
-      background: var(--warning-color, #ffa000);
-    }
-    button.tool .badge.due {
-      background: var(--error-color, #db4437);
-    }
     .segmented.targets {
       margin: 0 16px 8px;
     }
@@ -1710,38 +1486,4 @@ export class MovaVacuumCard extends LitElement {
     }
   `,
   ];
-}
-
-/**
- * Anmelden der Elemente. Die Integration lädt diese Datei früh (add_extra_js_url); das Frontend
- * ersetzt beim Start aber window.customElements (Polyfill für Scoped Registries), und vorher
- * angemeldete Elemente gehen verloren. Deshalb erst anmelden, wenn das Frontend steht
- * (`home-assistant` ist in der aktuellen Registry), und immer in der aktuellen Registry.
- */
-function register(): void {
-  const registry = window.customElements;
-  if (!registry.get("mova-vacuum-card")) registry.define("mova-vacuum-card", class extends MovaVacuumCard {});
-  if (!registry.get("mova-vacuum-card-editor")) {
-    registry.define("mova-vacuum-card-editor", class extends MovaVacuumCardEditor {});
-  }
-}
-
-function whenFrontendReady(done: () => void, waited = 0): void {
-  if (window.customElements.get("home-assistant") || waited >= 30000) done();
-  else setTimeout(() => whenFrontendReady(done, waited + 100), 100);
-}
-
-const w = window as unknown as { customCards?: { type: string }[]; __movaVacuumCard?: boolean };
-if (!w.__movaVacuumCard) {
-  w.__movaVacuumCard = true;
-  whenFrontendReady(register);
-  w.customCards = w.customCards ?? [];
-  w.customCards.push({
-    type: "mova-vacuum-card",
-    name: "MOVA Vacuum Card",
-    description: "Steuerung, Karte, Wartung und Station für MOVA-Roboter – auf Basis des Add-ons MOVA Local von JustAnotherPU",
-    preview: false,
-    documentationURL: "https://github.com/hubelbubel/ha-mova-vacuum-card",
-  } as { type: string });
-  console.info(`%c MOVA Vacuum Card ${VERSION} `, "background:#2a78d6;color:#fff;border-radius:4px");
 }

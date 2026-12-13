@@ -37,7 +37,7 @@ jobs:
       - run: npm test
       - run: npm run build
       - name: Gebaute Karte ist eingecheckt und aktuell
-        run: git diff --exit-code -- ../custom_components/mova_vacuum_card/frontend/
+        run: git diff --exit-code -- ../custom_components/mova/frontend/
 
   hassfest:
     name: Hassfest (Home-Assistant-Vorgaben)

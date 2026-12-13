@@ -2,37 +2,33 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect robot",
-        "description": "One entry per robot. Add the card to a dashboard afterwards.\n\nControl and data come from the [MOVA Local]({addon_url}) add-on by JustAnotherPU.",
+        "title": "Connect MOVA Local",
+        "description": "One entry for the [MOVA Local]({addon_url}) add-on by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\nFound: **{roboter}**\n\nAfterwards there is the “MOVA” sidebar; add the card to a dashboard yourself.",
         "data": {
-          "vacuum": "Vacuum",
           "url": "Add-on API address"
         },
         "data_description": {
-          "vacuum": "Vacuum entity created by the MOVA Local add-on over MQTT (for example vacuum.mova_e40_ultra).",
-          "url": "Address of this robot's add-on instance, default http://127.0.0.1:8099 (option web_port). “demo” returns sample values."
+          "url": "Address of the add-on as seen from Home Assistant, default http://127.0.0.1:8099 (option web_port). Needed for room settings in a later version. “demo” returns sample values."
         }
       },
       "reconfigure": {
-        "title": "Change connection",
+        "title": "Change address",
+        "description": "Found: **{roboter}**",
         "data": {
-          "vacuum": "Vacuum",
           "url": "Add-on API address"
         },
         "data_description": {
-          "vacuum": "Vacuum entity created by the MOVA Local add-on over MQTT (for example vacuum.mova_e40_ultra).",
-          "url": "Address of this robot's add-on instance, default http://127.0.0.1:8099 (option web_port). “demo” returns sample values."
+          "url": "Address of the add-on as seen from Home Assistant, default http://127.0.0.1:8099 (option web_port). Needed for room settings in a later version. “demo” returns sample values."
         }
       }
     },
     "error": {
       "cannot_connect": "The add-on does not answer at this address.",
-      "vacuum_missing": "This entity does not exist."
+      "no_robots": "No MOVA Local robot found. Is the add-on running, and is MQTT set up?"
     },
     "abort": {
-      "already_configured": "This robot is already connected.",
-      "reconfigure_successful": "The connection was changed.",
-      "unique_id_mismatch": "This is a different vacuum than before."
+      "single_instance_allowed": "MOVA is already set up; all robots of the add-on belong to this entry.",
+      "reconfigure_successful": "The address was changed."
     }
   },
   "options": {
@@ -51,17 +47,7 @@
       }
     }
   },
-  "device": {
-    "verbindung": {
-      "name": "Add-on connection {name}"
-    }
-  },
   "entity": {
-    "binary_sensor": {
-      "roboter_online": {
-        "name": "Robot connected"
-      }
-    },
     "sensor": {
       "favoriten": {
         "name": "Favourites"
@@ -72,11 +58,8 @@
     }
   },
   "exceptions": {
-    "read_failed": {
-      "message": "Add-on not reachable: {error}"
-    },
     "sauger_unbekannt": {
-      "message": "No robot is set up in MOVA Vacuum Card for {sauger}."
+      "message": "{sauger} is not a MOVA Local robot."
     },
     "sauger_beschaeftigt": {
       "message": "The robot is busy right now ({state})."
@@ -185,6 +168,19 @@
     },
     "beschreibung_raum": {
       "message": "1 room"
+    }
+  },
+  "issues": {
+    "alte_integration": {
+      "title": "Remove “MOVA Vacuum Card”",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "Remove “MOVA Vacuum Card”",
+            "description": "“MOVA” replaces “MOVA Vacuum Card”. Favourites, scheduled runs and the archive have already been taken over; dashboards with the old card keep working.\n\nSubmit removes the {anzahl} old entries and the old sidebar. Restart Home Assistant afterwards. You can delete the folder custom_components/mova_vacuum_card later."
+          }
+        }
+      }
     }
   },
   "selector": {

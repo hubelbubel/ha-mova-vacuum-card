@@ -6,11 +6,12 @@ import { lang } from "./i18n";
 const UI = {
   de: {
     menu: "Menü",
-    tab_parts: "Verbrauchsteile",
+    tab_control: "Steuerung",
+    tab_care: "Pflege",
     tab_settings: "Einstellungen",
     tab_stats: "Statistik",
-    no_robot: "Kein Roboter gefunden. Die Seitenleiste zeigt Roboter, die mit der Integration MOVA Vacuum Card eingerichtet sind.",
-    not_configured: "Dieser Roboter ist nicht in der Integration eingerichtet: kein Archiv, keine Schätzung.",
+    no_robot: "Kein Roboter gefunden. Die Seitenleiste zeigt die Roboter des Add-ons MOVA Local.",
+    not_configured: "Die Integration MOVA kennt diesen Roboter nicht: keine Favoriten, kein Archiv, keine Schätzung. Ist sie eingerichtet?",
     station: "Station",
     parts: "Teile",
     summary_due: "{count} fällig",
@@ -50,14 +51,16 @@ const UI = {
     archive_count: "{count} Reinigungen gesammelt, die älteste vom {date}.",
     archive_empty: "Das Archiv ist noch leer. Es sammelt ab jetzt jede Reinigung, auch über die 20 des Add-ons hinaus.",
     archive_next: "Auswertungen nach Wochen, Räumen und Uhrzeit folgen in einer der nächsten Versionen.",
+    station_actions: "Station bedienen",
   },
   en: {
     menu: "Menu",
-    tab_parts: "Consumables",
+    tab_control: "Control",
+    tab_care: "Care",
     tab_settings: "Settings",
     tab_stats: "Statistics",
-    no_robot: "No robot found. The sidebar shows robots set up with the MOVA Vacuum Card integration.",
-    not_configured: "This robot is not set up in the integration: no archive, no estimate.",
+    no_robot: "No robot found. The sidebar shows the robots of the MOVA Local add-on.",
+    not_configured: "The MOVA integration does not know this robot: no favourites, no archive, no estimate. Is it set up?",
     station: "Station",
     parts: "Parts",
     summary_due: "{count} due",
@@ -97,6 +100,7 @@ const UI = {
     archive_count: "{count} cleanings collected, the oldest from {date}.",
     archive_empty: "The archive is still empty. From now on it collects every cleaning, beyond the add-on's 20.",
     archive_next: "Charts by week, room and time of day follow in one of the next versions.",
+    station_actions: "Operate the station",
   },
 } as const;
 

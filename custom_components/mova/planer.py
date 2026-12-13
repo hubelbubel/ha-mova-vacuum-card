@@ -1,7 +1,7 @@
 """Favoriten und geplante Läufe eines Roboters: speichern, zeitlich auslösen, ausführen.
 
-Gespeichert wird im Speicher von Home Assistant (`.storage/mova_vacuum_card.<Eintrag>`), damit
-geplante Läufe einen Neustart überstehen. Ausgeführt wird über die Entitäten des Add-ons: erst
+Gespeichert wird im Speicher von Home Assistant (`.storage/mova.<did>`), damit geplante Läufe
+einen Neustart überstehen. Ausgeführt wird über die Entitäten des Add-ons: erst
 die Einstellungen setzen, dann den Befehl an den Sauger.
 """
 
@@ -22,7 +22,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import regeln
-from .const import DOMAIN
+from .const import ALT_DOMAIN, DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -44,12 +44,14 @@ def fehler(key: str, **placeholders: str) -> ServiceValidationError:
 
 
 class Planer:
-    """Favoriten und Pläne eines Eintrags (eines Saugers)."""
+    """Favoriten und Pläne eines Roboters."""
 
-    def __init__(self, hass: HomeAssistant, entry_id: str, vacuum: str) -> None:
+    def __init__(self, hass: HomeAssistant, did: str, vacuum: str, alt: str | None = None) -> None:
+        """`alt`: Eintrag der Vorgänger-Integration, aus dem beim ersten Start übernommen wird."""
         self.hass = hass
         self.vacuum = vacuum
-        self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry_id}")
+        self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.{did}")
+        self._alt = alt
         self.favoriten: list[dict[str, Any]] = []
         self.plaene: list[dict[str, Any]] = []
         self._timer: dict[str, CALLBACK_TYPE] = {}
@@ -60,7 +62,15 @@ class Planer:
 
     async def async_laden(self, melden: Melder | None = None) -> None:
         self._melden = melden
-        daten = await self._store.async_load() or {}
+        daten = await self._store.async_load()
+        if daten is None and self._alt:
+            alt: Store[dict[str, Any]] = Store(
+                self.hass, STORE_VERSION, f"{ALT_DOMAIN}.{self._alt}"
+            )
+            daten = await alt.async_load()
+            if daten:
+                _LOGGER.info("Favoriten und Pläne aus MOVA Vacuum Card übernommen")
+        daten = daten or {}
         self.favoriten = list(daten.get("favoriten", []))
         self.plaene = list(daten.get("plaene", []))
         jetzt = dt_util.utcnow()

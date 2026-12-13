@@ -1,5 +1,5 @@
 {
-  "domain": "mova_vacuum_card",
+  "domain": "mova",
   "simulator": [
     "dev/simulator.py"
   ],
@@ -20,11 +20,13 @@
       ]
     },
     {
-      "domain": "mova_vacuum_card",
-      "wait_for": "vacuum.mova_e40_ultra",
+      "domain": "mova",
+      "wait_for": [
+        "vacuum.mova_e40_ultra",
+        "vacuum.mova_e30_ultra"
+      ],
       "steps": [
         {
-          "vacuum": "vacuum.mova_e40_ultra",
           "url": "http://127.0.0.1:8099"
         }
       ],
@@ -40,16 +42,6 @@
           "plan"
         ]
       }
-    },
-    {
-      "domain": "mova_vacuum_card",
-      "wait_for": "vacuum.mova_e30_ultra",
-      "steps": [
-        {
-          "vacuum": "vacuum.mova_e30_ultra",
-          "url": "http://127.0.0.1:8099"
-        }
-      ]
     }
   ],
   "dashboard": {
@@ -62,12 +54,13 @@
         "type": "masonry",
         "cards": [
           {
-            "type": "custom:mova-vacuum-card",
+            "type": "custom:mova-card",
             "entity": "vacuum.mova_e40_ultra"
           },
           {
-            "type": "custom:mova-vacuum-card",
-            "entity": "vacuum.mova_e30_ultra"
+            "type": "custom:mova-card",
+            "entity": "vacuum.mova_e30_ultra",
+            "ansicht": "kompakt"
           }
         ]
       }
@@ -109,9 +102,9 @@
         844
       ],
       "click": [
-        "mova-vacuum-card .room-chip[data-room='2']",
-        "mova-vacuum-card svg.overlay",
-        "mova-vacuum-card [data-key='repeats'] button:nth-child(2)"
+        "mova-card .room-chip[data-room='2']",
+        "mova-card svg.overlay",
+        "mova-card [data-key='repeats'] button:nth-child(2)"
       ]
     },
     {
@@ -122,8 +115,8 @@
         844
       ],
       "click": [
-        "mova-vacuum-card [data-target='zones']",
-        "mova-vacuum-card svg.overlay"
+        "mova-card [data-target='zones']",
+        "mova-card svg.overlay"
       ]
     },
     {
@@ -134,8 +127,8 @@
         844
       ],
       "click": [
-        "mova-vacuum-card [data-target='point']",
-        "mova-vacuum-card svg.overlay"
+        "mova-card [data-target='point']",
+        "mova-card svg.overlay"
       ]
     },
     {
@@ -146,7 +139,7 @@
         844
       ],
       "click": [
-        "mova-vacuum-card .fav-chip >> nth=0"
+        "mova-card .fav-chip >> nth=0"
       ]
     },
     {
@@ -157,9 +150,9 @@
         844
       ],
       "click": [
-        "mova-vacuum-card .room-chip[data-room='2']",
-        "mova-vacuum-card .room-chip[data-room='3']",
-        "mova-vacuum-card [data-action='add-favorite']"
+        "mova-card .room-chip[data-room='2']",
+        "mova-card .room-chip[data-room='3']",
+        "mova-card [data-action='add-favorite']"
       ]
     },
     {
@@ -170,8 +163,8 @@
         844
       ],
       "click": [
-        "mova-vacuum-card .room-chip[data-room='6']",
-        "mova-vacuum-card [data-action='plan']"
+        "mova-card .room-chip[data-room='6']",
+        "mova-card [data-action='plan']"
       ]
     },
     {
@@ -182,8 +175,8 @@
         1180
       ],
       "click": [
-        "mova-vacuum-card .room-chip[data-room='6']",
-        "mova-vacuum-card [data-action='plan']"
+        "mova-card .room-chip[data-room='6']",
+        "mova-card [data-action='plan']"
       ]
     },
     {
@@ -193,39 +186,83 @@
         390,
         844
       ],
-      "scroll": "mova-vacuum-card .plans"
+      "scroll": "mova-card .plans"
     },
     {
-      "name": "handy-seitenleiste-teile",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
-      "size": [
-        390,
-        844
-      ]
-    },
-    {
-      "name": "handy-seitenleiste-teile-2",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "name": "handy-kompakt",
+      "path": "/mova-sauger/sauger",
       "size": [
         390,
         844
       ],
-      "scroll": "mova-vacuum-panel .part[data-part='main_brush']"
+      "scroll": "mova-card >> nth=1"
     },
     {
-      "name": "handy-seitenleiste-zuruecksetzen",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "name": "handy-karte-pflege",
+      "path": "/mova-sauger/sauger",
       "size": [
         390,
         844
       ],
       "click": [
-        "mova-vacuum-panel .part[data-part='filter'] .reset"
+        "mova-card button.tool[data-tab='pflege']"
       ]
     },
     {
-      "name": "tablet-seitenleiste-teile",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "name": "handy-seitenleiste-steuerung",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "tablet-seitenleiste-steuerung",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "size": [
+        820,
+        1180
+      ]
+    },
+    {
+      "name": "tablet-quer-seitenleiste-steuerung",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "size": [
+        1180,
+        820
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-pflege",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-pflege-2",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "size": [
+        390,
+        844
+      ],
+      "scroll": "mova-panel .part[data-part='main_brush']"
+    },
+    {
+      "name": "handy-seitenleiste-zuruecksetzen",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-panel .part[data-part='filter'] .reset"
+      ]
+    },
+    {
+      "name": "tablet-seitenleiste-pflege",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
       "size": [
         820,
         1180
@@ -233,7 +270,7 @@
     },
     {
       "name": "handy-seitenleiste-einstellungen",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         390,
         844
@@ -241,16 +278,16 @@
     },
     {
       "name": "handy-seitenleiste-nicht-stoeren",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         390,
         844
       ],
-      "scroll": "mova-vacuum-panel [data-group='akku']"
+      "scroll": "mova-panel [data-group='akku']"
     },
     {
       "name": "tablet-seitenleiste-einstellungen",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         820,
         1180
@@ -258,7 +295,7 @@
     },
     {
       "name": "handy-seitenleiste-e30",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e30_ultra&tab=teile",
+      "path": "/mova?sauger=vacuum.mova_e30_ultra&tab=pflege",
       "size": [
         390,
         844
@@ -266,15 +303,26 @@
     },
     {
       "name": "handy-seitenleiste-statistik",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         390,
         844
+      ],
+      "click": [
+        "mova-panel .chart .bar[data-run='17'] .hit"
+      ]
+    },
+    {
+      "name": "tablet-seitenleiste-statistik",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "size": [
+        820,
+        1180
       ]
     },
     {
       "name": "handy-seitenleiste-dunkel",
-      "path": "/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [
         390,
         844
@@ -300,97 +348,6 @@
       "wait_ms": 12000
     },
     {
-      "name": "handy-wartung",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        390,
-        844
-      ],
-      "click": [
-        "mova-vacuum-card button[data-dialog='maintenance']"
-      ]
-    },
-    {
-      "name": "handy-wartung-seitenleiste",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        390,
-        844
-      ],
-      "click": [
-        "mova-vacuum-card button[data-dialog='maintenance']"
-      ],
-      "scroll": "mova-vacuum-card .panel-link"
-    },
-    {
-      "name": "handy-wartung-e30",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        390,
-        844
-      ],
-      "click": [
-        "mova-vacuum-card >> nth=1 >> button[data-dialog='maintenance']"
-      ]
-    },
-    {
-      "name": "handy-station",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        390,
-        844
-      ],
-      "click": [
-        "mova-vacuum-card >> nth=1 >> button[data-dialog='station']"
-      ]
-    },
-    {
-      "name": "tablet-station",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        820,
-        1180
-      ],
-      "click": [
-        "mova-vacuum-card button[data-dialog='station']"
-      ]
-    },
-    {
-      "name": "handy-statistik",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        390,
-        844
-      ],
-      "click": [
-        "mova-vacuum-card button[data-dialog='statistics']",
-        "mova-vacuum-card .chart .bar[data-run='17'] .hit"
-      ]
-    },
-    {
-      "name": "tablet-statistik",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        820,
-        1180
-      ],
-      "click": [
-        "mova-vacuum-card button[data-dialog='statistics']"
-      ]
-    },
-    {
-      "name": "handy-statistik-dunkel",
-      "path": "/mova-sauger/sauger",
-      "size": [
-        390,
-        844
-      ],
-      "dark": true,
-      "click": [
-        "mova-vacuum-card button[data-dialog='statistics']"
-      ]
-    },
-    {
       "name": "handy-raumweise",
       "path": "/mova-sauger/sauger",
       "size": [
@@ -410,44 +367,42 @@
     },
     {
       "name": "handy-einrichtung",
-      "path": "/config/integrations/integration/mova_vacuum_card",
+      "path": "/config/integrations/integration/mova",
       "size": [
         390,
         844
       ]
     },
     {
-      "name": "handy-einrichten-dialog",
-      "path": "/config/integrations/dashboard/add?domain=mova_vacuum_card",
+      "name": "handy-geraet",
+      "path": "/config/devices/dashboard",
       "size": [
         390,
         844
       ],
-      "wait_ms": 8000,
+      "wait_ms": 6000,
       "click": [
-        "text=OK"
+        "text=MOVA E40 Ultra >> nth=0"
       ]
     },
     {
-      "name": "handy-benachrichtigungen",
-      "path": "/config/integrations/integration/mova_vacuum_card",
+      "name": "handy-geraet-2",
+      "path": "/config/devices/dashboard",
       "size": [
         390,
         844
       ],
-      "wait_ms": 8000,
-      "tap": [
-        [
-          297,
-          613
-        ]
-      ]
+      "wait_ms": 6000,
+      "click": [
+        "text=MOVA E40 Ultra >> nth=0"
+      ],
+      "scroll": "text=Favoriten"
     }
   ],
   "configuration": "notify:\n",
   "calls": [
     [
-      "mova_vacuum_card",
+      "mova",
       "favorit_speichern",
       {
         "sauger": "vacuum.mova_e40_ultra",
@@ -467,7 +422,7 @@
       }
     ],
     [
-      "mova_vacuum_card",
+      "mova",
       "favorit_speichern",
       {
         "sauger": "vacuum.mova_e40_ultra",
@@ -489,7 +444,7 @@
       }
     ],
     [
-      "mova_vacuum_card",
+      "mova",
       "planen",
       {
         "sauger": "vacuum.mova_e40_ultra",
@@ -509,7 +464,7 @@
       }
     ],
     [
-      "mova_vacuum_card",
+      "mova",
       "planen",
       {
         "sauger": "vacuum.mova_e40_ultra",

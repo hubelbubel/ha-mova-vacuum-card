@@ -2,37 +2,33 @@
   "config": {
     "step": {
       "user": {
-        "title": "Roboter verbinden",
-        "description": "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.\n\nSteuerung und Daten kommen vom Add-on [MOVA Local]({addon_url}) von JustAnotherPU.",
+        "title": "MOVA Local verbinden",
+        "description": "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA“; die Karte fügst du im Dashboard hinzu.",
         "data": {
-          "vacuum": "Sauger",
           "url": "Adresse der Add-on-API"
         },
         "data_description": {
-          "vacuum": "Sauger-Entität, die das Add-on MOVA Local über MQTT anlegt (etwa vacuum.mova_e40_ultra).",
-          "url": "Adresse der Add-on-Instanz dieses Roboters, Standard http://127.0.0.1:8099 (Option web_port). „demo“ liefert Beispielwerte."
+          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für Raumeinstellungen in einer späteren Version. „demo“ liefert Beispielwerte."
         }
       },
       "reconfigure": {
-        "title": "Verbindung ändern",
+        "title": "Adresse ändern",
+        "description": "Gefunden: **{roboter}**",
         "data": {
-          "vacuum": "Sauger",
           "url": "Adresse der Add-on-API"
         },
         "data_description": {
-          "vacuum": "Sauger-Entität, die das Add-on MOVA Local über MQTT anlegt (etwa vacuum.mova_e40_ultra).",
-          "url": "Adresse der Add-on-Instanz dieses Roboters, Standard http://127.0.0.1:8099 (Option web_port). „demo“ liefert Beispielwerte."
+          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für Raumeinstellungen in einer späteren Version. „demo“ liefert Beispielwerte."
         }
       }
     },
     "error": {
       "cannot_connect": "Das Add-on antwortet unter dieser Adresse nicht.",
-      "vacuum_missing": "Diese Entität gibt es nicht."
+      "no_robots": "Kein Roboter von MOVA Local gefunden. Läuft das Add-on, und ist MQTT eingerichtet?"
     },
     "abort": {
-      "already_configured": "Dieser Roboter ist schon verbunden.",
-      "reconfigure_successful": "Die Verbindung wurde geändert.",
-      "unique_id_mismatch": "Das ist ein anderer Sauger als bisher."
+      "single_instance_allowed": "MOVA ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
+      "reconfigure_successful": "Die Adresse wurde geändert."
     }
   },
   "options": {
@@ -51,17 +47,7 @@
       }
     }
   },
-  "device": {
-    "verbindung": {
-      "name": "Add-on-Verbindung {name}"
-    }
-  },
   "entity": {
-    "binary_sensor": {
-      "roboter_online": {
-        "name": "Roboter verbunden"
-      }
-    },
     "sensor": {
       "favoriten": {
         "name": "Favoriten"
@@ -72,11 +58,8 @@
     }
   },
   "exceptions": {
-    "read_failed": {
-      "message": "Add-on nicht erreichbar: {error}"
-    },
     "sauger_unbekannt": {
-      "message": "Für {sauger} ist kein Roboter in MOVA Vacuum Card eingerichtet."
+      "message": "{sauger} ist kein Roboter von MOVA Local."
     },
     "sauger_beschaeftigt": {
       "message": "Der Roboter ist gerade beschäftigt ({state})."
@@ -185,6 +168,19 @@
     },
     "beschreibung_raum": {
       "message": "1 Raum"
+    }
+  },
+  "issues": {
+    "alte_integration": {
+      "title": "„MOVA Vacuum Card“ entfernen",
+      "fix_flow": {
+        "step": {
+          "confirm": {
+            "title": "„MOVA Vacuum Card“ entfernen",
+            "description": "„MOVA“ ersetzt „MOVA Vacuum Card“. Favoriten, geplante Läufe und das Archiv sind schon übernommen, Dashboards mit der alten Karte laufen weiter.\n\nMit „Absenden“ werden die {anzahl} alten Einträge entfernt, die alte Seitenleiste verschwindet. Danach Home Assistant neu starten. Den Ordner custom_components/mova_vacuum_card kannst du später löschen."
+          }
+        }
+      }
     }
   },
   "selector": {

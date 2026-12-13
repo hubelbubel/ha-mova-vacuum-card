@@ -4,7 +4,7 @@ Das Add-on hält im Verlauf nur die letzten Reinigungen und sagt nicht, welche R
 wurden. Die Integration übernimmt deshalb jeden neuen Eintrag ins eigene Archiv und hängt die
 Räume an, die die Karte während der Reinigung als erledigt gemeldet hat. Wird ein Verbrauchsteil
 zurückgesetzt, merkt sie sich das Datum. Die Seitenleiste liest alles über
-`mova_vacuum_card/archiv`.
+`mova/archiv`.
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from . import regeln
-from .const import DOMAIN
+from .const import ALT_DOMAIN, DOMAIN
 from .planer import Planer
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,14 +33,16 @@ SPEICHERN_NACH = 10.0
 
 
 class Archiv:
-    """Läufe, Raumnamen und Teilewechsel eines Eintrags."""
+    """Läufe, Raumnamen und Teilewechsel eines Roboters."""
 
-    def __init__(self, hass: HomeAssistant, entry_id: str, planer: Planer) -> None:
+    def __init__(
+        self, hass: HomeAssistant, did: str, planer: Planer, alt: str | None = None
+    ) -> None:
+        """`alt`: Eintrag der Vorgänger-Integration, aus dem beim ersten Start übernommen wird."""
         self.hass = hass
         self.planer = planer
-        self._store: Store[dict[str, Any]] = Store(
-            hass, STORE_VERSION, f"{DOMAIN}.{entry_id}.archiv"
-        )
+        self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.{did}.archiv")
+        self._alt = alt
         self.laeufe: list[dict[str, Any]] = []
         self.wechsel: dict[str, list[str]] = {}
         self.raumnamen: dict[str, str] = {}
@@ -56,7 +58,15 @@ class Archiv:
         return {"laeufe": self.laeufe, "wechsel": self.wechsel, "raumnamen": self.raumnamen}
 
     async def async_laden(self) -> None:
-        daten = await self._store.async_load() or {}
+        daten = await self._store.async_load()
+        if daten is None and self._alt:
+            alt: Store[dict[str, Any]] = Store(
+                self.hass, STORE_VERSION, f"{ALT_DOMAIN}.{self._alt}.archiv"
+            )
+            daten = await alt.async_load()
+            if daten:
+                _LOGGER.info("Archiv aus MOVA Vacuum Card übernommen")
+        daten = daten or {}
         self.laeufe = list(daten.get("laeufe", []))
         self.wechsel = {k: list(v) for k, v in daten.get("wechsel", {}).items()}
         self.raumnamen = dict(daten.get("raumnamen", {}))

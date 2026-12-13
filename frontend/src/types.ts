@@ -4,6 +4,8 @@ export interface CardConfig {
   entity: string;
   /** Anzeigename; ohne Angabe der Name des Saugers. */
   name?: string;
+  /** „voll“ (Standard) mit Karte der Wohnung, „kompakt“ mit Status, Start und Favoriten. */
+  ansicht?: "voll" | "kompakt";
 }
 
 export interface Room {

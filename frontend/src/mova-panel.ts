@@ -1,8 +1,9 @@
 /**
- * Seitenleiste „MOVA“: Verbrauchsteile mit Zeichnung und Schätzung, Geräteeinstellungen (auch
- * „Nicht stören“) und Statistik. Eigene Datei, damit die Karte nicht langsamer lädt.
+ * Seitenleiste „MOVA“, Ersatz für die App: Steuerung (derselbe Baustein wie die Karte), Pflege
+ * (Station und Verbrauchsteile mit Zeichnung und Schätzung), Geräteeinstellungen (auch „Nicht
+ * stören“) und Statistik.
  *
- * Adresse: /mova-vacuum?sauger=vacuum.x&tab=teile|einstellungen|statistik
+ * Adresse: /mova?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik
  */
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -16,12 +17,13 @@ import {
   type Archive,
   type Consumable,
 } from "./consumables";
-import { lookup, objectId, robotList, type RobotEntry } from "./entities";
+import { lookup, objectId, resolve, robotList, type RobotEntry } from "./entities";
 import { UNAVAILABLE, numberOf, stateOf, type Hass, type HassEntity } from "./hass";
 import { humanize, lang, partLabel, stationLabel, t, type UiKey } from "./i18n";
 import { illustration } from "./illustrations";
 import { PARTS, stationProblem } from "./maintenance";
 import { careLabel, doneLabel, lastLabel, pt, tipOf } from "./panel-i18n";
+import { PANEL_PATH, panelPath, tabFrom, type Tab } from "./panel-route";
 import {
   GROUP_ICONS,
   GROUP_ORDER,
@@ -32,12 +34,13 @@ import {
   type SettingEntity,
   type SettingGroup,
 } from "./settings-catalog";
-import { duration, runs } from "./stats";
+import { runs } from "./stats";
+import { statsStyles, statsView } from "./stats-view";
 import { VERSION } from "./version";
 
-export type Tab = "teile" | "einstellungen" | "statistik";
-const TABS: readonly [Tab, string, "tab_parts" | "tab_settings" | "tab_stats"][] = [
-  ["teile", "mdi:wrench-outline", "tab_parts"],
+const TABS: readonly [Tab, string, "tab_control" | "tab_care" | "tab_settings" | "tab_stats"][] = [
+  ["steuerung", "mdi:robot-vacuum", "tab_control"],
+  ["pflege", "mdi:wrench-outline", "tab_care"],
   ["einstellungen", "mdi:tune-variant", "tab_settings"],
   ["statistik", "mdi:chart-bar", "tab_stats"],
 ];
@@ -48,18 +51,20 @@ function locale(hass: Hass): string {
   return lang(hass) === "de" ? "de-DE" : "en-GB";
 }
 
-export class MovaVacuumPanel extends LitElement {
+export class MovaPanel extends LitElement {
   @property({ attribute: false }) hass?: Hass;
   @property({ type: Boolean, reflect: true }) narrow = false;
   @property({ attribute: false }) route?: unknown;
   @property({ attribute: false }) panel?: unknown;
 
   @state() private _vacuum?: string;
-  @state() private _tab: Tab = "teile";
+  @state() private _tab: Tab = "steuerung";
   @state() private _archive?: Archive;
   @state() private _archiveFor?: string;
   /** Teil, dessen Zurücksetzen bestätigt werden soll. */
   @state() private _confirm?: string;
+  /** Im Diagramm der Statistik angetippte Reinigung. */
+  @state() private _selectedRun?: number;
   /** Werte der Schieberegler, solange sie gezogen werden. */
   @state() private _draft: Record<string, number> = {};
 
@@ -86,7 +91,7 @@ export class MovaVacuumPanel extends LitElement {
 
   /** Roboter und Reiter aus der Adresse, sonst wie zuletzt gewählt. */
   private _readLocation(): void {
-    if (!location.pathname.startsWith("/mova-vacuum")) return;
+    if (location.pathname !== PANEL_PATH && !location.pathname.startsWith(`${PANEL_PATH}/`)) return;
     const params = new URLSearchParams(location.search);
     let saved: { sauger?: string; tab?: Tab } = {};
     try {
@@ -94,8 +99,8 @@ export class MovaVacuumPanel extends LitElement {
     } catch {
       saved = {};
     }
-    const tab = (params.get("tab") ?? saved.tab) as Tab | null;
-    if (tab && TABS.some(([k]) => k === tab)) this._tab = tab;
+    const tab = tabFrom(params.get("tab") ?? saved.tab);
+    if (tab) this._tab = tab;
     const vacuum = params.get("sauger") ?? saved.sauger;
     if (vacuum) this._vacuum = vacuum;
   }
@@ -104,15 +109,13 @@ export class MovaVacuumPanel extends LitElement {
     this._vacuum = vacuum;
     this._tab = tab;
     this._confirm = undefined;
+    this._selectedRun = undefined;
     try {
       localStorage.setItem(STORAGE, JSON.stringify({ sauger: vacuum, tab }));
     } catch {
       // Ohne Speicher (privater Modus) geht es auch.
     }
-    const params = new URLSearchParams();
-    if (vacuum) params.set("sauger", vacuum);
-    params.set("tab", tab);
-    history.replaceState(history.state, "", `${location.pathname}?${params}`);
+    history.replaceState(history.state, "", panelPath(vacuum, tab));
   }
 
   private _current(hass: Hass): { robots: RobotEntry[]; robot?: RobotEntry } {
@@ -145,7 +148,7 @@ export class MovaVacuumPanel extends LitElement {
   private async _loadArchive(vacuum: string): Promise<void> {
     if (!this.hass?.callWS) return;
     try {
-      const archive = await this.hass.callWS<Archive>({ type: "mova_vacuum_card/archiv", sauger: vacuum });
+      const archive = await this.hass.callWS<Archive>({ type: "mova/archiv", sauger: vacuum });
       if (this._current(this.hass).robot?.vacuum !== vacuum) return;
       this._archive = archive;
       this._archiveFor = vacuum;
@@ -212,11 +215,12 @@ export class MovaVacuumPanel extends LitElement {
                 )}
               </div>
               ${robot.configured ? nothing : html`<div class="note"><ha-icon icon="mdi:information-outline"></ha-icon>${pt(hass, "not_configured")}</div>`}
-              ${this._tab === "teile" ? this._partsTab(hass, robot) : nothing}
+              ${this._tab === "steuerung" ? this._controlTab(hass, robot) : nothing}
+              ${this._tab === "pflege" ? this._partsTab(hass, robot) : nothing}
               ${this._tab === "einstellungen" ? this._settingsTab(hass, robot) : nothing}
               ${this._tab === "statistik" ? this._statsTab(hass, robot) : nothing}`
           : html`<div class="empty"><ha-icon icon="mdi:robot-vacuum-off"></ha-icon><p>${pt(hass, "no_robot")}</p></div>`}
-        <div class="version">MOVA Vacuum Card ${VERSION}</div>
+        <div class="version">MOVA ${VERSION}</div>
       </div>
     `;
   }
@@ -239,7 +243,15 @@ export class MovaVacuumPanel extends LitElement {
     </div>`;
   }
 
-  // Verbrauchsteile
+  // Steuerung: derselbe Baustein wie die Karte, breit mit Karte links
+
+  private _controlTab(hass: Hass, robot: RobotEntry) {
+    return html`<div class="surface steuerung">
+      <mova-control .hass=${hass} .vacuum=${robot.vacuum} mode="seite"></mova-control>
+    </div>`;
+  }
+
+  // Pflege: Station und Verbrauchsteile
 
   private _partsTab(hass: Hass, robot: RobotEntry) {
     const p = { vacuum: robot.vacuum, prefix: objectId(robot.vacuum) };
@@ -279,6 +291,7 @@ export class MovaVacuumPanel extends LitElement {
               })}
             </div>`
         : nothing}
+      ${this._stationActions(hass, p)}
       <h2 class="section">${pt(hass, "parts")}</h2>
       <div class="parts-grid">${items.map((c) => this._partCard(hass, c))}</div>
       <div class="foot">
@@ -286,6 +299,46 @@ export class MovaVacuumPanel extends LitElement {
         <p>${pt(hass, "tips_note")}</p>
       </div>
     `;
+  }
+
+  /** Mopps waschen, trocknen, absaugen; Restzeit beim Trocknen. */
+  private _stationActions(hass: Hass, p: { vacuum: string; prefix: string }) {
+    const buttons = (
+      [
+        ["self_clean", "mdi:water-sync", "wash"],
+        ["manual_drying", "mdi:weather-windy", "dry"],
+        ["start_auto_empty", "mdi:delete-restore", "empty"],
+      ] as const
+    )
+      .map(([suffix, icon, label]) => [lookup(hass, p, "button", suffix), icon, label] as const)
+      .filter(([id]) => id);
+    const base = stateOf(hass, lookup(hass, p, "sensor", "self_wash_base_status"));
+    const dryingLeft = numberOf(hass, lookup(hass, p, "sensor", "drying_left"));
+    const dryingProgress = numberOf(hass, lookup(hass, p, "sensor", "drying_progress"));
+    if (!buttons.length && !base) return nothing;
+    return html`<div class="station-actions">
+      ${base
+        ? html`<div class="station-base">
+            <span>${t(hass, "self_wash_base_status")}: <b>${stationLabel(hass, base)}</b></span>
+            ${base === "drying" && dryingLeft !== undefined
+              ? html`<span>${t(hass, "drying_now", { minutes: dryingLeft })}</span>
+                  <div class="meter"><div style="width: ${Math.min(100, dryingProgress ?? 0)}%"></div></div>`
+              : nothing}
+          </div>`
+        : nothing}
+      <div class="pills" aria-label=${pt(hass, "station_actions")}>
+        ${buttons.map(
+          ([id, icon, label]) => html`<button
+            class="pill"
+            data-button=${id}
+            ?disabled=${hass.states[id!]?.state === "unavailable"}
+            @click=${() => this._call("button", "press", { entity_id: id })}
+          >
+            <ha-icon icon=${icon}></ha-icon>${t(hass, label)}
+          </button>`,
+        )}
+      </div>
+    </div>`;
   }
 
   private _partCard(hass: Hass, c: Consumable) {
@@ -508,25 +561,19 @@ export class MovaVacuumPanel extends LitElement {
     />`;
   }
 
-  // Statistik (ausführlich folgt; hier Summen und das Archiv)
+  // Statistik (ausführlich folgt; hier Summen, Diagramm, letzte Reinigungen und das Archiv)
 
   private _statsTab(hass: Hass, robot: RobotEntry) {
-    const p = { vacuum: robot.vacuum, prefix: objectId(robot.vacuum) };
     const loc = locale(hass);
-    const count = numberOf(hass, lookup(hass, p, "sensor", "cleaning_count"));
-    const area = numberOf(hass, lookup(hass, p, "sensor", "total_cleaned_area"));
-    const time = numberOf(hass, lookup(hass, p, "sensor", "total_cleaning_time"));
-    const firstRaw = stateOf(hass, lookup(hass, p, "sensor", "first_cleaning_date"));
-    const first = firstRaw && !Number.isNaN(Date.parse(firstRaw)) ? new Date(Date.parse(firstRaw)) : undefined;
     const archive = this._archiveOf(robot.vacuum);
     const oldest = archive?.laeufe.length ? new Date(archive.laeufe[0].start * 1000) : undefined;
-    const tile = (label: string, value: string) =>
-      html`<div class="tile"><div class="tile-value">${value}</div><div class="tile-label">${label}</div></div>`;
-    return html`<div class="tiles">
-        ${count !== undefined ? tile(pt(hass, "stat_count"), count.toLocaleString(loc)) : nothing}
-        ${area !== undefined ? tile(pt(hass, "stat_area"), `${area.toLocaleString(loc)} m²`) : nothing}
-        ${time !== undefined ? tile(pt(hass, "stat_time"), duration(time)) : nothing}
-        ${first ? tile(pt(hass, "stat_since"), first.toLocaleDateString(loc)) : nothing}
+    return html`<div class="surface stats-box">
+        ${statsView({
+          hass,
+          robot: resolve(hass, robot.vacuum),
+          selectedRun: this._selectedRun,
+          selectRun: (i) => (this._selectedRun = i),
+        })}
       </div>
       ${robot.configured
         ? html`<section class="group archive">
@@ -541,7 +588,9 @@ export class MovaVacuumPanel extends LitElement {
         : nothing}`;
   }
 
-  static styles = css`
+  static styles = [
+    statsStyles,
+    css`
     /* Gescrollt wird das Dokument (das Frontend gibt Panels keine feste Höhe); die Kopfzeile klebt oben. */
     :host {
       display: block;
@@ -557,6 +606,9 @@ export class MovaVacuumPanel extends LitElement {
       --mvp-due: var(--error-color, #db4437);
       --mvp-soon: var(--warning-color, #ffa000);
       --mvp-ok: var(--success-color, #43a047);
+      /* Für die Statistik (gemeinsam mit der Karte). */
+      --mvc-accent: var(--primary-color, #03a9f4);
+      --mvc-surface: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
     }
     button {
       font: inherit;
@@ -1122,25 +1174,55 @@ export class MovaVacuumPanel extends LitElement {
       font-variant-numeric: tabular-nums;
       font-weight: 500;
     }
-    .tiles {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-    .tile {
-      padding: 14px;
+    .surface {
       border-radius: var(--mvp-radius);
       border: var(--mvp-border);
       background: var(--mvp-card);
+      overflow: hidden;
     }
-    .tile-value {
-      font-size: 1.4rem;
-      font-weight: 600;
+    .surface.steuerung {
+      padding-bottom: 16px;
     }
-    .tile-label {
+    .stats-box {
+      padding: 4px 16px 16px;
+      margin-bottom: 16px;
+    }
+    .stats-box .chart {
+      max-width: 640px;
+    }
+    .station-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 16px;
+      margin: 12px 0 4px;
+    }
+    .station-base {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 180px;
       color: var(--secondary-text-color);
-      font-size: 0.9rem;
+    }
+    .station-base b {
+      color: var(--primary-text-color);
+      font-weight: 500;
+    }
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button.pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: var(--mvp-border);
+      background: var(--mvp-card);
+      font-weight: 500;
     }
     .archive p {
       margin: 8px 0;
@@ -1152,18 +1234,6 @@ export class MovaVacuumPanel extends LitElement {
       color: var(--secondary-text-color);
       opacity: 0.7;
     }
-  `;
+  `,
+  ];
 }
-
-/** Wie bei der Karte: erst anmelden, wenn das Frontend steht (siehe `mova-vacuum-card.ts`). */
-function register(): void {
-  const registry = window.customElements;
-  if (!registry.get("mova-vacuum-panel")) registry.define("mova-vacuum-panel", class extends MovaVacuumPanel {});
-}
-
-function whenFrontendReady(done: () => void, waited = 0): void {
-  if (window.customElements.get("home-assistant") || waited >= 30000) done();
-  else setTimeout(() => whenFrontendReady(done, waited + 100), 100);
-}
-
-whenFrontendReady(register);

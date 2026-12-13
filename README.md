@@ -1,22 +1,23 @@
-# MOVA Vacuum Card
+# MOVA
 
-Dashboard-Karte für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – eine Karte zum Bedienen (Karte der Wohnung, Reinigungsart, Räume und Zonen, Station, Wartung, Statistik) und die Seitenleiste „MOVA“ zum Einrichten (Verbrauchsteile, Geräteeinstellungen, Nicht stören).
+Integration für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – die Seitenleiste „MOVA“ als App (Steuerung, Pflege, Einstellungen, Statistik) und eine Dashboard-Karte in zwei Größen.
 
 > [!TIP]
-> **Ohne MOVA Local gäbe es diese Karte nicht.** Die ganze Arbeit, die MOVA-Roboter ohne Cloud und ohne App mit Home Assistant sprechen zu lassen – Protokoll, Entitäten, Kartenbild, Befehle für Räume, Zonen und Station –, steckt im Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von [JustAnotherPU](https://github.com/JustAnotherPU). Diese Karte ist nur die Oberfläche darauf. Wenn dir die Karte gefällt, lass dort einen ⭐ da.
+> **Ohne MOVA Local gäbe es diese Integration nicht.** Die ganze Arbeit, die MOVA-Roboter ohne Cloud und ohne App mit Home Assistant sprechen zu lassen – Protokoll, Entitäten, Kartenbild, Befehle für Räume, Zonen und Station –, steckt im Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von [JustAnotherPU](https://github.com/JustAnotherPU). Diese Integration ist nur die Oberfläche darauf. Wenn sie dir gefällt, lass dort einen ⭐ da.
 
 > [!WARNING]
 > **Nutzung auf eigene Gefahr.** Privates, inoffizielles Projekt, nicht verbunden mit MOVA, Dreame oder dem Add-on MOVA Local. Für Probleme, Fehlfunktionen oder Schäden an Geräten, Anlagen, Gebäuden oder anderen Dingen, die durch die Nutzung entstehen, wird keine Haftung und keine Verantwortung übernommen. Es gilt die MIT-Lizenz ohne jede Gewährleistung (siehe `LICENSE`).
 
 ## Was es ist
 
-Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on über MQTT. Die Integration
+Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selbst über MQTT, auch solche, die später dazukommen. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on. Die Integration
 
-- lädt die Karte automatisch im Frontend (keine Ressource von Hand eintragen),
 - bringt die Seitenleiste „MOVA“ mit (für alle Benutzer),
+- lädt die Dashboard-Karte automatisch im Frontend (keine Ressource von Hand eintragen),
+- speichert Favoriten und geplante Läufe und startet sie,
 - sammelt ein Archiv der Reinigungen und Teilewechsel,
-- verbindet je Roboter den Sauger mit der HTTP-API seiner Add-on-Instanz (für Raumeinstellungen in einer späteren Version),
-- meldet als Diagnose, ob der Roboter mit dem Add-on verbunden ist.
+- verschickt auf Wunsch Benachrichtigungen,
+- hängt ihre Entitäten an das Gerät des Roboters, das das Add-on anlegt.
 
 ## Voraussetzungen
 
@@ -30,48 +31,96 @@ Eine kleine Integration, die die Karte mitbringt. Sie legt keine Sauger-Entität
 ## Installation
 
 1. HACS → Benutzerdefinierte Repositories → `https://github.com/hubelbubel/ha-mova-vacuum-card`, Typ „Integration“.
-2. „MOVA Vacuum Card“ installieren, Home Assistant neu starten.
-3. Einstellungen → Geräte & Dienste → Integration hinzufügen → „MOVA Vacuum Card“.
-4. Sauger wählen und die Adresse der Add-on-API angeben. Der zweite Roboter wird genauso als zweiter Eintrag hinzugefügt, mit derselben Adresse, wenn beide im selben Add-on laufen.
+2. „MOVA“ installieren, Home Assistant neu starten.
+3. Einstellungen → Geräte & Dienste → Integration hinzufügen → „MOVA“.
+4. Die Einrichtung zeigt die gefundenen Roboter. Adresse der Add-on-API bestätigen, fertig.
 
 | Feld | Bedeutung | Standard |
 |---|---|---|
-| Sauger | Sauger-Entität des Add-ons, z. B. `vacuum.mova_e40_ultra` | – |
-| Adresse der Add-on-API | Adresse der Add-on-Instanz aus Sicht von Home Assistant (Option `web_port` des Add-ons) | `http://127.0.0.1:8099` |
+| Adresse der Add-on-API | Adresse des Add-ons aus Sicht von Home Assistant (Option `web_port` des Add-ons). Wird erst für Raumeinstellungen in einer späteren Version gebraucht. | `http://127.0.0.1:8099` |
 
-Die Einrichtung prüft beides. Ändern über „Neu konfigurieren“ am Eintrag. Entfernen: Eintrag löschen, dann in HACS deinstallieren.
+Die Einrichtung bricht ab, wenn das Add-on unter der Adresse nicht antwortet oder kein Roboter gefunden wird. Es gibt nur einen Eintrag. Ändern über „Neu konfigurieren“ am Eintrag. Entfernen: Eintrag löschen, dann in HACS deinstallieren.
+
+### Umstieg von „MOVA Vacuum Card“ (bis 0.6)
+
+Die Integration hieß früher „MOVA Vacuum Card“ (`mova_vacuum_card`) und hatte einen Eintrag je Roboter. HACS installiert „MOVA“ als neue Integration in `custom_components/mova`; der alte Ordner bleibt liegen.
+
+| Schritt | Was passiert |
+|---|---|
+| MOVA einrichten | Die Adresse kommt aus dem alten Eintrag. Favoriten, geplante Läufe und das Archiv werden je Roboter übernommen. |
+| Reparatur „MOVA Vacuum Card entfernen“ | Erscheint unter Einstellungen → Reparaturen. „Absenden“ entfernt die alten Einträge und die alte Seitenleiste. Danach Home Assistant neu starten. |
+| Dashboards | Karten mit `custom:mova-vacuum-card` laufen weiter; der alte Name ist ein zweiter Name für die neue Karte. |
+| Automationen | Aktionen heißen jetzt `mova.starten` statt `mova_vacuum_card.starten` usw.; von Hand ändern. |
+| Entitäten | Favoriten und nächster Lauf hängen jetzt am Robotergerät (`sensor.mova_e40_ultra_favoriten`). Die alten Entitäten am Gerät „Add-on-Verbindung …“ und der Sensor „Roboter verbunden“ fallen weg. |
+| Alter Ordner | `custom_components/mova_vacuum_card` und den alten Eintrag in HACS nach dem Neustart löschen. |
+
+## Seitenleiste „MOVA“
+
+Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Oben die Roboter zum Umschalten, darunter vier Reiter. Auf breiten Bildschirmen (Tablet quer) stehen die Wohnungskarte und die Bedienung nebeneinander. Direkt verlinken: `/mova?sauger=vacuum.mova_e40_ultra&tab=pflege` (`steuerung`, `pflege`, `einstellungen`, `statistik`).
+
+| Reiter | Inhalt |
+|---|---|
+| Steuerung | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Saugkraft, Wasser, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
+| Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen und Absaugen; dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
+| Einstellungen | Alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
+| Statistik | Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen, darunter Stand des Archivs. Auswertungen nach Wochen, Räumen und Uhrzeit folgen. |
+
+Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen die Lage eines Teils, nicht genau dein Modell.
+
+| Angabe | Woher |
+|---|---|
+| Fällig etwa am | Reststunden ÷ Minuten Reinigung pro Tag. Gemittelt über die Reinigungen der letzten 30 Tage (Archiv und Verlauf des Add-ons); erst ab Reinigungen an mindestens 3 Tagen. Bei 5 % oder weniger: „Fällig“. |
+| Zuletzt gewechselt am | Die Integration merkt sich, wenn ein Teil um mindestens 20 Prozentpunkte auf 90 % oder mehr springt (Zurücksetzen in der Seitenleiste oder der App). Vorher steht hier nichts. |
+| Bald fällig | 20 % oder weniger |
+
+### Archiv
+
+| Was | Wert |
+|---|---|
+| Läufe | jede Reinigung aus dem Verlauf des Add-ons, mit Start, Dauer, Fläche, Art, abgebrochen, nicht erreichten Räumen und den gereinigten Räumen |
+| Höchstens | 5000 Läufe je Roboter, danach fallen die ältesten weg |
+| Teilewechsel | die letzten 20 je Teil |
+| Gespeichert | in Home Assistant (`.storage/mova.<roboter>.archiv`), gelöscht mit dem Eintrag |
+
+Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on gerade kennt; ältere gibt es nur in den Summen.
 
 ## Karte
 
-Im Dashboard „Karte hinzufügen“ → „MOVA Vacuum Card“, Sauger auswählen. Je Roboter eine Karte. In YAML:
+Im Dashboard „Karte hinzufügen“ → „MOVA“, Sauger und Ansicht wählen. Je Roboter eine Karte.
+
+| Ansicht | Inhalt | Breite im Raster |
+|---|---|---|
+| `voll` (Standard) | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Favoriten, Planen, Fortschritt | 12 Spalten |
+| `kompakt` | Status, Störung, Fortschritt, Favoriten, Start/Pause/Stopp/Zur Station, geplante Läufe | 6 Spalten |
+
+Oben rechts führen Symbole in die Seitenleiste: der Schraubenschlüssel zu „Pflege“ (mit Punkt, wenn etwas fällig ist), bei `voll` das Diagramm zu „Statistik“, bei `kompakt` der Pfeil zu „Steuerung“.
 
 ```yaml
-type: custom:mova-vacuum-card
+type: custom:mova-card
 entity: vacuum.mova_e40_ultra
-name: Erdgeschoss   # optional
+ansicht: kompakt     # optional, Standard voll
+name: Erdgeschoss    # optional
 ```
 
 Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain>.<P>_<suffix>`, wobei `<P>` der Objekt-Teil des Saugers ist (`vacuum.mova_e40_ultra` → `sensor.mova_e40_ultra_battery_level`). Umbenannte Entitäten findet sie über das Gerät.
 
-### Stand der Karte
+### Stand
 
 | Funktion | Stand |
 |---|---|
-| Status, Akku, Fehlermeldung mit „Bestätigen“; Symbole für Wartung, Station und Statistik | vorhanden |
+| Status, Akku, Fehlermeldung mit „Bestätigen“ | vorhanden |
 | Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
 | Räume auf der Karte oder als Chips wählen, Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
 | Reinigungsart, CleanGenius, Saugkraft (mit Max), Wasser | vorhanden |
 | Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
 | Fortschritt mit Fläche, Zeit, aktuellem Raum, „Bereich überspringen“ | vorhanden |
-| Übersicht, welche Entitäten gefunden wurden | nur wenn wichtige fehlen |
 | Zonen aufziehen (bis zu 10, verschieben, Größe ändern), Punkt reinigen oder anfahren | vorhanden |
-| Wartung: Verschleißteile in % und Stunden, fällige Teile markiert, Zurücksetzen | vorhanden |
-| Station: Wasser, Staubbeutel, Reinigungsmittel, Mopps; waschen, trocknen, absaugen; Einstellungen | vorhanden |
-| Statistik: Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen | vorhanden |
 | Favoriten: Auswahl mit Einstellungen speichern, starten, planen | vorhanden (Beta) |
 | Planen: einmaliger Lauf zu Datum und Uhrzeit, Liste der geplanten Läufe | vorhanden (Beta) |
 | Benachrichtigungen (Integration → Konfigurieren) | vorhanden (Beta) |
-| Seitenleiste: Raumeinstellungen und Reihenfolge, Nicht stören, weitere Einstellungen | geplant |
+| Seitenleiste mit Steuerung, Pflege, Einstellungen, Statistik | vorhanden (Beta) |
+| Statistik nach Wochen, Räumen und Uhrzeit | geplant |
+| Raumeinstellungen und Reihenfolge | geplant |
 
 Der vollständige Plan steht in `PLAN.md`.
 
@@ -87,38 +136,9 @@ Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht
 | Ein Lauf, den Home Assistant verpasst hat (etwa Neustart), startet noch bis | 15 Minuten später |
 | Kein Start, wenn der Sauger ist | `cleaning`, `paused`, nicht verfügbar |
 
-## Seitenleiste „MOVA“
-
-Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Oben die Roboter zum Umschalten, darunter drei Reiter. Direkt verlinken: `/mova-vacuum?sauger=vacuum.mova_e40_ultra&tab=teile` (`teile`, `einstellungen`, `statistik`). Aus der Karte führen Wartung und Statistik über „Mehr in der Seitenleiste“ dorthin.
-
-| Reiter | Inhalt |
-|---|---|
-| Verbrauchsteile | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) und alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
-| Einstellungen | Alle Einstellungen des Roboters nach Themen, mit einem Satz Erklärung. Was die Karte schon steuert (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
-| Statistik | Summen und Stand des Archivs. Auswertungen nach Wochen, Räumen und Uhrzeit folgen. |
-
-Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen die Lage eines Teils, nicht genau dein Modell.
-
-| Angabe | Woher |
-|---|---|
-| Fällig etwa am | Reststunden ÷ Minuten Reinigung pro Tag. Gemittelt über die Reinigungen der letzten 30 Tage (Archiv und Verlauf des Add-ons); erst ab Reinigungen an mindestens 3 Tagen. Bei 5 % oder weniger: „Fällig“. |
-| Zuletzt gewechselt am | Die Integration merkt sich, wenn ein Teil um mindestens 20 Prozentpunkte auf 90 % oder mehr springt (Zurücksetzen in der Seitenleiste, der Karte oder der App). Vorher steht hier nichts. |
-| Bald fällig | 20 % oder weniger |
-
-### Archiv
-
-| Was | Wert |
-|---|---|
-| Läufe | jede Reinigung aus dem Verlauf des Add-ons, mit Start, Dauer, Fläche, Art, abgebrochen, nicht erreichten Räumen und den gereinigten Räumen (ab jetzt) |
-| Höchstens | 5000 Läufe je Roboter, danach fallen die ältesten weg |
-| Teilewechsel | die letzten 20 je Teil |
-| Gespeichert | in Home Assistant (`.storage/mova_vacuum_card.<eintrag>.archiv`), gelöscht mit dem Eintrag |
-
-Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on gerade kennt; ältere gibt es nur in den Summen.
-
 ## Benachrichtigungen
 
-Einstellungen → Geräte & Dienste → MOVA Vacuum Card → Zahnrad beim Roboter. „Senden an“: ein oder mehrere `notify.*`-Dienste, etwa `notify.mobile_app_<handy>` der Companion-App. Leer heißt: keine Meldungen.
+Einstellungen → Geräte & Dienste → MOVA → Zahnrad. Gilt für alle Roboter. „Senden an“: ein oder mehrere `notify.*`-Dienste, etwa `notify.mobile_app_<handy>` der Companion-App. Leer heißt: keine Meldungen.
 
 | Ereignis | Wann | Beispiel |
 |---|---|---|
@@ -137,14 +157,14 @@ Alle mit `sauger: vacuum.…`. Ein Auftrag besteht aus `ziel` (`alles`, `raeume`
 
 | Aktion | Zweck |
 |---|---|
-| `mova_vacuum_card.starten` | Favorit (`favorit`) oder Auftrag sofort starten |
-| `mova_vacuum_card.planen` | einmal zu `zeitpunkt` starten; gibt die ID des Plans zurück |
-| `mova_vacuum_card.plan_loeschen` | geplanten Lauf löschen (`plan`) |
-| `mova_vacuum_card.favorit_speichern` | Auftrag unter `name` speichern; gleicher Name ersetzt |
-| `mova_vacuum_card.favorit_loeschen` | Favorit löschen (`favorit`) |
+| `mova.starten` | Favorit (`favorit`) oder Auftrag sofort starten |
+| `mova.planen` | einmal zu `zeitpunkt` starten; gibt die ID des Plans zurück |
+| `mova.plan_loeschen` | geplanten Lauf löschen (`plan`) |
+| `mova.favorit_speichern` | Auftrag unter `name` speichern; gleicher Name ersetzt |
+| `mova.favorit_loeschen` | Favorit löschen (`favorit`) |
 
 ```yaml
-action: mova_vacuum_card.starten
+action: mova.starten
 data:
   sauger: vacuum.mova_e40_ultra
   ziel: raeume
@@ -157,21 +177,22 @@ data:
 
 ## Entitäten der Integration
 
+Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
+
 | Entität | Bedeutung |
 |---|---|
-| `binary_sensor.add_on_verbindung_<name>_roboter_verbunden` | An, wenn der Sauger vom Add-on als verfügbar gemeldet wird (MQTT, je Roboter). Nicht verfügbar, wenn die Add-on-API nicht antwortet (Abfrage jede Minute). |
-| `sensor.add_on_verbindung_<name>_favoriten` | Zahl der Favoriten; die Liste steht im Attribut `favoriten`. |
-| `sensor.add_on_verbindung_<name>_nachster_geplanter_lauf` | Zeit des nächsten geplanten Laufs; alle im Attribut `plaene`. |
+| `sensor.<P>_favoriten` | Zahl der Favoriten; die Liste steht im Attribut `favoriten`. |
+| `sensor.<P>_nachster_geplanter_lauf` | Zeit des nächsten geplanten Laufs; alle im Attribut `plaene`. |
 
 ## Bekannte Grenzen
 
-- Die Statistik der Karte zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen. Das Archiv der Seitenleiste sammelt erst ab dem Einrichten.
+- Die Statistik zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen. Das Archiv sammelt erst ab dem Einrichten.
 - Nicht stören: Die Seitenleiste zeigt den ersten Zeitraum (Entitäten des Add-ons). Weitere Zeiträume aus der MOVA-App bleiben unverändert und sind hier nicht zu sehen.
 
-- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Die Karte ist davon nicht betroffen; sie arbeitet über die Entitäten.
+- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Karte und Seitenleiste sind davon nicht betroffen; sie arbeiten über die Entitäten.
 - Sind raumweise Einstellungen an (Customized Cleaning), sperrt das Add-on Modus, Saugkraft und Wasser für die ganze Wohnung; die Karte zeigt dann einen Hinweis.
 
-- Die Knöpfe zum Zurücksetzen der Verschleißteile legt das Add-on deaktiviert an. Die Karte zeigt „Zurücksetzen“ erst, wenn sie am Gerät unter „Entitäten“ aktiviert sind. Der Knopf für den Entkalker ist immer aktiv.
+- Die Knöpfe zum Zurücksetzen der Verschleißteile legt das Add-on deaktiviert an. Die Seitenleiste zeigt „Zurücksetzen“ erst, wenn sie am Gerät unter „Entitäten“ aktiviert sind. Der Knopf für den Entkalker ist immer aktiv.
 - Eine Zone muss auf jeder Seite länger als 10 cm sein; die Karte vergrößert kleinere Zonen.
 
 - Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
@@ -183,15 +204,17 @@ data:
 | Meldung | Ursache |
 |---|---|
 | „Das Add-on antwortet unter dieser Adresse nicht.“ | Add-on läuft nicht, falscher Port (`web_port`), oder die Adresse ist aus Sicht von Home Assistant nicht erreichbar. |
+| „Kein Roboter von MOVA Local gefunden.“ | MQTT ist nicht eingerichtet, oder das Add-on hat die Roboter noch nicht gemeldet. |
+| Seitenleiste: kein Roboter | Die Roboter sind beim Start von Home Assistant noch nicht da; sie erscheinen von selbst, sobald das Add-on sie meldet. |
 | Karte: „Entität … nicht gefunden“ | Falscher Sauger in der Kartenkonfiguration. |
 | Karte: „Wichtige Entitäten fehlen“ | Add-on läuft mit `discovery_set: extras` statt `all`. |
 | Karte: „Noch keine Karte“ | Der Roboter hat seine gespeicherte Karte noch nicht hochgeladen. |
 
-Diagnose: Gerät „Add-on-Verbindung …“ → Diagnose herunterladen.
+Diagnose: Einstellungen → Geräte & Dienste → MOVA → ⋮ → Diagnose herunterladen.
 
 ## Dank
 
-- [JustAnotherPU/mova-local-ha](https://github.com/JustAnotherPU/mova-local-ha) – das Add-on MOVA Local, ohne das diese Karte nichts zu steuern hätte. Entitätsnamen, Befehle und Grenzen der Karte folgen seiner Dokumentation (`docs/ENTITIES.md`, `mova_local/tasks.py`, `station.py`).
+- [JustAnotherPU/mova-local-ha](https://github.com/JustAnotherPU/mova-local-ha) – das Add-on MOVA Local, ohne das diese Integration nichts zu steuern hätte. Entitätsnamen, Befehle und Grenzen folgen seiner Dokumentation (`docs/ENTITIES.md`, `mova_local/tasks.py`, `station.py`).
 - [Tasshack/dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) – auf dessen Tabellen das Add-on aufbaut (siehe dort `THIRD_PARTY_NOTICES.md`).
 
 ## Entwicklung
@@ -210,4 +233,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.6.0b1 (Beta).
+Version 0.7.0b1 (Beta).

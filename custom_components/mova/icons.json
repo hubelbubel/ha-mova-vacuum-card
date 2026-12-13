@@ -1,0 +1,29 @@
+{
+  "entity": {
+    "sensor": {
+      "favoriten": {
+        "default": "mdi:star-outline"
+      },
+      "naechster_lauf": {
+        "default": "mdi:calendar-clock"
+      }
+    }
+  },
+  "services": {
+    "favorit_speichern": {
+      "service": "mdi:star-plus-outline"
+    },
+    "favorit_loeschen": {
+      "service": "mdi:star-remove-outline"
+    },
+    "starten": {
+      "service": "mdi:play"
+    },
+    "planen": {
+      "service": "mdi:calendar-clock"
+    },
+    "plan_loeschen": {
+      "service": "mdi:calendar-remove"
+    }
+  }
+}

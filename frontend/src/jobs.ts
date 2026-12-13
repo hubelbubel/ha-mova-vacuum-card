@@ -1,6 +1,6 @@
 /**
  * Favoriten und geplante Läufe: Auftrag aus der Auswahl der Karte bauen, beschreiben, Zeiten.
- * Gespeichert und ausgeführt wird in der Integration (Aktionen `mova_vacuum_card.*`); die Karte
+ * Gespeichert und ausgeführt wird in der Integration (Aktionen `mova.*`); die Karte
  * liest Favoriten und Pläne aus den Attributen ihrer Sensoren. Ohne Lit, damit testbar.
  */
 import type { Target } from "./actions";
@@ -9,7 +9,7 @@ import type { Hass } from "./hass";
 import { UNAVAILABLE } from "./hass";
 import { optionLabel, t } from "./i18n";
 
-export const DOMAIN = "mova_vacuum_card";
+export const DOMAIN = "mova";
 
 export interface Job {
   ziel: "alles" | "raeume" | "zonen" | "punkt";

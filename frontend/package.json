@@ -1,9 +1,9 @@
 {
-  "name": "mova-vacuum-card",
-  "version": "0.6.0b1",
+  "name": "mova",
+  "version": "0.7.0b1",
   "private": true,
   "type": "module",
-  "description": "Dashboard-Karte für MOVA-Roboter am Add-on MOVA Local",
+  "description": "Karte und Seitenleiste für MOVA-Roboter am Add-on MOVA Local",
   "scripts": {
     "build": "rollup -c",
     "test": "vitest run",

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import re
 
-from custom_components.mova_vacuum_card.const import DOMAIN, VERSION
+from custom_components.mova.const import DOMAIN, VERSION
 
 ROOT = Path(__file__).parents[1]
 

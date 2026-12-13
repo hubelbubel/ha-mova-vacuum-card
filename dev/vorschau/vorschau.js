@@ -57,7 +57,7 @@ const hass = {
     update();
   },
   async callWS(msg) {
-    if (msg.type === "mova_vacuum_card/archiv") {
+    if (msg.type === "mova/archiv") {
       const a = cfg.daten.archiv[msg.sauger];
       if (a) return a;
     }
@@ -66,11 +66,11 @@ const hass = {
 };
 
 const params = new URLSearchParams({ sauger: cfg.sauger, tab: cfg.tab });
-history.replaceState(null, "", `/mova-vacuum?${params}`);
+history.replaceState(null, "", `/mova?${params}`);
 
-await import("/custom_components/mova_vacuum_card/frontend/mova-vacuum-panel.js");
-await customElements.whenDefined("mova-vacuum-panel");
-const panel = document.createElement("mova-vacuum-panel");
+await import("/custom_components/mova/frontend/mova.js");
+await customElements.whenDefined("mova-panel");
+const panel = document.createElement("mova-panel");
 const update = () => {
   panel.hass = { ...hass, states: { ...states } };
 };

@@ -1,7 +1,7 @@
-"""Einrichtung: Sauger des Add-ons wählen, Adresse der Add-on-API prüfen, anlegen.
+"""Einrichtung: ein Eintrag für das Add-on MOVA Local, Adresse der Add-on-API prüfen.
 
-Je Roboter ein Eintrag. Zwei Roboter brauchen zwei Instanzen des Add-ons mit verschiedenen
-Gerätenamen und Ports; die Adresse unterscheidet sie.
+Die Roboter erkennt die Integration selbst (Geräte `mova_local_<did>` aus MQTT). Das Formular nennt
+die gefundenen; ohne Roboter wird nichts angelegt.
 """
 
 from __future__ import annotations
@@ -16,11 +16,8 @@ from homeassistant.config_entries import (
     OptionsFlowWithReload,
 )
 from homeassistant.core import callback
-from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.selector import (
-    EntitySelector,
-    EntitySelectorConfig,
     SelectSelector,
     SelectSelectorConfig,
     SelectSelectorMode,
@@ -31,19 +28,24 @@ from homeassistant.helpers.selector import (
 import probatio
 
 from . import regeln
-from .const import CONF_EREIGNISSE, CONF_URL, CONF_VACUUM, CONF_ZIELE, DEFAULT_URL, DOMAIN
+from .const import (
+    ALT_DOMAIN,
+    CONF_EREIGNISSE,
+    CONF_URL,
+    CONF_ZIELE,
+    DEFAULT_URL,
+    DOMAIN,
+)
 from .geraet import DEMO, AddonApi, AddonFehler
+from .roboter import roboter_finden
 
-FALLBACK_TITLE = "MOVA"
+TITLE = "MOVA Local"
 ADDON_URL = "https://github.com/JustAnotherPU/mova-local-ha"
 
 
 def _schema(defaults: Mapping[str, Any]) -> probatio.Schema:
     return probatio.Schema(
         {
-            probatio.Required(
-                CONF_VACUUM, default=defaults.get(CONF_VACUUM, probatio.UNDEFINED)
-            ): EntitySelector(EntitySelectorConfig(domain="vacuum")),
             probatio.Required(CONF_URL, default=defaults.get(CONF_URL, DEFAULT_URL)): TextSelector(
                 TextSelectorConfig(type=TextSelectorType.URL)
             ),
@@ -51,8 +53,8 @@ def _schema(defaults: Mapping[str, Any]) -> probatio.Schema:
     )
 
 
-class MovaVacuumCardConfigFlow(ConfigFlow, domain=DOMAIN):
-    """Verbindet einen Sauger mit seiner Add-on-Instanz."""
+class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
+    """Ein Eintrag für das Add-on, die Roboter darunter erkennt die Integration."""
 
     VERSION = 1
 
@@ -61,41 +63,41 @@ class MovaVacuumCardConfigFlow(ConfigFlow, domain=DOMAIN):
     def async_get_options_flow(config_entry: ConfigEntry) -> MeldungenFlow:
         return MeldungenFlow()
 
-    async def _async_check(self, user_input: dict[str, Any]) -> tuple[str, dict[str, str]]:
-        """Gibt (Unique ID, Fehler) zurück."""
+    async def _async_check(self, user_input: dict[str, Any]) -> dict[str, str]:
         errors: dict[str, str] = {}
-        vacuum = user_input[CONF_VACUUM]
-        if self.hass.states.get(vacuum) is None:
-            errors[CONF_VACUUM] = "vacuum_missing"
         url = user_input[CONF_URL].strip()
+        user_input[CONF_URL] = url
         api = AddonApi(url, None if url == DEMO else async_get_clientsession(self.hass))
         try:
             await api.async_status()
         except AddonFehler:
             errors[CONF_URL] = "cannot_connect"
-        registry_entry = er.async_get(self.hass).async_get(vacuum)
-        unique_id = registry_entry.unique_id if registry_entry else vacuum
-        return unique_id, errors
+        if not roboter_finden(self.hass):
+            errors["base"] = "no_robots"
+        return errors
 
-    def _title(self, vacuum: str) -> str:
-        state = self.hass.states.get(vacuum)
-        return str(state.attributes.get("friendly_name", vacuum)) if state else FALLBACK_TITLE
+    def _platzhalter(self) -> dict[str, str]:
+        namen = [r.name for r in roboter_finden(self.hass)]
+        return {"addon_url": ADDON_URL, "roboter": ", ".join(namen) or "–"}
+
+    def _vorgabe(self) -> dict[str, Any]:
+        """Adresse aus „MOVA Vacuum Card“ übernehmen, falls es die noch gibt."""
+        for entry in self.hass.config_entries.async_entries(ALT_DOMAIN):
+            if url := entry.data.get(CONF_URL):
+                return {CONF_URL: url}
+        return {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
         if user_input is not None:
-            unique_id, errors = await self._async_check(user_input)
+            errors = await self._async_check(user_input)
             if not errors:
-                await self.async_set_unique_id(unique_id)
-                self._abort_if_unique_id_configured(updates=user_input)
-                return self.async_create_entry(
-                    title=self._title(user_input[CONF_VACUUM]), data=user_input
-                )
+                return self.async_create_entry(title=TITLE, data=user_input)
         return self.async_show_form(
             step_id="user",
-            data_schema=_schema(user_input or {}),
+            data_schema=_schema(user_input or self._vorgabe()),
             errors=errors,
-            description_placeholders={"addon_url": ADDON_URL},
+            description_placeholders=self._platzhalter(),
         )
 
     async def async_step_reconfigure(
@@ -104,13 +106,14 @@ class MovaVacuumCardConfigFlow(ConfigFlow, domain=DOMAIN):
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
         if user_input is not None:
-            unique_id, errors = await self._async_check(user_input)
+            errors = await self._async_check(user_input)
             if not errors:
-                await self.async_set_unique_id(unique_id)
-                self._abort_if_unique_id_mismatch()
                 return self.async_update_reload_and_abort(entry, data=user_input)
         return self.async_show_form(
-            step_id="reconfigure", data_schema=_schema(user_input or entry.data), errors=errors
+            step_id="reconfigure",
+            data_schema=_schema(user_input or entry.data),
+            errors=errors,
+            description_placeholders=self._platzhalter(),
         )
 
 
@@ -119,7 +122,7 @@ KEINE_ZIELE = frozenset({"send_message"})
 
 
 class MeldungenFlow(OptionsFlowWithReload):
-    """Optionen: wohin Meldungen gehen und welche."""
+    """Optionen: wohin Meldungen gehen und welche (für alle Roboter)."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:

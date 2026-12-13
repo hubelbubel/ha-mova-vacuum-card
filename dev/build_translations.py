@@ -11,66 +11,79 @@ import json
 from pathlib import Path
 from typing import Any
 
-DOMAIN = "mova_vacuum_card"
+DOMAIN = "mova"
 ROOT = Path(__file__).parents[1] / "custom_components" / DOMAIN
 
 T = tuple[str, str]
 
 FIELDS: dict[str, dict[str, T]] = {
-    "vacuum": {
-        "data": ("Sauger", "Vacuum"),
-        "help": (
-            "Sauger-Entität, die das Add-on MOVA Local über MQTT anlegt (etwa vacuum.mova_e40_ultra).",
-            "Vacuum entity created by the MOVA Local add-on over MQTT (for example vacuum.mova_e40_ultra).",
-        ),
-    },
     "url": {
         "data": ("Adresse der Add-on-API", "Add-on API address"),
         "help": (
-            "Adresse der Add-on-Instanz dieses Roboters, Standard http://127.0.0.1:8099 (Option web_port). „demo“ liefert Beispielwerte.",
-            "Address of this robot's add-on instance, default http://127.0.0.1:8099 (option web_port). “demo” returns sample values.",
+            "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für Raumeinstellungen in einer späteren Version. „demo“ liefert Beispielwerte.",
+            "Address of the add-on as seen from Home Assistant, default http://127.0.0.1:8099 (option web_port). Needed for room settings in a later version. “demo” returns sample values.",
         ),
     },
 }
 CONFIG: dict[str, Any] = {
     "step": {
         "user": {
-            "title": ("Roboter verbinden", "Connect robot"),
+            "title": ("MOVA Local verbinden", "Connect MOVA Local"),
             "description": (
-                "Je Roboter ein Eintrag. Die Karte selbst fügst du danach im Dashboard hinzu.\n\n"
-                "Steuerung und Daten kommen vom Add-on [MOVA Local]({addon_url}) von JustAnotherPU.",
-                "One entry per robot. Add the card to a dashboard afterwards.\n\n"
-                "Control and data come from the [MOVA Local]({addon_url}) add-on by JustAnotherPU.",
+                "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\n"
+                "Gefunden: **{roboter}**\n\n"
+                "Danach gibt es die Seitenleiste „MOVA“; die Karte fügst du im Dashboard hinzu.",
+                "One entry for the [MOVA Local]({addon_url}) add-on by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\n"
+                "Found: **{roboter}**\n\n"
+                "Afterwards there is the “MOVA” sidebar; add the card to a dashboard yourself.",
             ),
         },
-        "reconfigure": {"title": ("Verbindung ändern", "Change connection")},
+        "reconfigure": {
+            "title": ("Adresse ändern", "Change address"),
+            "description": ("Gefunden: **{roboter}**", "Found: **{roboter}**"),
+        },
     },
     "error": {
         "cannot_connect": (
             "Das Add-on antwortet unter dieser Adresse nicht.",
             "The add-on does not answer at this address.",
         ),
-        "vacuum_missing": ("Diese Entität gibt es nicht.", "This entity does not exist."),
+        "no_robots": (
+            "Kein Roboter von MOVA Local gefunden. Läuft das Add-on, und ist MQTT eingerichtet?",
+            "No MOVA Local robot found. Is the add-on running, and is MQTT set up?",
+        ),
     },
     "abort": {
-        "already_configured": (
-            "Dieser Roboter ist schon verbunden.",
-            "This robot is already connected.",
+        "single_instance_allowed": (
+            "MOVA ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
+            "MOVA is already set up; all robots of the add-on belong to this entry.",
         ),
-        "reconfigure_successful": ("Die Verbindung wurde geändert.", "The connection was changed."),
-        "unique_id_mismatch": (
-            "Das ist ein anderer Sauger als bisher.",
-            "This is a different vacuum than before.",
-        ),
+        "reconfigure_successful": ("Die Adresse wurde geändert.", "The address was changed."),
     },
 }
-DEVICE: dict[str, T] = {"verbindung": ("Add-on-Verbindung {name}", "Add-on connection {name}")}
 ENTITIES: dict[str, dict[str, T]] = {
-    "binary_sensor": {"roboter_online": ("Roboter verbunden", "Robot connected")},
     "sensor": {
         "favoriten": ("Favoriten", "Favourites"),
         "naechster_lauf": ("Nächster geplanter Lauf", "Next scheduled run"),
     },
+}
+ISSUES: dict[str, Any] = {
+    "alte_integration": {
+        "title": ("„MOVA Vacuum Card“ entfernen", "Remove “MOVA Vacuum Card”"),
+        "fix_flow": {
+            "step": {
+                "confirm": {
+                    "title": ("„MOVA Vacuum Card“ entfernen", "Remove “MOVA Vacuum Card”"),
+                    "description": (
+                        "„MOVA“ ersetzt „MOVA Vacuum Card“. Favoriten, geplante Läufe und das Archiv sind schon übernommen, Dashboards mit der alten Karte laufen weiter.\n\n"
+                        "Mit „Absenden“ werden die {anzahl} alten Einträge entfernt, die alte Seitenleiste verschwindet. Danach Home Assistant neu starten. Den Ordner custom_components/mova_vacuum_card kannst du später löschen.",
+                        "“MOVA” replaces “MOVA Vacuum Card”. Favourites, scheduled runs and the archive have already been taken over; dashboards with the old card keep working.\n\n"
+                        "Submit removes the {anzahl} old entries and the old sidebar. Restart Home Assistant afterwards. You can delete the folder custom_components/mova_vacuum_card later.",
+                    ),
+                }
+            }
+        },
+    }
 }
 OPTIONS: dict[str, Any] = {
     "step": {
@@ -278,10 +291,9 @@ SERVICES: dict[str, tuple[T, T, dict[str, tuple[T, T]]]] = {
     ),
 }
 EXCEPTIONS: dict[str, T] = {
-    "read_failed": ("Add-on nicht erreichbar: {error}", "Add-on not reachable: {error}"),
     "sauger_unbekannt": (
-        "Für {sauger} ist kein Roboter in MOVA Vacuum Card eingerichtet.",
-        "No robot is set up in MOVA Vacuum Card for {sauger}.",
+        "{sauger} ist kein Roboter von MOVA Local.",
+        "{sauger} is not a MOVA Local robot.",
     ),
     "sauger_beschaeftigt": (
         "Der Roboter ist gerade beschäftigt ({state}).",
@@ -367,9 +379,9 @@ def build(lang: int) -> dict[str, Any]:
     return {
         "config": config,
         "options": pick(OPTIONS, lang),
-        "device": {k: {"name": v[lang]} for k, v in DEVICE.items()},
         "entity": {p: {k: {"name": v[lang]} for k, v in e.items()} for p, e in ENTITIES.items()},
         "exceptions": {k: {"message": v[lang]} for k, v in EXCEPTIONS.items()},
+        "issues": pick(ISSUES, lang),
         "selector": {
             k: {"options": {o: v[lang] for o, v in opts.items()}} for k, opts in SELECTOR.items()
         },

@@ -1,6 +1,7 @@
-"""Favoriten und nächster geplanter Lauf als Sensoren; die Karte liest die Attribute.
+"""Favoriten und nächster geplanter Lauf als Sensoren am Robotergerät des Add-ons.
 
-Beide hängen nicht an der Add-on-API: Favoriten und Pläne liegen in Home Assistant.
+Karte und Seitenleiste lesen die Attribute. Beide hängen nicht an der Add-on-API: Favoriten und
+Pläne liegen in Home Assistant.
 """
 
 from __future__ import annotations
@@ -10,33 +11,41 @@ from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
-from .coordinator import MovaVacuumCardConfigEntry
-from .entity import MovaVacuumCardBasis
-from .planer import Planer
+from .roboter import MovaConfigEntry, Roboter
 
 PARALLEL_UPDATES = 0
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: MovaVacuumCardConfigEntry,
+    entry: MovaConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    planer = entry.runtime_data.planer
-    async_add_entities([Favoriten(entry, planer), NaechsterLauf(entry, planer)])
+    geraete = dr.async_get(hass)
+    entitaeten: list[SensorEntity] = []
+    for roboter in entry.runtime_data.roboter.values():
+        device = geraete.async_get(roboter.info.device_id)
+        entitaeten += [Favoriten(roboter, device), NaechsterLauf(roboter, device)]
+    async_add_entities(entitaeten)
 
 
-class _PlanerSensor(MovaVacuumCardBasis, SensorEntity):
+class _PlanerSensor(SensorEntity):
+    """Sensor am Gerät des Roboters (das Gerät gehört dem Add-on, nicht dieser Integration)."""
+
+    _attr_has_entity_name = True
     _attr_should_poll = False
     # Listen ändern sich selten und gehören nicht in den Verlauf.
     _unrecorded_attributes = frozenset({"favoriten", "plaene", "sauger"})
 
-    def __init__(self, entry: MovaVacuumCardConfigEntry, planer: Planer, key: str) -> None:
-        super().__init__(entry, key)
-        self._planer = planer
+    def __init__(self, roboter: Roboter, device: dr.AnyDeviceEntry | None, key: str) -> None:
+        self._planer = roboter.planer
+        self.device_entry = device
+        self._attr_translation_key = key
+        self._attr_unique_id = f"{roboter.info.did}_{key}"
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
@@ -48,8 +57,8 @@ class _PlanerSensor(MovaVacuumCardBasis, SensorEntity):
 
 
 class Favoriten(_PlanerSensor):
-    def __init__(self, entry: MovaVacuumCardConfigEntry, planer: Planer) -> None:
-        super().__init__(entry, planer, "favoriten")
+    def __init__(self, roboter: Roboter, device: dr.AnyDeviceEntry | None) -> None:
+        super().__init__(roboter, device, "favoriten")
 
     @property
     def native_value(self) -> int:
@@ -63,8 +72,8 @@ class Favoriten(_PlanerSensor):
 class NaechsterLauf(_PlanerSensor):
     _attr_device_class = SensorDeviceClass.TIMESTAMP
 
-    def __init__(self, entry: MovaVacuumCardConfigEntry, planer: Planer) -> None:
-        super().__init__(entry, planer, "naechster_lauf")
+    def __init__(self, roboter: Roboter, device: dr.AnyDeviceEntry | None) -> None:
+        super().__init__(roboter, device, "naechster_lauf")
 
     @property
     def native_value(self) -> datetime | None:

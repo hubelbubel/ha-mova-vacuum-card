@@ -2,7 +2,9 @@
 rules:
   # Bronze
   action-setup: done
-  appropriate-polling: done
+  appropriate-polling:
+    status: exempt
+    comment: Kein Abfragen; die Integration hört auf Zustandsänderungen der MQTT-Entitäten.
   brands: done
   common-modules: done
   config-flow-test-coverage: done
@@ -17,30 +19,38 @@ rules:
   has-entity-name: done
   runtime-data: done
   test-before-configure: done
-  test-before-setup: done
+  test-before-setup:
+    status: exempt
+    comment: Favoriten, Pläne, Meldungen und Archiv brauchen die Add-on-API nicht; sie wird bei der Einrichtung geprüft.
   unique-config-entry: done
   # Silber
   action-exceptions: done
   config-entry-unloading: done
   docs-configuration-parameters: done
   docs-installation-parameters: done
-  entity-unavailable: done
+  entity-unavailable:
+    status: exempt
+    comment: Favoriten und Pläne liegen in Home Assistant und sind immer verfügbar.
   integration-owner: done
-  log-when-unavailable: done
+  log-when-unavailable:
+    status: exempt
+    comment: Keine Verbindung, die ausfallen kann (siehe entity-unavailable).
   parallel-updates: done
   reauthentication-flow:
     status: exempt
     comment: Die Add-on-API hat keine Anmeldung (nur Loopback und HA Core).
   test-coverage: done
   # Gold
-  devices: done
+  devices:
+    status: done
+    comment: Die Entitäten hängen am Robotergerät des Add-ons (device_entry), kein eigenes Gerät.
   diagnostics: done
   discovery:
     status: exempt
-    comment: Das Add-on meldet sich nicht im Netz; der Sauger wird ausgewählt.
+    comment: Das Add-on meldet sich nicht im Netz; die Roboter erkennt der Eintrag selbst.
   discovery-update-info:
     status: exempt
-    comment: Keine Erkennung.
+    comment: Keine Erkennung im Netz.
   docs-data-update: done
   docs-examples:
     status: done
@@ -51,23 +61,21 @@ rules:
   docs-troubleshooting: done
   docs-use-cases: done
   dynamic-devices:
-    status: exempt
-    comment: Ein Eintrag ist genau eine Add-on-Verbindung.
+    status: done
+    comment: Neue Roboter des Add-ons werden ohne Neustart aufgenommen (Eintrag lädt neu).
   entity-category: done
   entity-device-class: done
   entity-disabled-by-default:
     status: exempt
-    comment: Die drei Entitäten braucht die Karte.
+    comment: Beide Entitäten brauchen Karte und Seitenleiste.
   entity-translations: done
   exception-translations: done
   icon-translations: done
   reconfiguration-flow: done
-  repair-issues:
-    status: exempt
-    comment: Noch keine Reparaturhinweise.
+  repair-issues: done
   stale-devices:
     status: exempt
-    comment: Ein Eintrag ist genau eine Add-on-Verbindung.
+    comment: Die Geräte gehören dem Add-on (MQTT); entfällt ein Roboter, lädt der Eintrag ohne ihn neu.
   # Platin
   async-dependency: done
   inject-websession: done

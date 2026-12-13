@@ -4,12 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from homeassistant.components.frontend import DATA_PANELS
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
-from custom_components.mova_vacuum_card import regeln
+from custom_components.mova import regeln
 
 from .conftest import VACUUM
 
@@ -32,7 +31,7 @@ def _lauf(ts: float, flaeche: int, **extra: Any) -> dict[str, Any]:
 
 async def _archiv(hass: HomeAssistant, ws: WebSocketGenerator, sauger: str = VACUUM) -> Any:
     client = await ws()
-    await client.send_json_auto_id({"type": "mova_vacuum_card/archiv", "sauger": sauger})
+    await client.send_json_auto_id({"type": "mova/archiv", "sauger": sauger})
     return await client.receive_json()
 
 
@@ -120,13 +119,6 @@ async def test_unbekannter_sauger(
     antwort = await _archiv(hass, hass_ws_client, "vacuum.anderer")
     assert not antwort["success"]
     assert antwort["error"]["code"] == "not_found"
-
-
-async def test_seitenleiste(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    panel = hass.data[DATA_PANELS]["mova-vacuum"]
-    assert panel.sidebar_title == "MOVA"
-    assert not panel.require_admin
-    assert panel.config["_panel_custom"]["name"] == "mova-vacuum-panel"
 
 
 def test_wechsel_erkennen() -> None:

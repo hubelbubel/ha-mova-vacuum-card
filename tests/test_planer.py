@@ -17,19 +17,19 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.mova_vacuum_card.const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
+from custom_components.mova.const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
 
 from .conftest import VACUUM
 
-FAVORITEN = "sensor.add_on_verbindung_mova_e40_ultra_favoriten"
-NAECHSTER = "sensor.add_on_verbindung_mova_e40_ultra_nachster_geplanter_lauf"
+FAVORITEN = "sensor.mova_e40_ultra_favoriten"
+NAECHSTER = "sensor.mova_e40_ultra_nachster_geplanter_lauf"
 MODUS = "select.mova_e40_ultra_cleaning_mode"
 SAUGEN = "select.mova_e40_ultra_suction_level"
 
 
 @pytest.fixture(autouse=True)
 def ohne_pause() -> Any:
-    with patch("custom_components.mova_vacuum_card.planer.PAUSE_NACH_EINSTELLUNG", 0):
+    with patch("custom_components.mova.planer.PAUSE_NACH_EINSTELLUNG", 0):
         yield
 
 
