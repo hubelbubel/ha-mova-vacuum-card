@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Final
 
 DOMAIN: Final = "mova"
-VERSION: Final = "0.7.0b1"
+VERSION: Final = "0.8.0b1"
 
 CONF_URL: Final = "url"
 """Adresse der HTTP-API des Add-ons, aus Sicht von Home Assistant."""

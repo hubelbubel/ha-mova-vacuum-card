@@ -1,7 +1,7 @@
 /**
  * Seitenleiste „MOVA“, Ersatz für die App: Steuerung (derselbe Baustein wie die Karte), Pflege
- * (Station und Verbrauchsteile mit Zeichnung und Schätzung), Geräteeinstellungen (auch „Nicht
- * stören“) und Statistik.
+ * (Station und Verbrauchsteile mit Zeichnung und Schätzung), Geräteeinstellungen (Räume, auch
+ * „Nicht stören“) und Statistik.
  *
  * Adresse: /mova?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik
  */
@@ -24,6 +24,8 @@ import { illustration } from "./illustrations";
 import { PARTS, stationProblem } from "./maintenance";
 import { careLabel, doneLabel, lastLabel, pt, tipOf } from "./panel-i18n";
 import { PANEL_PATH, panelPath, tabFrom, type Tab } from "./panel-route";
+import { errorText, moveRoom, withOrder, withValue, type RoomField, type RoomsReply } from "./rooms";
+import { roomsSection, roomsStyles } from "./rooms-view";
 import {
   GROUP_ICONS,
   GROUP_ORDER,
@@ -67,10 +69,20 @@ export class MovaPanel extends LitElement {
   @state() private _selectedRun?: number;
   /** Werte der Schieberegler, solange sie gezogen werden. */
   @state() private _draft: Record<string, number> = {};
+  /** Räume mit Einstellungen und Reihenfolge (`mova/raeume`) und für welchen Sauger. */
+  @state() private _rooms?: RoomsReply;
+  @state() private _roomsFor?: string;
+  @state() private _roomOpen?: number;
+  @state() private _roomsBusy = false;
+  @state() private _roomsError?: string;
 
   private _archiveKey = "";
   private _archiveTimer?: number;
   private _confirmTimer?: number;
+  private _roomsKey = "";
+  private _roomsTimer?: number;
+  /** Wie oft nachgefragt wurde, ob der Roboter eine Änderung übernommen hat. */
+  private _roomsPolls = 0;
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -85,6 +97,8 @@ export class MovaPanel extends LitElement {
     window.removeEventListener("popstate", this._onLocation);
     clearTimeout(this._archiveTimer);
     clearTimeout(this._confirmTimer);
+    clearTimeout(this._roomsTimer);
+    this._roomsKey = "";
   }
 
   private _onLocation = (): void => this._readLocation();
@@ -106,6 +120,8 @@ export class MovaPanel extends LitElement {
   }
 
   private _choose(vacuum: string | undefined, tab: Tab): void {
+    if (vacuum !== this._vacuum) this._roomOpen = undefined;
+    this._roomsError = undefined;
     this._vacuum = vacuum;
     this._tab = tab;
     this._confirm = undefined;
@@ -126,11 +142,12 @@ export class MovaPanel extends LitElement {
   // Archiv
 
   protected willUpdate(changed: PropertyValues): void {
-    if (!this.hass || !(changed.has("hass") || changed.has("_vacuum"))) return;
+    if (!this.hass || !(changed.has("hass") || changed.has("_vacuum") || changed.has("_tab"))) return;
     const { robot } = this._current(this.hass);
     if (!robot?.configured) return;
     const hass = this.hass;
     const p = { vacuum: robot.vacuum, prefix: objectId(robot.vacuum) };
+    this._watchRooms(hass, robot.vacuum, p);
     const history = lookup(hass, p, "sensor", "cleaning_history");
     // Neu laden, wenn eine Reinigung dazukommt oder ein Teil zurückgesetzt wurde.
     const key = [
@@ -159,6 +176,99 @@ export class MovaPanel extends LitElement {
 
   private _archiveOf(vacuum: string): Archive | undefined {
     return this._archiveFor === vacuum ? this._archive : undefined;
+  }
+
+  // Räume (über die API des Add-ons, nur im Reiter Einstellungen)
+
+  private _watchRooms(hass: Hass, vacuum: string, p: { vacuum: string; prefix: string }): void {
+    if (this._tab !== "einstellungen") {
+      this._roomsKey = "";
+      return;
+    }
+    // Neu laden beim Wechsel des Roboters und wenn „raumweise“ umgeschaltet wurde.
+    const custom = stateOf(hass, lookup(hass, p, "switch", "customized_cleaning")) ?? "";
+    const key = `${vacuum}|${custom}`;
+    if (key === this._roomsKey) return;
+    const first = this._roomsFor !== vacuum || !this._roomsKey;
+    this._roomsKey = key;
+    clearTimeout(this._roomsTimer);
+    this._roomsPolls = 0;
+    this._roomsTimer = window.setTimeout(() => void this._loadRooms(vacuum), first ? 0 : 1500);
+  }
+
+  private async _loadRooms(vacuum: string): Promise<void> {
+    if (!this.hass?.callWS) return;
+    try {
+      const reply = await this.hass.callWS<RoomsReply>({ type: "mova/raeume", sauger: vacuum });
+      if (this._current(this.hass).robot?.vacuum !== vacuum) return;
+      this._setRooms(vacuum, reply);
+    } catch {
+      this._setRooms(vacuum, { verfuegbar: false, grund: "keine_verbindung" });
+    }
+  }
+
+  /** Antwort übernehmen; solange der Roboter Änderungen noch nicht bestätigt hat, nachfragen. */
+  private _setRooms(vacuum: string, reply: RoomsReply): void {
+    this._rooms = reply;
+    this._roomsFor = vacuum;
+    clearTimeout(this._roomsTimer);
+    if (!reply.ausstehend?.length) this._roomsPolls = 0;
+    else if (this._roomsPolls < 15) {
+      this._roomsPolls += 1;
+      this._roomsTimer = window.setTimeout(() => void this._loadRooms(vacuum), 4000);
+    }
+  }
+
+  private _roomsOf(vacuum: string): RoomsReply | undefined {
+    return this._roomsFor === vacuum ? this._rooms : undefined;
+  }
+
+  /** Änderung senden; `vorher` zeigt das Ergebnis schon an, bis die Antwort kommt. */
+  private async _roomsChange(vacuum: string, msg: Record<string, unknown>, vorher?: RoomsReply): Promise<void> {
+    if (!this.hass?.callWS || this._roomsBusy) return;
+    const before = this._rooms;
+    if (vorher) this._rooms = vorher;
+    this._roomsBusy = true;
+    this._roomsError = undefined;
+    try {
+      const reply = await this.hass.callWS<RoomsReply>({ ...msg, sauger: vacuum });
+      this._roomsPolls = 0;
+      this._setRooms(vacuum, reply);
+    } catch (err) {
+      const e = err as { code?: string; message?: string };
+      this._rooms = before;
+      this._roomsError = errorText(this.hass, e?.code, e?.message ?? String(err));
+    } finally {
+      this._roomsBusy = false;
+    }
+  }
+
+  private _roomsSection(hass: Hass, robot: RobotEntry) {
+    const v = robot.vacuum;
+    const custom = lookup(hass, { vacuum: v, prefix: objectId(v) }, "switch", "customized_cleaning");
+    return roomsSection({
+      hass,
+      reply: this._roomsOf(v),
+      customId: custom,
+      open: this._roomOpen,
+      busy: this._roomsBusy,
+      error: this._roomsError,
+      toggleCustom: (on) => {
+        if (custom) void this._call("switch", on ? "turn_on" : "turn_off", { entity_id: custom });
+      },
+      openRoom: (id) => (this._roomOpen = id),
+      setValue: (id: number, field: RoomField, value: number) => {
+        const reply = this._roomsOf(v);
+        if (reply)
+          void this._roomsChange(v, { type: "mova/raum_einstellen", raum: id, [field]: value }, withValue(reply, id, field, value));
+      },
+      move: (id, delta) => {
+        const reply = this._roomsOf(v);
+        const ids = reply ? moveRoom(reply.raeume ?? [], id, delta) : undefined;
+        if (reply && ids) void this._roomsChange(v, { type: "mova/reihenfolge", raeume: ids }, withOrder(reply, ids));
+      },
+      resetOrder: () => void this._roomsChange(v, { type: "mova/reihenfolge", zuruecksetzen: true }),
+    });
   }
 
   // Dienste
@@ -397,11 +507,15 @@ export class MovaPanel extends LitElement {
   // Einstellungen
 
   private _settingsTab(hass: Hass, robot: RobotEntry) {
-    const list = settingEntities(hass, robot.vacuum);
-    if (!list.length) return html`<div class="note">${pt(hass, "no_settings")}</div>`;
+    // „Raumweise Einstellungen“ steht bei den Räumen.
+    const list = settingEntities(hass, robot.vacuum).filter((s) => s.suffix !== "customized_cleaning");
+    if (!list.length)
+      return html`<div class="note">${pt(hass, "no_settings")}</div>
+        ${robot.configured ? html`<div class="settings-grid">${this._roomsSection(hass, robot)}</div>` : nothing}`;
     const groups = GROUP_ORDER.map((g) => [g, list.filter((s) => s.group === g)] as const).filter(([, l]) => l.length);
     return html`<p class="lead">${pt(hass, "settings_note")}</p>
       <div class="settings-grid">
+        ${robot.configured ? this._roomsSection(hass, robot) : nothing}
         ${groups.map(
           ([group, items]) => html`<section class="group" data-group=${group}>
             <h2><ha-icon icon=${GROUP_ICONS[group]}></ha-icon>${groupLabel(hass, group)}</h2>
@@ -590,6 +704,7 @@ export class MovaPanel extends LitElement {
 
   static styles = [
     statsStyles,
+    roomsStyles,
     css`
     /* Gescrollt wird das Dokument (das Frontend gibt Panels keine feste Höhe); die Kopfzeile klebt oben. */
     :host {

@@ -51,6 +51,8 @@ class MovaDaten:
     api: AddonApi
     roboter: dict[str, Roboter] = field(default_factory=dict)
     """Nach `did`."""
+    api_did: str | None = None
+    """Roboter, für den die Add-on-API spricht (erkannt in `raeume.py`)."""
 
     def nach_sauger(self, vacuum: str) -> Roboter | None:
         return next((r for r in self.roboter.values() if r.info.vacuum == vacuum), None)

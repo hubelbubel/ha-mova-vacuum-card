@@ -82,7 +82,8 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 1. **Wiederholungen je Raum:** `clean_segment` kennt nur einen `repeats`-Wert für alle gewählten Räume.
 2. **Add-on-API:** Raumeinstellungen, Reihenfolge, weitere Nicht-stören-Zeiträume gibt es nur über die HTTP-API des
    Add-ons. Sie antwortet nur HA Core, Loopback und Ingress und spricht bei `extra_robots` nur für den ersten
-   Roboter.
+   Roboter. Welcher das ist, sagt sie nicht (`/api/state` ohne DID); die Integration erkennt ihn an den Räumen
+   (Nummer und Name aus `/api/rooms` müssen in der Karte genau eines Roboters stehen).
 3. **CleanGenius an:** Saugkraft, Wasser und Route sind dann `unavailable`; die Steuerung zeigt das an.
 4. **Kartenbild:** nur Räume, Wände und Boden. Roboter, Station, Namen und Auswahl zeichnet die Oberfläche selbst.
 5. **Verlauf des Add-ons:** nur die letzten 20 Reinigungen, ohne Räume. Deshalb das Archiv der Integration.
@@ -102,9 +103,9 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 | Schritt | Inhalt | Version |
 |---|---|---|
 | 0–4 ✓ | Karte mit Steuerung, Zonen, Station, Wartung, Statistik; Favoriten, Planen, Benachrichtigungen; Seitenleiste mit Verbrauchsteilen, Einstellungen, Archiv | bis 0.6.0b1 |
-| **5** | **Umbau:** Integration „MOVA“ (ein Eintrag, Roboter erkannt, Entitäten am Robotergerät, Übernahme der alten Daten), Seitenleiste mit Steuerung und Pflege, Karte voll und kompakt aus gemeinsamen Bausteinen, eine Datei | 0.7.0b1 |
-| 6 | **Statistik:** Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Auswertung des Archivs, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | 0.8.0b1 |
-| 7 | **Raumeinstellungen:** Saugkraft, Wasser, Durchgänge und Reihenfolge je Raum über die Add-on-API (nur der erste Roboter, siehe Grenzen) | 0.9.0b1 |
+| 5 ✓ | Umbau: Integration „MOVA“ (ein Eintrag, Roboter erkannt, Entitäten am Robotergerät, Übernahme der alten Daten), Seitenleiste mit Steuerung und Pflege, Karte voll und kompakt aus gemeinsamen Bausteinen, eine Datei | 0.7.0b1 |
+| **7** | **Raumeinstellungen:** Art, Saugkraft, Wasser, Durchgänge und Reihenfolge je Raum über die Add-on-API (nur der erste Roboter, erkannt an den Räumen seiner Karte), in der Seitenleiste unter „Einstellungen“ | 0.8.0b1 |
+| 6 | **Statistik:** Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Auswertung des Archivs, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | 0.9.0b1 |
 
 Jeder Schritt ist eine Beta, die du an der Anlage prüfst; danach eine stabile Version.
 
@@ -120,3 +121,4 @@ Jeder Schritt ist eine Beta, die du an der Anlage prüfst; danach eine stabile V
 | Bilder der Teile (13.12.2026) | eigene schematische Zeichnungen, keine Fotos des Herstellers |
 | Aufbau (13.12.2026) | Integration „MOVA“, Domain `mova`, ein Eintrag für das Add-on; die Seitenleiste ersetzt die App (auch die Steuerung); die Karte gibt es voll und kompakt |
 | Name (13.12.2026) | „MOVA“. Bekommt Home Assistant selbst einmal eine Integration `mova`, muss die Domain noch einmal wechseln. |
+| Reihenfolge der Schritte (14.12.2026) | Raumeinstellungen (7) vor der Statistik (6) |

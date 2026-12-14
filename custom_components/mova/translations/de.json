@@ -8,7 +8,7 @@
           "url": "Adresse der Add-on-API"
         },
         "data_description": {
-          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für Raumeinstellungen in einer späteren Version. „demo“ liefert Beispielwerte."
+          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für die Raumeinstellungen in der Seitenleiste. „demo“ liefert Beispielwerte."
         }
       },
       "reconfigure": {
@@ -18,7 +18,7 @@
           "url": "Adresse der Add-on-API"
         },
         "data_description": {
-          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für Raumeinstellungen in einer späteren Version. „demo“ liefert Beispielwerte."
+          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für die Raumeinstellungen in der Seitenleiste. „demo“ liefert Beispielwerte."
         }
       }
     },

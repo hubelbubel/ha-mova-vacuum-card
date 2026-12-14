@@ -366,6 +366,67 @@
       ]
     },
     {
+      "name": "handy-seitenleiste-raeume",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "size": [
+        390,
+        844
+      ],
+      "press": [
+        [
+          "switch",
+          "turn_on",
+          {
+            "entity_id": "switch.mova_e40_ultra_customized_cleaning"
+          }
+        ]
+      ],
+      "click": [
+        "mova-panel [data-room='2'] .room-main"
+      ],
+      "scroll": "mova-panel [data-room='2'] .room-edit"
+    },
+    {
+      "name": "tablet-seitenleiste-raeume",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "size": [
+        820,
+        1180
+      ],
+      "click": [
+        "mova-panel [data-room='1'] .room-main"
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-raeume-reihenfolge",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-panel [data-room='5'] [data-move='up']"
+      ],
+      "scroll": "mova-panel .rooms-foot"
+    },
+    {
+      "name": "handy-seitenleiste-raeume-e30",
+      "path": "/mova?sauger=vacuum.mova_e30_ultra&tab=einstellungen",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "handy-seitenleiste-raeume-link",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "size": [
+        390,
+        844
+      ],
+      "scroll": "mova-panel [data-action='room-settings']"
+    },
+    {
       "name": "handy-einrichtung",
       "path": "/config/integrations/integration/mova",
       "size": [

@@ -61,9 +61,34 @@ const hass = {
       const a = cfg.daten.archiv[msg.sauger];
       if (a) return a;
     }
+    const r = cfg.daten.raeume?.[msg.sauger];
+    if (r && msg.type === "mova/raeume") return raeume(msg.sauger, r);
+    if (r && !r.verfuegbar) throw { code: r.grund, message: r.grund };
+    if (r && msg.type === "mova/raum_einstellen") {
+      if (!raumweise(msg.sauger)) throw { code: "raumweise_aus", message: "customised cleaning (4.26) is off" };
+      const raum = r.raeume.find((x) => x.id === msg.raum);
+      for (const k of ["art", "saugkraft", "wasser", "durchgaenge"]) if (k in msg) raum[k] = msg[k];
+      if ("wasser" in msg) raum.wasser_roh = { 1: 5, 2: 16, 3: 27 }[msg.wasser];
+      return raeume(msg.sauger, r);
+    }
+    if (r && msg.type === "mova/reihenfolge") {
+      const alle = [...r.raeume].sort((a, b) => a.reihenfolge - b.reihenfolge).map((x) => x.id);
+      const ids = msg.zuruecksetzen ? alle.sort((a, b) => a - b) : [...msg.raeume, ...alle.filter((i) => !msg.raeume.includes(i))];
+      r.raeume.forEach((x) => (x.reihenfolge = ids.indexOf(x.id) + 1));
+      r.reihenfolge = ids;
+      return raeume(msg.sauger, r);
+    }
     throw new Error("not_found");
   },
 };
+
+// Räume wie von `mova/raeume`; „raumweise“ folgt dem Schalter des Roboters.
+function raumweise(sauger) {
+  return states[sauger.replace("vacuum.", "switch.") + "_customized_cleaning"]?.state === "on";
+}
+function raeume(sauger, r) {
+  return r.verfuegbar ? JSON.parse(JSON.stringify({ ...r, raumweise: raumweise(sauger) })) : r;
+}
 
 const params = new URLSearchParams({ sauger: cfg.sauger, tab: cfg.tab });
 history.replaceState(null, "", `/mova?${params}`);

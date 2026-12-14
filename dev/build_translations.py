@@ -20,8 +20,8 @@ FIELDS: dict[str, dict[str, T]] = {
     "url": {
         "data": ("Adresse der Add-on-API", "Add-on API address"),
         "help": (
-            "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für Raumeinstellungen in einer späteren Version. „demo“ liefert Beispielwerte.",
-            "Address of the add-on as seen from Home Assistant, default http://127.0.0.1:8099 (option web_port). Needed for room settings in a later version. “demo” returns sample values.",
+            "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für die Raumeinstellungen in der Seitenleiste. „demo“ liefert Beispielwerte.",
+            "Address of the add-on as seen from Home Assistant, default http://127.0.0.1:8099 (option web_port). Needed for the room settings in the sidebar. “demo” returns sample values.",
         ),
     },
 }

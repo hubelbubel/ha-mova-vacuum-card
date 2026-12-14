@@ -37,7 +37,7 @@ Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selb
 
 | Feld | Bedeutung | Standard |
 |---|---|---|
-| Adresse der Add-on-API | Adresse des Add-ons aus Sicht von Home Assistant (Option `web_port` des Add-ons). Wird erst für Raumeinstellungen in einer späteren Version gebraucht. | `http://127.0.0.1:8099` |
+| Adresse der Add-on-API | Adresse des Add-ons aus Sicht von Home Assistant (Option `web_port` des Add-ons). Gebraucht für die Raumeinstellungen in der Seitenleiste. | `http://127.0.0.1:8099` |
 
 Die Einrichtung bricht ab, wenn das Add-on unter der Adresse nicht antwortet oder kein Roboter gefunden wird. Es gibt nur einen Eintrag. Ändern über „Neu konfigurieren“ am Eintrag. Entfernen: Eintrag löschen, dann in HACS deinstallieren.
 
@@ -62,7 +62,7 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 |---|---|
 | Steuerung | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Saugkraft, Wasser, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
 | Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen und Absaugen; dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
-| Einstellungen | Alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
+| Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
 | Statistik | Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen, darunter Stand des Archivs. Auswertungen nach Wochen, Räumen und Uhrzeit folgen. |
 
 Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen die Lage eines Teils, nicht genau dein Modell.
@@ -72,6 +72,32 @@ Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen di
 | Fällig etwa am | Reststunden ÷ Minuten Reinigung pro Tag. Gemittelt über die Reinigungen der letzten 30 Tage (Archiv und Verlauf des Add-ons); erst ab Reinigungen an mindestens 3 Tagen. Bei 5 % oder weniger: „Fällig“. |
 | Zuletzt gewechselt am | Die Integration merkt sich, wenn ein Teil um mindestens 20 Prozentpunkte auf 90 % oder mehr springt (Zurücksetzen in der Seitenleiste oder der App). Vorher steht hier nichts. |
 | Bald fällig | 20 % oder weniger |
+
+### Räume
+
+Unter „Einstellungen“ → „Räume“ bekommt jeder Raum eigene Werte und alle Räume eine Reihenfolge. Die Werte liegen im Roboter, so wie in der MOVA-App, und gelten auch für Starts aus der App.
+
+| Schalter „Raumweise Einstellungen“ | Wirkung |
+|---|---|
+| an | Jeder Raum reinigt mit seinen eigenen Werten. In der Steuerung sind Reinigungsart, Saugkraft und Wasser dann gesperrt; der Hinweis dort führt mit „Räume einstellen“ hierher. |
+| aus | Für alle Räume gelten die Werte der Steuerung. Die Werte der Räume bleiben gespeichert, lassen sich aber nicht ändern. |
+
+Raum antippen öffnet seine Werte:
+
+| Wert | Stufen |
+|---|---|
+| Art | Saugen, Wischen, Saugen & Wischen |
+| Saugkraft (nicht bei „Wischen“) | Leise, Standard, Stark, Turbo |
+| Wasser (nicht bei „Saugen“) | Leicht feucht, Feucht, Nass |
+| Durchgänge | 1×, 2×, 3× |
+
+Hat die MOVA-App einen feineren Wasserwert gesetzt (1 bis 32), zeigt die Zeile „Wasser 10 von 32“, bis eine der drei Stufen gewählt wird.
+
+Die Reihenfolge ändern die Pfeile neben jedem Raum. Sie gilt, wenn die ganze Wohnung oder mehrere Räume auf einmal gereinigt werden, und geht auch bei ausgeschaltetem Schalter. „Reihenfolge zurücksetzen“ löscht die eigene Reihenfolge; je nach Modell reinigt der Roboter dann wieder in seiner eigenen Reihenfolge oder nach Raumnummer.
+
+Der Roboter übernimmt eine Änderung sofort, bestätigt sie aber erst mit der nächsten Karte, die er hochlädt. Bis dahin steht „Wird übernommen …“ unter den Räumen; die Seitenleiste fragt höchstens eine Minute lang alle 4 Sekunden nach.
+
+Räume, die der Roboter als ausgeblendet meldet, fehlen hier.
 
 ### Archiv
 
@@ -119,8 +145,8 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Planen: einmaliger Lauf zu Datum und Uhrzeit, Liste der geplanten Läufe | vorhanden (Beta) |
 | Benachrichtigungen (Integration → Konfigurieren) | vorhanden (Beta) |
 | Seitenleiste mit Steuerung, Pflege, Einstellungen, Statistik | vorhanden (Beta) |
+| Raumeinstellungen (Art, Saugkraft, Wasser, Durchgänge) und Reihenfolge, nur erster Roboter des Add-ons | vorhanden (Beta) |
 | Statistik nach Wochen, Räumen und Uhrzeit | geplant |
-| Raumeinstellungen und Reihenfolge | geplant |
 
 Der vollständige Plan steht in `PLAN.md`.
 
@@ -190,7 +216,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 - Die Statistik zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen. Das Archiv sammelt erst ab dem Einrichten.
 - Nicht stören: Die Seitenleiste zeigt den ersten Zeitraum (Entitäten des Add-ons). Weitere Zeiträume aus der MOVA-App bleiben unverändert und sind hier nicht zu sehen.
 
-- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Karte und Seitenleiste sind davon nicht betroffen; sie arbeiten über die Entitäten.
+- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Raumeinstellungen und Reihenfolge gibt es deshalb nur für ihn; bei den anderen steht ein Hinweis. Welcher es ist, erkennt die Integration an den Räumen: Name und Nummer jedes Raums aus der API müssen in der Karte genau eines Roboters stehen. Alles andere in Karte und Seitenleiste läuft über die Entitäten und geht für alle Roboter.
 - Sind raumweise Einstellungen an (Customized Cleaning), sperrt das Add-on Modus, Saugkraft und Wasser für die ganze Wohnung; die Karte zeigt dann einen Hinweis.
 
 - Die Knöpfe zum Zurücksetzen der Verschleißteile legt das Add-on deaktiviert an. Die Seitenleiste zeigt „Zurücksetzen“ erst, wenn sie am Gerät unter „Entitäten“ aktiviert sind. Der Knopf für den Entkalker ist immer aktiv.
@@ -210,6 +236,10 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 | Karte: „Entität … nicht gefunden“ | Falscher Sauger in der Kartenkonfiguration. |
 | Karte: „Wichtige Entitäten fehlen“ | Add-on läuft mit `discovery_set: extras` statt `all`. |
 | Karte: „Noch keine Karte“ | Der Roboter hat seine gespeicherte Karte noch nicht hochgeladen. |
+| Räume: „Das Add-on MOVA Local antwortet nicht.“ | Adresse der Add-on-API falsch oder Add-on aus. Ändern über „Neu konfigurieren“ am Eintrag. |
+| Räume: „Unklar, für welchen Roboter …“ | Die Räume der API passen zu keiner oder zu mehreren Karten, etwa bei zwei Robotern mit gleicher Wohnung. Diagnose herunterladen: Sie enthält `raeume` (aus der API) und je Roboter `karten_raeume`. |
+| Räume: „„Raumweise Einstellungen“ ist am Roboter aus.“ | Schalter oben in „Räume“ einschalten; der Roboter nimmt Werte je Raum nur dann an. |
+| Räume: „Der Roboter hat die Änderung abgelehnt: …“ | Der Roboter oder das Add-on hat den Befehl zurückgewiesen; dahinter steht die Antwort des Add-ons (englisch). Später noch einmal versuchen; bleibt es so, Diagnose schicken. |
 
 Diagnose: Einstellungen → Geräte & Dienste → MOVA → ⋮ → Diagnose herunterladen.
 
@@ -234,4 +264,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.7.0b1 (Beta).
+Version 0.8.0b1 (Beta).

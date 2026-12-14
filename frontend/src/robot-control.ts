@@ -43,6 +43,7 @@ import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
 import { optionLabel, stateLabel, t, type UiKey } from "./i18n";
 import { affineFrom, apply, mix, parseColour, type Affine, type CalibrationPoint, type Palette, type Rgb } from "./map";
 import { MapPainter } from "./map-painter";
+import { panelPath } from "./panel-route";
 import { statusHeader } from "./header";
 import { baseStyles, headerStyles } from "./styles";
 import type { Pose, Room } from "./types";
@@ -836,6 +837,12 @@ export class MovaControl extends LitElement {
     </div>`;
   }
 
+  /** Zu den Raumeinstellungen in der Seitenleiste (Reiter Einstellungen). */
+  private _openRooms = (): void => {
+    history.pushState(null, "", panelPath(this.vacuum, "einstellungen"));
+    window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
+  };
+
   private _controls(hass: Hass) {
     const modeId = this._id("cleaning_mode");
     const mode = modeId ? hass.states[modeId] : undefined;
@@ -865,7 +872,10 @@ export class MovaControl extends LitElement {
         : nothing}
       ${customOn ? nothing : this._segmented(hass, "cleangenius", "cleangenius")}
       ${customOn
-        ? html`<div class="note"><ha-icon icon="mdi:floor-plan"></ha-icon>${t(hass, "customized_active")}</div>`
+        ? html`<div class="note">
+            <ha-icon icon="mdi:floor-plan"></ha-icon><span>${t(hass, "customized_active")}</span>
+            <button class="note-link" data-action="room-settings" @click=${this._openRooms}>${t(hass, "room_settings")}</button>
+          </div>`
         : geniusOn
         ? html`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
         : html`${this._segmented(hass, "suction", "suction_level", {
@@ -1327,6 +1337,15 @@ export class MovaControl extends LitElement {
     }
     .note ha-icon {
       color: var(--mvc-accent);
+    }
+    .note span {
+      flex: 1;
+    }
+    .note-link {
+      flex: none;
+      color: var(--mvc-accent);
+      font-weight: 500;
+      padding: 4px 0;
     }
     .actions {
       display: flex;

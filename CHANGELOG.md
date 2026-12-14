@@ -1,5 +1,14 @@
 # Änderungen
 
+## 0.8.0b1 – 14.12.2026
+
+- Raumeinstellungen in der Seitenleiste unter „Einstellungen“ → „Räume“: je Raum Art (Saugen, Wischen, beides), Saugkraft, Wasser und Durchgänge, wie in der MOVA-App. Die Werte liegen im Roboter.
+- Reihenfolge der Räume mit Pfeilen ändern oder zurücksetzen.
+- Der Schalter „Raumweise Einstellungen“ steht jetzt bei den Räumen. Ist er an, führt der Hinweis in der Steuerung mit „Räume einstellen“ direkt dorthin.
+- Nur für den ersten Roboter des Add-ons: MOVA Local liefert die Räume bei mehreren Robotern nur für ihn. Bei den anderen steht ein Hinweis.
+- Bis der Roboter eine Änderung mit seiner nächsten Karte bestätigt, steht „Wird übernommen …“ unter den Räumen.
+- Die Diagnose enthält die Räume aus dem Add-on und aus den Karten der Roboter.
+
 ## 0.7.0b1 – 13.12.2026
 
 Die Integration heißt jetzt „MOVA“ und wird neu eingerichtet. Bitte die Hinweise zum Umstieg im README lesen.

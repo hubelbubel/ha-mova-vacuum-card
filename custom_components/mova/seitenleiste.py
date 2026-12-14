@@ -1,8 +1,9 @@
 """Seitenleiste „MOVA“: eigenes Panel für alle Nutzer, dazu die Abfrage des Archivs.
 
 Das Panel steckt in derselben Datei wie die Karte (`frontend/mova.js`, gleiche Adresse, also nur
-einmal geladen). Es zeigt alle Roboter des Add-ons; Daten kommen aus den Entitäten des Add-ons und
-über `mova/archiv` aus dem Archiv der Integration.
+einmal geladen). Es zeigt alle Roboter des Add-ons; Daten kommen aus den Entitäten des Add-ons,
+über `mova/archiv` aus dem Archiv der Integration und über `mova/raeume` (siehe `raeume.py`) aus
+der API des Add-ons.
 """
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from homeassistant.core import HomeAssistant, callback
 import probatio as vol
 
 from .const import DOMAIN, PANEL_PFAD
+from .raeume import async_raeume_anmelden
 from .roboter import MovaConfigEntry
 
 
@@ -30,6 +32,7 @@ async def async_seitenleiste_anmelden(hass: HomeAssistant, module_url: str) -> N
         require_admin=False,
     )
     websocket_api.async_register_command(hass, ws_archiv)
+    async_raeume_anmelden(hass)
 
 
 @websocket_api.websocket_command(

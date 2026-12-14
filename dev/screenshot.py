@@ -157,7 +157,38 @@ def daten() -> dict[str, Any]:
             },
             "raumnamen": {},
         }
-    return {"states": states, "entities": entities, "archiv": archiv}
+    # Raumeinstellungen: Die API des Add-ons spricht für den ersten Roboter.
+    erster = sim.ROBOTER[0]
+    stufe = {5: 1, 16: 2, 27: 3}
+    raeume: dict[str, Any] = {
+        f"vacuum.{erster.p}": {
+            "verfuegbar": True,
+            "karte": True,
+            "raumweise": False,
+            "reihenfolge": erster.reihenfolge,
+            "ausstehend": [],
+            "raeume": [
+                {
+                    "id": x.room_id,
+                    "name": x.name,
+                    "reihenfolge": erster.reihenfolge.index(x.room_id) + 1,
+                    "saugkraft": erster.raum_werte[x.room_id][0],
+                    "wasser": stufe.get(erster.raum_werte[x.room_id][1]),
+                    "wasser_roh": erster.raum_werte[x.room_id][1],
+                    "durchgaenge": erster.raum_werte[x.room_id][2],
+                    "art": erster.raum_werte[x.room_id][3],
+                }
+                for x in erster.wohnung.raeume
+            ],
+        }
+    }
+    for r in sim.ROBOTER[1:]:
+        raeume[f"vacuum.{r.p}"] = {
+            "verfuegbar": False,
+            "grund": "anderer_roboter",
+            "roboter": erster.name,
+        }
+    return {"states": states, "entities": entities, "archiv": archiv, "raeume": raeume}
 
 
 # Wie in ha_sandbox.py: vorhandenes Chrome, sonst das der Cloud-Umgebung.
@@ -189,6 +220,34 @@ SHOTS: list[tuple[str, tuple[int, int], str, str, bool, str | None, list[str]]] 
     ("vorschau-handy-einstellungen", HANDY, E40, "einstellungen", False, None, []),
     ("vorschau-handy-nicht-stoeren", HANDY, E40, "einstellungen", False, "[data-group='akku']", []),
     ("vorschau-tablet-einstellungen", TABLET, E40, "einstellungen", False, None, []),
+    (
+        "vorschau-handy-raeume",
+        HANDY,
+        E40,
+        "einstellungen",
+        False,
+        None,
+        ["[data-group='raeume'] .switch", "[data-room='2'] .room-main"],
+    ),
+    (
+        "vorschau-handy-raeume-aus",
+        HANDY,
+        E40,
+        "einstellungen",
+        False,
+        None,
+        ["[data-room='5'] [data-move='up']"],
+    ),
+    ("vorschau-handy-raeume-e30", HANDY, E30, "einstellungen", False, None, []),
+    (
+        "vorschau-tablet-raeume",
+        TABLET,
+        E40,
+        "einstellungen",
+        False,
+        None,
+        ["[data-group='raeume'] .switch", "[data-room='1'] .room-main"],
+    ),
     ("vorschau-handy-e30", HANDY, E30, "pflege", False, None, []),
     ("vorschau-handy-statistik", HANDY, E40, "statistik", False, None, []),
     ("vorschau-tablet-statistik", TABLET, E40, "statistik", False, None, []),
@@ -251,7 +310,8 @@ def main() -> int:
             page.wait_for_timeout(900 if tab == "steuerung" else 400)
             for selector in klicks:
                 page.locator(f"mova-panel {selector}").first.click()
-                page.wait_for_timeout(300)
+                # Nach dem Umschalten von „raumweise“ lädt die Seitenleiste die Räume nach 1,5 s neu.
+                page.wait_for_timeout(1900 if selector.endswith(".switch") else 300)
             if ziel:
                 page.locator(f"mova-panel {ziel}").first.scroll_into_view_if_needed()
                 page.wait_for_timeout(300)

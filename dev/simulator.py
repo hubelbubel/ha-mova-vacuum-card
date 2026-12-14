@@ -4,8 +4,9 @@
 Veröffentlicht über MQTT-Discovery dieselben Entitäten wie das Add-on (`discovery_set: all`,
 Namen und Themen wie in dessen discovery.py), mit erfundener Wohnung als Kartenbild, und
 reagiert auf Befehle: Start lässt den Roboter durch die Räume fahren, Station wäscht und
-trocknet, Auswahlen ändern ihren Wert. Dazu eine Attrappe der HTTP-API (GET /api/state), die wie
-das Add-on ab 0.3.13 nur für den ersten Roboter spricht.
+trocknet, Auswahlen ändern ihren Wert. Dazu eine Attrappe der HTTP-API (GET /api/state, Räume mit
+Einstellungen und Reihenfolge unter /api/rooms wie `rooms.py` des Add-ons), die wie das Add-on ab
+0.3.13 nur für den ersten Roboter spricht.
 
 Aufruf (im Hauptordner, in der .venv):  python dev/simulator.py
 Broker: 127.0.0.1:1883 ohne Anmeldung. API: 127.0.0.1:8099 für beide Roboter.
@@ -205,6 +206,9 @@ class Roboter:
     start_zeit: float = 0.0
     station_bis: float = 0.0
     station_art: str = "idle"
+    raum_werte: dict[int, list[int]] = field(default_factory=dict)
+    """Raum -> [Saugkraft 0-3, Wasser roh (5/16/27), Durchgänge, Art 0-2] wie `customeClean`."""
+    reihenfolge: list[int] = field(default_factory=list)
 
     @property
     def p(self) -> str:
@@ -227,6 +231,10 @@ def neuer_roboter(
 ) -> Roboter:
     r = Roboter(did, name, wohnung, mittel, resets)
     r.teile = teile or {}
+    vorgaben = {"Küche": [1, 27, 2, 2], "Bad": [1, 27, 1, 2], "Schlafzimmer": [0, 16, 1, 0]}
+    vorgaben |= {"Arbeitszimmer": [2, 5, 1, 0], "Flur": [2, 16, 1, 2]}
+    r.raum_werte = {x.room_id: list(vorgaben.get(x.name, [1, 16, 1, 2])) for x in wohnung.raeume}
+    r.reihenfolge = [x.room_id for x in wohnung.raeume]
     r.pose = kb.station_mm(wohnung)
     r.sensoren = {
         "state": "charging_completed",
@@ -1014,8 +1022,79 @@ async def api(r: Roboter) -> web.AppRunner:
             }
         )
 
+    stufe = {5: 1, 16: 2, 27: 3}
+
+    async def rooms(_: web.Request) -> web.Response:
+        out = []
+        for x in r.wohnung.raeume:
+            saug, wasser, mal, art = r.raum_werte[x.room_id]
+            platz = r.reihenfolge.index(x.room_id) + 1 if x.room_id in r.reihenfolge else None
+            out.append(
+                {
+                    "id": x.room_id,
+                    "name": x.name,
+                    "hidden": False,
+                    "order": platz,
+                    "suction": saug,
+                    "water": wasser,
+                    "water_level": stufe.get(wasser),
+                    "times": mal,
+                    "mode": art,
+                    "material": None,
+                    "direction": None,
+                }
+            )
+        return web.json_response(
+            {
+                "map": True,
+                "pending": [],
+                "customized_cleaning": r.schalter.get("customized_cleaning", False),
+                "order_form": "cleanOrder",
+                "order": r.reihenfolge,
+                "rooms": out,
+                "unpinned": [],
+            }
+        )
+
+    def nein(status: int, fehler: str) -> web.Response:
+        return web.json_response({"ok": False, "error": fehler}, status=status)
+
+    async def settings(request: web.Request) -> web.Response:
+        body = await request.json()
+        werte = r.raum_werte.get(body.get("room"))
+        if werte is None:
+            return nein(404, "unknown room")
+        if not r.schalter.get("customized_cleaning"):
+            return nein(409, "customised cleaning (4.26) is off")
+        felder = {"suction": (0, range(4)), "times": (2, range(1, 4)), "mode": (3, range(3))}
+        for key, wert in body.items():
+            if key == "water" and wert in (1, 2, 3):
+                werte[1] = {1: 5, 2: 16, 3: 27}[wert]
+            elif key in felder and wert in felder[key][1]:
+                werte[felder[key][0]] = wert
+            elif key != "room":
+                return nein(400, f"bad value for {key}")
+        log.info("%s: Raum %s = %s", r.name, body["room"], werte)
+        return web.json_response({"ok": True, "sent": {"customeClean": [[body["room"], *werte]]}})
+
+    async def order(request: web.Request) -> web.Response:
+        ids = (await request.json()).get("order") or []
+        if any(i not in r.raum_werte for i in ids):
+            return nein(404, "unknown room")
+        r.reihenfolge = ids + [i for i in r.reihenfolge if i not in ids]
+        log.info("%s: Reihenfolge %s", r.name, r.reihenfolge)
+        return web.json_response({"ok": True, "sent": {"cleanOrder": r.reihenfolge}})
+
+    async def clear(_: web.Request) -> web.Response:
+        r.reihenfolge = sorted(r.raum_werte)
+        return web.json_response({"ok": True, "sent": {"cleanOrder": []}})
+
     app = web.Application()
     app.router.add_get("/api/state", state)
+    app.router.add_get("/api/rooms", rooms)
+    app.router.add_post("/api/rooms/settings", settings)
+    app.router.add_post("/api/rooms/order", order)
+    app.router.add_post("/api/rooms/order/clear", clear)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", API_PORT).start()
