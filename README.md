@@ -161,12 +161,12 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
 | Fortschritt mit Fläche, Zeit, aktuellem Raum, „Bereich überspringen“ | vorhanden |
 | Zonen aufziehen (bis zu 10, verschieben, Größe ändern), Punkt reinigen oder anfahren | vorhanden |
-| Favoriten: Auswahl mit Einstellungen speichern, starten, planen | vorhanden (Beta) |
-| Planen: einmaliger Lauf zu Datum und Uhrzeit, Liste der geplanten Läufe | vorhanden (Beta) |
-| Benachrichtigungen (Integration → Konfigurieren) | vorhanden (Beta) |
-| Seitenleiste mit Steuerung, Pflege, Einstellungen, Statistik | vorhanden (Beta) |
-| Raumeinstellungen (Art, Saugkraft, Wasser, Durchgänge) und Reihenfolge, nur erster Roboter des Add-ons | vorhanden (Beta) |
-| Statistik nach Wochen, Räumen und Uhrzeit, Vergleich der Roboter | vorhanden (Beta) |
+| Favoriten: Auswahl mit Einstellungen speichern, starten, planen | vorhanden |
+| Planen: einmaliger Lauf zu Datum und Uhrzeit, Liste der geplanten Läufe | vorhanden |
+| Benachrichtigungen (Integration → Konfigurieren) | vorhanden |
+| Seitenleiste mit Steuerung, Pflege, Einstellungen, Statistik | vorhanden |
+| Raumeinstellungen (Art, Saugkraft, Wasser, Durchgänge) und Reihenfolge, nur erster Roboter des Add-ons | vorhanden |
+| Statistik nach Wochen, Räumen und Uhrzeit, Vergleich der Roboter | vorhanden |
 
 Der vollständige Plan steht in `PLAN.md`.
 
@@ -285,4 +285,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.9.0b1 (Beta).
+Version 0.9.0.

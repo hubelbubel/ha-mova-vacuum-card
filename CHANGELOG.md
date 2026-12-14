@@ -1,5 +1,29 @@
 # Änderungen
 
+## 0.9.0 – 14.12.2026
+
+Zweite stabile Version, mit allem aus den Betas seit 0.4.0. Wer von 0.4.0 kommt: Die Integration heißt jetzt „MOVA“ und wird einmal neu eingerichtet. Bitte vorher die Hinweise zum Umstieg im README lesen.
+
+Umstieg
+- Ein Eintrag für das Add-on statt einer je Roboter: Die Einrichtung fragt nur die Adresse des Add-ons und findet alle Roboter selbst, auch später hinzukommende. Eine Reparatur „MOVA Vacuum Card entfernen“ räumt danach die alten Einträge ab.
+- Favoriten, geplante Läufe und das Archiv aus einer Beta von „MOVA Vacuum Card“ werden beim ersten Start übernommen.
+- Aktionen heißen `mova.starten`, `mova.planen`, `mova.plan_loeschen`, `mova.favorit_speichern` und `mova.favorit_loeschen`. Automationen mit `mova_vacuum_card.*` bitte anpassen.
+- Die Dashboard-Karte heißt `custom:mova-card`; bestehende Karten `custom:mova-vacuum-card` laufen weiter.
+
+Neu seit 0.4.0
+- Seitenleiste „MOVA“ als App für alle Benutzer, mit allen Robotern zum Umschalten. Auf breiten Bildschirmen stehen Wohnungskarte und Bedienung nebeneinander.
+- Steuerung: wie die große Karte, mit Wohnungskarte, Räumen, Zonen, Punkt, Favoriten und Planen.
+- Pflege: Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen und Absaugen. Dazu alle Verbrauchsteile mit Zeichnung, Prozent, Reststunden, „Fällig etwa am …“, „Zuletzt gewechselt am …“ und Zurücksetzen mit Rückfrage.
+- Einstellungen: alle Einstellungen des Roboters nach Themen, jeweils mit einem Satz Erklärung, dazu „Nicht stören“ mit Zeitraum.
+- Räume: je Raum Art, Saugkraft, Wasser und Durchgänge sowie die Reihenfolge der Räume, wie in der MOVA-App. Das geht nur beim ersten Roboter des Add-ons.
+- Statistik: Verlauf nach Wochen oder Monaten aus der Langzeitstatistik von Home Assistant, mit Durchschnitt und Tabelle. Dazu ein Vergleich der Roboter, je Raum „zuletzt gereinigt“, eine Übersicht „Wann gereinigt wird“ nach Wochentag und Uhrzeit und die letzten 20 Reinigungen.
+- Die Dashboard-Karte gibt es in zwei Ansichten: `voll` und `kompakt` (Status, Favoriten, Start und Stopp, geplante Läufe). Wartung, Station und Statistik sind aus der Karte in die Seitenleiste gewandert.
+- Favoriten: die aktuelle Auswahl mit ihren Einstellungen unter einem Namen speichern, starten oder planen.
+- Planen: ein Lauf einmal zu Datum und Uhrzeit, auch bei geschlossenem Dashboard und über einen Neustart von Home Assistant hinweg. Meldet das Add-on den Roboter nach einem Neustart noch nicht, wartet der Lauf bis zu 10 Minuten auf ihn.
+- Benachrichtigungen (Integration → Konfigurieren): Reinigung fertig oder abgebrochen, Fehler, Wartung fällig, Station, geplanter Lauf, Roboter nicht erreichbar.
+- Archiv: Die Integration sammelt jede Reinigung mit den gereinigten Räumen, auch über die 20 des Add-ons hinaus, dazu die Teilewechsel.
+- Neue Sensoren je Roboter: „Favoriten“ und „Nächster geplanter Lauf“.
+
 ## 0.9.0b1 – 14.12.2026
 
 - Statistik in der Seitenleiste ausgebaut. Der neue Abschnitt „Verlauf“ zeigt gereinigte Fläche, Reinigungszeit oder Anzahl je Woche oder Monat, die letzten 12, aus der Langzeitstatistik von Home Assistant. Gestrichelt ist der Durchschnitt, Säule antippen zeigt die Werte, „Tabelle“ zeigt alles als Liste. Ohne Langzeitstatistik rechnet er mit dem Archiv.
