@@ -9,6 +9,7 @@ Home-Assistant-Integration „MOVA“ (Domain `mova`, per HACS installierbar) f�
 - `geraet/`: Client für die HTTP-API des Add-ons (nur aus HA Core erreichbar, nicht aus dem Browser). `raeume.py` reicht die Räume per Websocket an die Seitenleiste weiter; die API spricht nur für den ersten Roboter, erkannt an den Räumen seiner Karte.
 - `frontend/`: TypeScript + Lit, Einstieg `src/main.ts`. Gemeinsamer Baustein `mova-control` (`robot-control.ts`, Modi voll/kompakt/seite) für Karte (`mova-card.ts`) und Seitenleiste (`mova-panel.ts`). `npm run build` schreibt die gebaute Datei in die Integration. Die gebaute Datei wird mitcommittet; die CI prüft, dass sie aktuell ist.
 - `dev/simulator.py` + `dev/kartenbild.py`: MQTT-Broker und Nachbau des Add-ons (zwei Roboter, erfundene Wohnungen, Attrappe der API). Entitätsnamen und Themen wie in `discovery.py` des Add-ons halten.
+- `dev/langzeit.py`: erfundene Reinigungen über gut ein Jahr für Simulator (Summen, Verlauf), Vorschau (Archiv, Wochen und Monate) und Sandkasten (Archiv vor dem Start, Langzeitstatistik per `recorder/import_statistics`).
 - Quelle für die Entitäten des Add-ons: `JustAnotherPU/mova-local-ha`, `docs/ENTITIES.md` und `mova_local/discovery.py`, `entities.py`, `station.py`, `settings.py`, `tasks.py`.
 - Die Elemente werden erst angemeldet, wenn das Frontend steht (`home-assistant` definiert): Das Frontend ersetzt beim Start `window.customElements`, früher angemeldete Elemente gehen sonst verloren.
 
@@ -40,7 +41,7 @@ Home-Assistant-Integration „MOVA“ (Domain `mova`, per HACS installierbar) f�
 - **Texte** nur in `dev/build_translations.py`, dann `python dev/build_translations.py` und alle JSON committen. Ein Test prüft das.
 - **Icon:** Motiv in `dev/brand.py`, dann `python dev/brand.py` und `brand/` committen.
 - **Version** in `const.py`, `manifest.json`, `frontend/src/version.ts`, `frontend/package.json` und README „Stand“, dazu „## x.y.z – TT.MM.JJJJ“ in `CHANGELOG.md` mit Punkten für Nutzer (deutsch, ohne Interna). Die CI legt daraus das Release an.
-- **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, dann MOVA mit beiden Robotern), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher).
+- **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, dann MOVA mit beiden Robotern), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher). `vor_dem_start` und `ws_befehle` spielen Archiv und Langzeitstatistik ein (Recorder ist an).
 
 ## Prüfen (vor jedem Commit)
 

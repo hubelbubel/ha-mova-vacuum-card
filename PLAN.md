@@ -97,6 +97,7 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 - **Sandkasten** (`dev/ha_sandbox.py`): echtes Home Assistant mit Simulator, Einrichtung über die Oberfläche,
   Dashboard mit beiden Ansichten der Karte, Screenshots für Handy (390×844) und Tablet (820×1180).
 - **Vorschau** (`dev/screenshot.py`): Seitenleiste mit simuliertem `hass`, schnelle Screenshots.
+- **Langzeitdaten** (`dev/langzeit.py`): erfundene Reinigungen über gut ein Jahr für Summen, Archiv und Langzeitstatistik in Simulator, Vorschau und Sandkasten.
 
 ## 5. Schritte
 
@@ -104,8 +105,8 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 |---|---|---|
 | 0–4 ✓ | Karte mit Steuerung, Zonen, Station, Wartung, Statistik; Favoriten, Planen, Benachrichtigungen; Seitenleiste mit Verbrauchsteilen, Einstellungen, Archiv | bis 0.6.0b1 |
 | 5 ✓ | Umbau: Integration „MOVA“ (ein Eintrag, Roboter erkannt, Entitäten am Robotergerät, Übernahme der alten Daten), Seitenleiste mit Steuerung und Pflege, Karte voll und kompakt aus gemeinsamen Bausteinen, eine Datei | 0.7.0b1 |
-| **7** | **Raumeinstellungen:** Art, Saugkraft, Wasser, Durchgänge und Reihenfolge je Raum über die Add-on-API (nur der erste Roboter, erkannt an den Räumen seiner Karte), in der Seitenleiste unter „Einstellungen“ | 0.8.0b1 |
-| 6 | **Statistik:** Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Auswertung des Archivs, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | 0.9.0b1 |
+| 7 ✓ | Raumeinstellungen: Art, Saugkraft, Wasser, Durchgänge und Reihenfolge je Raum über die Add-on-API (nur der erste Roboter, erkannt an den Räumen seiner Karte), in der Seitenleiste unter „Einstellungen“ | 0.8.0b1 |
+| **6** | **Statistik:** Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Auswertung des Archivs, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | 0.9.0b1 |
 
 Jeder Schritt ist eine Beta, die du an der Anlage prüfst; danach eine stabile Version.
 

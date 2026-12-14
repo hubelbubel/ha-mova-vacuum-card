@@ -63,7 +63,7 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 | Steuerung | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Saugkraft, Wasser, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
 | Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen und Absaugen; dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
 | Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
-| Statistik | Summen, Durchschnitt, Diagramm und Liste der letzten 20 Reinigungen, darunter Stand des Archivs. Auswertungen nach Wochen, Räumen und Uhrzeit folgen. |
+| Statistik | Summen und Durchschnitt, Verlauf nach Wochen oder Monaten mit Vergleich der Roboter, Räume mit „zuletzt gereinigt“, Wochentag × Uhrzeit, die letzten 20 Reinigungen und der Stand des Archivs (siehe unten). |
 
 Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen die Lage eines Teils, nicht genau dein Modell.
 
@@ -98,6 +98,26 @@ Die Reihenfolge ändern die Pfeile neben jedem Raum. Sie gilt, wenn die ganze Wo
 Der Roboter übernimmt eine Änderung sofort, bestätigt sie aber erst mit der nächsten Karte, die er hochlädt. Bis dahin steht „Wird übernommen …“ unter den Räumen; die Seitenleiste fragt höchstens eine Minute lang alle 4 Sekunden nach.
 
 Räume, die der Roboter als ausgeblendet meldet, fehlen hier.
+
+### Statistik
+
+| Teil | Inhalt | Woher |
+|---|---|---|
+| Verlauf | Fläche, Zeit oder Anzahl je Woche (Montag bis Sonntag) oder Kalendermonat, die letzten 12. Gestrichelt der Durchschnitt der abgeschlossenen Wochen bzw. Monate (ab 2), blass die laufende. Säule antippen zeigt alle drei Werte; „Tabelle“ zeigt sie als Liste. | Langzeitstatistik von Home Assistant für die Sensoren `sensor.<P>_total_cleaned_area`, `_total_cleaning_time` und `_cleaning_count` des Add-ons. Fehlt sie, das Archiv. |
+| Vergleich der Roboter | Summe der letzten 12 Wochen bzw. Monate je Roboter, der gewählte farbig | Langzeitstatistik; nur bei mindestens 2 Robotern |
+| Räume | Wie oft jeder Raum in den letzten 30 Tagen gereinigt wurde und wann zuletzt; am längsten nicht gereinigte zuerst | Archiv (gereinigte Räume je Lauf) |
+| Wann gereinigt wird | Starts je Wochentag und Zeitfeld, je dunkler, desto mehr. Feld antippen zeigt die Zahl. | Archiv und Verlauf des Add-ons |
+| Letzte Reinigungen | Diagramm und Liste der letzten 20 | Verlauf des Add-ons |
+
+| Schwelle | Wert |
+|---|---|
+| Wochen bzw. Monate im Verlauf | 12 |
+| Zeitraum für „wie oft“ je Raum | 30 Tage |
+| Hinweis „lange nicht gereinigt“ (Uhr-Symbol, Warnfarbe) | ab 7 Tagen |
+| Zeitfeld in „Wann gereinigt wird“ | 2 Stunden (12 Felder je Tag) |
+| Durchschnittslinie im Verlauf | ab 2 abgeschlossenen Wochen bzw. Monaten |
+
+Wochen und Monate richten sich nach der Zeitzone von Home Assistant. Die Langzeitstatistik reicht so weit zurück wie der Recorder die Sensoren schon aufzeichnet, also meist bis zum Einrichten des Add-ons; das Archiv erst bis zum Einrichten dieser Integration (ab 0.6).
 
 ### Archiv
 
@@ -146,7 +166,7 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Benachrichtigungen (Integration → Konfigurieren) | vorhanden (Beta) |
 | Seitenleiste mit Steuerung, Pflege, Einstellungen, Statistik | vorhanden (Beta) |
 | Raumeinstellungen (Art, Saugkraft, Wasser, Durchgänge) und Reihenfolge, nur erster Roboter des Add-ons | vorhanden (Beta) |
-| Statistik nach Wochen, Räumen und Uhrzeit | geplant |
+| Statistik nach Wochen, Räumen und Uhrzeit, Vergleich der Roboter | vorhanden (Beta) |
 
 Der vollständige Plan steht in `PLAN.md`.
 
@@ -213,7 +233,8 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 
 ## Bekannte Grenzen
 
-- Die Statistik zeigt die letzten 20 Reinigungen, die das Add-on speichert; ältere nur in den Summen. Das Archiv sammelt erst ab dem Einrichten.
+- Einzelne Reinigungen gibt es nur aus dem Archiv (ab dem Einrichten) und aus dem Verlauf des Add-ons (die letzten 20). „Räume“ und „Wann gereinigt wird“ füllen sich deshalb erst mit der Zeit.
+- Der Verlauf nach Wochen und Monaten braucht den Recorder von Home Assistant. Sind die drei Summen-Sensoren dort ausgeschlossen, zeigt er nur, was das Archiv seit dem Einrichten kennt (Hinweis unter dem Diagramm).
 - Nicht stören: Die Seitenleiste zeigt den ersten Zeitraum (Entitäten des Add-ons). Weitere Zeiträume aus der MOVA-App bleiben unverändert und sind hier nicht zu sehen.
 
 - Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Raumeinstellungen und Reihenfolge gibt es deshalb nur für ihn; bei den anderen steht ein Hinweis. Welcher es ist, erkennt die Integration an den Räumen: Name und Nummer jedes Raums aus der API müssen in der Karte genau eines Roboters stehen. Alles andere in Karte und Seitenleiste läuft über die Entitäten und geht für alle Roboter.
@@ -264,4 +285,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.8.0b1 (Beta).
+Version 0.9.0b1 (Beta).

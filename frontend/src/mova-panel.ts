@@ -21,6 +21,8 @@ import { lookup, objectId, resolve, robotList, type RobotEntry } from "./entitie
 import { UNAVAILABLE, numberOf, stateOf, type Hass, type HassEntity } from "./hass";
 import { humanize, lang, partLabel, stationLabel, t, type UiKey } from "./i18n";
 import { illustration } from "./illustrations";
+import { METRICS, STAT_SENSORS, allRuns } from "./insights";
+import { InsightsState, insightsSections, insightsStyles, type InsightRobot } from "./insights-view";
 import { PARTS, stationProblem } from "./maintenance";
 import { careLabel, doneLabel, lastLabel, pt, tipOf } from "./panel-i18n";
 import { PANEL_PATH, panelPath, tabFrom, type Tab } from "./panel-route";
@@ -37,7 +39,7 @@ import {
   type SettingGroup,
 } from "./settings-catalog";
 import { runs } from "./stats";
-import { statsStyles, statsView } from "./stats-view";
+import { recentRuns, statsStyles, statsTiles } from "./stats-view";
 import { VERSION } from "./version";
 
 const TABS: readonly [Tab, string, "tab_control" | "tab_care" | "tab_settings" | "tab_stats"][] = [
@@ -83,6 +85,8 @@ export class MovaPanel extends LitElement {
   private _roomsTimer?: number;
   /** Wie oft nachgefragt wurde, ob der Roboter eine Änderung übernommen hat. */
   private _roomsPolls = 0;
+  /** Auswertungen der Statistik: Zeitraum, Kennzahl, Auswahl, Langzeitstatistik. */
+  private _insights = new InsightsState(this);
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -120,7 +124,11 @@ export class MovaPanel extends LitElement {
   }
 
   private _choose(vacuum: string | undefined, tab: Tab): void {
-    if (vacuum !== this._vacuum) this._roomOpen = undefined;
+    if (vacuum !== this._vacuum) {
+      this._roomOpen = undefined;
+      this._insights.selected = undefined;
+      this._insights.cell = undefined;
+    }
     this._roomsError = undefined;
     this._vacuum = vacuum;
     this._tab = tab;
@@ -144,11 +152,15 @@ export class MovaPanel extends LitElement {
   protected willUpdate(changed: PropertyValues): void {
     if (!this.hass || !(changed.has("hass") || changed.has("_vacuum") || changed.has("_tab"))) return;
     const { robot } = this._current(this.hass);
-    if (!robot?.configured) return;
+    if (!robot) return;
     const hass = this.hass;
     const p = { vacuum: robot.vacuum, prefix: objectId(robot.vacuum) };
-    this._watchRooms(hass, robot.vacuum, p);
     const history = lookup(hass, p, "sensor", "cleaning_history");
+    if (this._tab === "statistik") {
+      this._insights.watch(hass, this._insightRobots(hass), history ? (hass.states[history]?.last_updated ?? "") : "");
+    }
+    if (!robot.configured) return;
+    this._watchRooms(hass, robot.vacuum, p);
     // Neu laden, wenn eine Reinigung dazukommt oder ein Teil zurückgesetzt wurde.
     const key = [
       robot.vacuum,
@@ -675,35 +687,64 @@ export class MovaPanel extends LitElement {
     />`;
   }
 
-  // Statistik (ausführlich folgt; hier Summen, Diagramm, letzte Reinigungen und das Archiv)
+  // Statistik: Summen, Auswertungen (Wochen und Monate, Räume, Uhrzeit), letzte Reinigungen, Archiv
+
+  /** Alle Roboter mit den Sensoren für Fläche, Zeit und Anzahl (Statistik-IDs der Langzeitstatistik). */
+  private _insightRobots(hass: Hass): InsightRobot[] {
+    return robotList(hass).map((r) => {
+      const p = { vacuum: r.vacuum, prefix: objectId(r.vacuum) };
+      return {
+        vacuum: r.vacuum,
+        name: r.name,
+        ids: Object.fromEntries(METRICS.map((m) => [m, lookup(hass, p, "sensor", STAT_SENSORS[m])])),
+      };
+    });
+  }
 
   private _statsTab(hass: Hass, robot: RobotEntry) {
     const loc = locale(hass);
     const archive = this._archiveOf(robot.vacuum);
     const oldest = archive?.laeufe.length ? new Date(archive.laeufe[0].start * 1000) : undefined;
-    return html`<div class="surface stats-box">
-        ${statsView({
+    const resolved = resolve(hass, robot.vacuum);
+    const historyId = resolved.ids.cleaning_history;
+    const history = runs(historyId ? (hass.states[historyId]?.attributes as Record<string, unknown>) : undefined);
+    return html`<div class="surface stats-box">${statsTiles(hass, resolved)}</div>
+      <div class="settings-grid stats-grid">
+        ${insightsSections({
           hass,
-          robot: resolve(hass, robot.vacuum),
-          selectedRun: this._selectedRun,
-          selectRun: (i) => (this._selectedRun = i),
+          state: this._insights,
+          robots: this._insightRobots(hass),
+          vacuum: robot.vacuum,
+          runs: allRuns(archive?.laeufe ?? [], history),
+          archive,
+          configured: robot.configured,
+          now: new Date(),
         })}
-      </div>
-      ${robot.configured
-        ? html`<section class="group archive">
-            <h2><ha-icon icon="mdi:archive-outline"></ha-icon>${pt(hass, "archive")}</h2>
-            <p>
-              ${archive && oldest
-                ? pt(hass, "archive_count", { count: archive.laeufe.length.toLocaleString(loc), date: oldest.toLocaleDateString(loc) })
-                : pt(hass, "archive_empty")}
-            </p>
-            <p class="help">${pt(hass, "archive_next")}</p>
-          </section>`
-        : nothing}`;
+        <section class="group" data-group="letzte">
+          <h2><ha-icon icon="mdi:history"></ha-icon>${t(hass, "recent")}</h2>
+          ${recentRuns({
+            hass,
+            robot: resolved,
+            selectedRun: this._selectedRun,
+            selectRun: (i) => (this._selectedRun = i),
+          })}
+        </section>
+        ${robot.configured
+          ? html`<section class="group archive" data-group="archiv">
+              <h2><ha-icon icon="mdi:archive-outline"></ha-icon>${pt(hass, "archive")}</h2>
+              <p>
+                ${archive && oldest
+                  ? pt(hass, "archive_count", { count: archive.laeufe.length.toLocaleString(loc), date: oldest.toLocaleDateString(loc) })
+                  : pt(hass, "archive_empty")}
+              </p>
+            </section>`
+          : nothing}
+      </div>`;
   }
 
   static styles = [
     statsStyles,
+    insightsStyles,
     roomsStyles,
     css`
     /* Gescrollt wird das Dokument (das Frontend gibt Panels keine feste Höhe); die Kopfzeile klebt oben. */

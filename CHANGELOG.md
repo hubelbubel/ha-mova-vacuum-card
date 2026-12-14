@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.9.0b1 – 14.12.2026
+
+- Statistik in der Seitenleiste ausgebaut. Der neue Abschnitt „Verlauf“ zeigt gereinigte Fläche, Reinigungszeit oder Anzahl je Woche oder Monat, die letzten 12, aus der Langzeitstatistik von Home Assistant. Gestrichelt ist der Durchschnitt, Säule antippen zeigt die Werte, „Tabelle“ zeigt alles als Liste. Ohne Langzeitstatistik rechnet er mit dem Archiv.
+- Vergleich der Roboter: Summe der letzten 12 Wochen bzw. Monate für jeden Roboter.
+- „Räume“: wie oft jeder Raum in den letzten 30 Tagen gereinigt wurde und wann zuletzt. Räume, die seit 7 Tagen oder länger nicht dran waren, sind markiert.
+- „Wann gereinigt wird“: Starts nach Wochentag und Uhrzeit (2-Stunden-Felder).
+- Die letzten 20 Reinigungen stehen jetzt in einem eigenen Abschnitt.
+
 ## 0.8.0b1 – 14.12.2026
 
 - Raumeinstellungen in der Seitenleiste unter „Einstellungen“ → „Räume“: je Raum Art (Saugen, Wischen, beides), Saugkraft, Wasser und Durchgänge, wie in der MOVA-App. Die Werte liegen im Roboter.

@@ -61,6 +61,10 @@ const hass = {
       const a = cfg.daten.archiv[msg.sauger];
       if (a) return a;
     }
+    if (msg.type === "recorder/statistics_during_period") {
+      const alle = cfg.daten.statistik?.[msg.period] ?? {};
+      return Object.fromEntries(msg.statistic_ids.filter((id) => alle[id]).map((id) => [id, alle[id]]));
+    }
     const r = cfg.daten.raeume?.[msg.sauger];
     if (r && msg.type === "mova/raeume") return raeume(msg.sauger, r);
     if (r && !r.verfuegbar) throw { code: r.grund, message: r.grund };

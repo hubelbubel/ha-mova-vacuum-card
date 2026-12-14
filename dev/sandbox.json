@@ -308,9 +308,62 @@
         390,
         844
       ],
+      "scroll": "mova-panel [data-group='verlauf']"
+    },
+    {
+      "name": "handy-seitenleiste-statistik-monate",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-panel [data-filter='zeitraum'] [data-value='month']",
+        "mova-panel [data-filter='kennzahl'] [data-value='minutes']"
+      ],
+      "scroll": "mova-panel [data-part='vergleich']"
+    },
+    {
+      "name": "handy-seitenleiste-statistik-raeume",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "size": [
+        390,
+        844
+      ],
+      "scroll": "mova-panel [data-group='raeume-statistik']"
+    },
+    {
+      "name": "handy-seitenleiste-statistik-uhrzeit",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-panel [data-cell='0-4']"
+      ],
+      "scroll": "mova-panel [data-group='uhrzeit']"
+    },
+    {
+      "name": "handy-seitenleiste-statistik-letzte",
+      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "size": [
+        390,
+        844
+      ],
       "click": [
         "mova-panel .chart .bar[data-run='17'] .hit"
       ]
+    },
+    {
+      "name": "handy-seitenleiste-statistik-e30",
+      "path": "/mova?sauger=vacuum.mova_e30_ultra&tab=statistik",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true,
+      "scroll": "mova-panel [data-group='verlauf']"
     },
     {
       "name": "tablet-seitenleiste-statistik",
@@ -460,7 +513,7 @@
       "scroll": "text=Favoriten"
     }
   ],
-  "configuration": "notify:\n",
+  "configuration": "notify:\nrecorder:\n",
   "calls": [
     [
       "mova",
@@ -533,5 +586,14 @@
         "ziel": "alles"
       }
     ]
+  ],
+  "vor_dem_start": [
+    "dev/langzeit.py",
+    "speicher",
+    "{conf}"
+  ],
+  "ws_befehle": [
+    "dev/langzeit.py",
+    "statistik"
   ]
 }

@@ -10,6 +10,10 @@ Elemente anklicken (`click`: CSS-Selektoren, auch durch Shadow-DOM); `full_page`
 ganze Seite auf. Ein Eintrag in `flows` kann danach Optionen setzen (`options`: Eingaben des
 Options-Flows), `calls` ruft vor den Bildern Dienste auf (`zeitpunkt_in_min` wird zu einer Zeit
 ab jetzt), `configuration` ergänzt die configuration.yaml, `scroll` rollt ein Element ins Bild, `tap` tippt auf Koordinaten.
+`vor_dem_start` ist ein Befehl (Liste, `{conf}` wird zum Konfigurationsordner), der vor dem Start
+von HA läuft, etwa um `.storage` zu füllen. `ws_befehle` ist ein Befehl, dessen Ausgabe eine
+JSON-Liste von Websocket-Anfragen ist; sie gehen nach den Einrichtungen an HA (etwa
+`recorder/import_statistics`).
 
 Aufruf (im Hauptordner, in der .venv):  python dev/ha_sandbox.py /tmp/ha-shots
 Mit --offen bleibt HA nach den Screenshots laufen (http://127.0.0.1:8123, claude / sandkasten).
@@ -159,8 +163,8 @@ def wait_entity(entity_id: str, token: str, timeout: float = 120) -> None:
     raise SystemExit(f"{entity_id} ist nicht erschienen")
 
 
-def save_dashboard(config: dict[str, Any], token: str) -> None:
-    """Legt ein Dashboard (`url_path`, Standard „sandkasten“) an und speichert seine Konfiguration."""
+def ws_requests(requests: list[dict[str, Any]], token: str, what: str) -> None:
+    """Schickt Websocket-Anfragen nacheinander; bricht ab, wenn eine scheitert."""
     import asyncio
 
     import aiohttp
@@ -168,34 +172,39 @@ def save_dashboard(config: dict[str, Any], token: str) -> None:
     async def run() -> None:
         async with (
             aiohttp.ClientSession() as session,
-            session.ws_connect(BASE.replace("http", "ws") + "/api/websocket") as ws,
+            session.ws_connect(BASE.replace("http", "ws") + "/api/websocket", max_msg_size=0) as ws,
         ):
             await ws.receive_json()
             await ws.send_json({"type": "auth", "access_token": token})
             if (await ws.receive_json()).get("type") != "auth_ok":
                 raise SystemExit("WebSocket-Anmeldung fehlgeschlagen")
-            url_path = config.get("url_path", "sandkasten")
-            requests = [
-                {
-                    "type": "lovelace/dashboards/create",
-                    "url_path": url_path,
-                    "title": config.get("title", "Sandkasten"),
-                    "mode": "storage",
-                    "show_in_sidebar": True,
-                },
-                {
-                    "type": "lovelace/config/save",
-                    "url_path": url_path,
-                    "config": {k: v for k, v in config.items() if k != "url_path"},
-                },
-            ]
             for number, request in enumerate(requests, start=1):
                 await ws.send_json({"id": number, **request})
                 answer = await ws.receive_json()
                 if not answer.get("success"):
-                    raise SystemExit(f"Dashboard nicht gespeichert: {answer}")
+                    raise SystemExit(f"{what}: {answer}")
 
     asyncio.run(run())
+
+
+def save_dashboard(config: dict[str, Any], token: str) -> None:
+    """Legt ein Dashboard (`url_path`, Standard „sandkasten“) an und speichert seine Konfiguration."""
+    url_path = config.get("url_path", "sandkasten")
+    requests = [
+        {
+            "type": "lovelace/dashboards/create",
+            "url_path": url_path,
+            "title": config.get("title", "Sandkasten"),
+            "mode": "storage",
+            "show_in_sidebar": True,
+        },
+        {
+            "type": "lovelace/config/save",
+            "url_path": url_path,
+            "config": {k: v for k, v in config.items() if k != "url_path"},
+        },
+    ]
+    ws_requests(requests, token, "Dashboard nicht gespeichert")
 
 
 def screenshots(cfg: dict[str, Any], tokens: dict[str, Any], out: Path) -> list[str]:
@@ -280,6 +289,13 @@ def main() -> int:
         + cfg.get("configuration", "")
     )
 
+    if before := cfg.get("vor_dem_start"):
+        subprocess.run(
+            [sys.executable, *(arg.replace("{conf}", str(conf)) for arg in before)],
+            cwd=ROOT,
+            check=True,
+        )
+
     procs: list[subprocess.Popen[bytes]] = []
     log = conf / "home-assistant.log"
     try:
@@ -308,6 +324,11 @@ def main() -> int:
                 run_options(entry["result"]["entry_id"], options, tokens["access_token"])
         if dashboard := cfg.get("dashboard"):
             save_dashboard(dashboard, tokens["access_token"])
+        if command := cfg.get("ws_befehle"):
+            output = subprocess.run(
+                [sys.executable, *command], cwd=ROOT, check=True, capture_output=True, text=True
+            ).stdout
+            ws_requests(json.loads(output), tokens["access_token"], "Websocket-Befehl gescheitert")
         for domain_, service, data in cfg.get("calls", []):
             call(domain_, service, data, tokens["access_token"])
         time.sleep(cfg.get("settle_s", 5))

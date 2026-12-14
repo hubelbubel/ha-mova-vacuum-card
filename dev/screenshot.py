@@ -2,7 +2,7 @@
 """Vorschau der Seitenleiste ohne Home Assistant: Bilder für Handy und Tablet.
 
 Die Daten kommen aus dem Simulator (dieselben Entitäten und dasselbe Kartenbild wie im Sandkasten),
-das Archiv aus dem Verlauf wie in der Integration (`regeln.archiv_laeufe`). Die Seite
+Archiv und Langzeitstatistik aus der erfundenen Geschichte in `langzeit.py`. Die Seite
 `dev/vorschau/` lädt die gebaute `mova.js` mit einer Attrappe von hass. Vorher `npm run build` im
 Ordner frontend.
 
@@ -14,7 +14,6 @@ from __future__ import annotations
 from datetime import UTC, datetime, timedelta
 import functools
 import http.server
-import importlib.util
 import json
 from pathlib import Path
 import shutil
@@ -25,19 +24,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dev"))
 import kartenbild as kb  # noqa: E402
+import langzeit  # noqa: E402
 import simulator as sim  # noqa: E402
-
-
-def _regeln() -> Any:
-    """`regeln.py` ohne das Paket der Integration (das Home Assistant braucht)."""
-    spec = importlib.util.spec_from_file_location(
-        "regeln", ROOT / "custom_components/mova/regeln.py"
-    )
-    assert spec and spec.loader
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["regeln"] = mod
-    spec.loader.exec_module(mod)
-    return mod
 
 
 def _zustand(r: sim.Roboter, component: str, suffix: str) -> Any:
@@ -86,7 +74,6 @@ FAVORITEN = [
 
 def daten() -> dict[str, Any]:
     """States, Registry und Archiv wie im Sandkasten (ohne Home Assistant)."""
-    regeln = _regeln()
     states: dict[str, Any] = {}
     entities: dict[str, Any] = {}
     archiv: dict[str, Any] = {}
@@ -148,14 +135,13 @@ def daten() -> dict[str, Any]:
             "attributes": {"sauger": vacuum, "plaene": plaene, "friendly_name": "Nächster Lauf"},
         }
         tage = (40, 12) if r.reinigungsmittel else (75, 30)
-        archiv[vacuum] = {
-            "laeufe": regeln.archiv_laeufe(r.attribute["cleaning_history"]),
-            "wechsel": {
-                "main_brush": [(jetzt - timedelta(days=tage[0])).isoformat()],
-                "filter_cleaning": [(jetzt - timedelta(days=tage[1])).isoformat()],
-                "mop_pad": [(jetzt - timedelta(days=tage[1] + 3)).isoformat()],
-            },
-            "raumnamen": {},
+        archiv[vacuum] = langzeit.archiv(
+            r, langzeit.laeufe(r, jetzt.timestamp()), jetzt.timestamp()
+        )
+        archiv[vacuum]["wechsel"] = {
+            "main_brush": [(jetzt - timedelta(days=tage[0])).isoformat()],
+            "filter_cleaning": [(jetzt - timedelta(days=tage[1])).isoformat()],
+            "mop_pad": [(jetzt - timedelta(days=tage[1] + 3)).isoformat()],
         }
     # Raumeinstellungen: Die API des Add-ons spricht für den ersten Roboter.
     erster = sim.ROBOTER[0]
@@ -188,7 +174,14 @@ def daten() -> dict[str, Any]:
             "grund": "anderer_roboter",
             "roboter": erster.name,
         }
-    return {"states": states, "entities": entities, "archiv": archiv, "raeume": raeume}
+    statistik = langzeit.perioden_antworten(jetzt.timestamp())
+    return {
+        "states": states,
+        "entities": entities,
+        "archiv": archiv,
+        "raeume": raeume,
+        "statistik": statistik,
+    }
 
 
 # Wie in ha_sandbox.py: vorhandenes Chrome, sonst das der Cloud-Umgebung.
@@ -249,7 +242,55 @@ SHOTS: list[tuple[str, tuple[int, int], str, str, bool, str | None, list[str]]] 
         ["[data-group='raeume'] .switch", "[data-room='1'] .room-main"],
     ),
     ("vorschau-handy-e30", HANDY, E30, "pflege", False, None, []),
-    ("vorschau-handy-statistik", HANDY, E40, "statistik", False, None, []),
+    ("vorschau-handy-statistik", HANDY, E40, "statistik", False, "[data-group='verlauf']", []),
+    (
+        "vorschau-handy-statistik-monate",
+        HANDY,
+        E40,
+        "statistik",
+        False,
+        "[data-part='vergleich']",
+        [
+            "[data-filter='zeitraum'] [data-value='month']",
+            "[data-filter='kennzahl'] [data-value='minutes']",
+        ],
+    ),
+    (
+        "vorschau-handy-statistik-tabelle",
+        HANDY,
+        E40,
+        "statistik",
+        False,
+        "[data-table='verlauf']",
+        ["[data-action='tabelle']"],
+    ),
+    (
+        "vorschau-handy-statistik-raeume",
+        HANDY,
+        E40,
+        "statistik",
+        False,
+        "[data-group='raeume-statistik']",
+        [],
+    ),
+    (
+        "vorschau-handy-statistik-uhrzeit",
+        HANDY,
+        E40,
+        "statistik",
+        False,
+        "[data-group='uhrzeit']",
+        ["[data-cell='0-4']"],
+    ),
+    (
+        "vorschau-handy-statistik-dunkel",
+        HANDY,
+        E30,
+        "statistik",
+        True,
+        "[data-group='verlauf']",
+        ["[data-bucket='9'] .hit"],
+    ),
     ("vorschau-tablet-statistik", TABLET, E40, "statistik", False, None, []),
     ("vorschau-handy-dunkel", HANDY, E40, "steuerung", True, None, []),
     ("vorschau-tablet-einstellungen-dunkel", TABLET, E40, "einstellungen", True, None, []),
@@ -295,7 +336,10 @@ def main() -> int:
         browser = pw.chromium.launch(executable_path=CHROME) if CHROME else pw.chromium.launch()
         for name, (w, h), sauger, tab, dunkel, ziel, klicks in SHOTS:
             context = browser.new_context(
-                viewport={"width": w, "height": h}, device_scale_factor=2, locale="de-DE"
+                viewport={"width": w, "height": h},
+                device_scale_factor=2,
+                locale="de-DE",
+                timezone_id="Europe/Berlin",
             )
             vorgabe = {"daten": werte, "sauger": sauger, "tab": tab, "dunkel": dunkel}
             context.add_init_script(f"window.__VORSCHAU__ = {json.dumps(vorgabe)};")

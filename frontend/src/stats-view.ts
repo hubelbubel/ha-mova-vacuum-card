@@ -1,4 +1,4 @@
-/** Statistik eines Roboters: Summen, Durchschnitt, Diagramm und Liste der letzten Reinigungen. */
+/** Statistik eines Roboters: Summen und Durchschnitt (Kacheln), Diagramm und Liste der letzten Reinigungen. */
 import { css, html, nothing, svg } from "lit";
 import type { Robot } from "./entities";
 import { numberOf, stateOf, type Hass } from "./hass";
@@ -94,8 +94,8 @@ function chart(host: StatsHost, list: Run[]) {
   </figure>`;
 }
 
-export function statsView(host: StatsHost) {
-  const { hass, robot } = host;
+/** Summen des Add-ons und Mittelwerte der letzten Reinigungen als Kacheln. */
+export function statsTiles(hass: Hass, robot: Robot) {
   const historyId = robot.ids.cleaning_history;
   const list = runs(historyId ? (hass.states[historyId]?.attributes as Record<string, unknown>) : undefined);
   const avg = averages(list);
@@ -106,46 +106,53 @@ export function statsView(host: StatsHost) {
   const first = firstRaw && !Number.isNaN(Date.parse(firstRaw)) ? Date.parse(firstRaw) / 1000 : undefined;
   const locale = lang(hass) === "de" ? "de-DE" : "en-GB";
   return html`<div class="stats">
-      <div class="tiles">
-        ${count !== undefined ? tile(t(hass, "stat_count"), count.toLocaleString(locale), "count") : nothing}
-        ${area !== undefined ? tile(t(hass, "stat_area"), `${area.toLocaleString(locale)} m²`, "area") : nothing}
-        ${time !== undefined ? tile(t(hass, "stat_time"), duration(time), "time") : nothing}
-        ${first !== undefined
-          ? tile(t(hass, "stat_since"), new Date(first * 1000).toLocaleDateString(locale), "since")
-          : nothing}
-        ${avg.area !== undefined ? tile(t(hass, "avg_area"), `${avg.area} m²`, "avg_area") : nothing}
-        ${avg.minutes !== undefined ? tile(t(hass, "avg_time"), duration(avg.minutes), "avg_time") : nothing}
-      </div>
-      ${avg.count ? html`<div class="small-note">${t(hass, "avg_note", { count: avg.count })}</div>` : nothing}
-      ${list.length ? chart(host, list) : html`<div class="small-note">${t(hass, "no_history")}</div>`}
-      ${list.length
-        ? html`<h3>${t(hass, "recent")}</h3>
-            <div class="runs">
-              ${[...list].reverse().map((r) => {
-                const i = list.indexOf(r);
-                return html`<button
-                  class="run ${host.selectedRun === i ? "on" : ""}"
-                  @click=${() => host.selectRun(host.selectedRun === i ? undefined : i)}
-                >
-                  <ha-icon
-                    class=${r.completed === false ? "warn" : "ok"}
-                    icon=${r.completed === false ? "mdi:alert-circle-outline" : "mdi:check-circle-outline"}
-                    title=${t(hass, r.completed === false ? "aborted" : "finished")}
-                  ></ha-icon>
-                  <span class="run-main">
-                    <span class="run-when">${when(hass, r.start)}</span>
-                    <span class="run-what">
-                      ${runText(hass, r)}${r.completed === false ? ` · ${t(hass, "aborted")}` : ""}
-                      ${r.blocked
-                        ? html` · ${r.blocked === 1 ? t(hass, "blocked_one") : t(hass, "blocked_many", { count: r.blocked })}`
-                        : nothing}
-                    </span>
-                  </span>
-                </button>`;
-              })}
-            </div>`
+    <div class="tiles">
+      ${count !== undefined ? tile(t(hass, "stat_count"), count.toLocaleString(locale), "count") : nothing}
+      ${area !== undefined ? tile(t(hass, "stat_area"), `${area.toLocaleString(locale)} m²`, "area") : nothing}
+      ${time !== undefined ? tile(t(hass, "stat_time"), duration(time), "time") : nothing}
+      ${first !== undefined
+        ? tile(t(hass, "stat_since"), new Date(first * 1000).toLocaleDateString(locale), "since")
         : nothing}
-    </div>`;
+      ${avg.area !== undefined ? tile(t(hass, "avg_area"), `${avg.area} m²`, "avg_area") : nothing}
+      ${avg.minutes !== undefined ? tile(t(hass, "avg_time"), duration(avg.minutes), "avg_time") : nothing}
+    </div>
+    ${avg.count ? html`<div class="small-note">${t(hass, "avg_note", { count: avg.count })}</div>` : nothing}
+  </div>`;
+}
+
+/** Diagramm und Liste der letzten Reinigungen aus dem Verlauf des Add-ons. */
+export function recentRuns(host: StatsHost) {
+  const { hass, robot } = host;
+  const historyId = robot.ids.cleaning_history;
+  const list = runs(historyId ? (hass.states[historyId]?.attributes as Record<string, unknown>) : undefined);
+  if (!list.length) return html`<div class="small-note">${t(hass, "no_history")}</div>`;
+  return html`<div class="stats">
+    ${chart(host, list)}
+    <div class="runs">
+      ${[...list].reverse().map((r) => {
+        const i = list.indexOf(r);
+        return html`<button
+          class="run ${host.selectedRun === i ? "on" : ""}"
+          @click=${() => host.selectRun(host.selectedRun === i ? undefined : i)}
+        >
+          <ha-icon
+            class=${r.completed === false ? "warn" : "ok"}
+            icon=${r.completed === false ? "mdi:alert-circle-outline" : "mdi:check-circle-outline"}
+            title=${t(hass, r.completed === false ? "aborted" : "finished")}
+          ></ha-icon>
+          <span class="run-main">
+            <span class="run-when">${when(hass, r.start)}</span>
+            <span class="run-what">
+              ${runText(hass, r)}${r.completed === false ? ` · ${t(hass, "aborted")}` : ""}
+              ${r.blocked
+                ? html` · ${r.blocked === 1 ? t(hass, "blocked_one") : t(hass, "blocked_many", { count: r.blocked })}`
+                : nothing}
+            </span>
+          </span>
+        </button>`;
+      })}
+    </div>
+  </div>`;
 }
 
 export const statsStyles = css`

@@ -31,6 +31,7 @@ import paho.mqtt.client as mqtt
 
 sys.path.insert(0, str(Path(__file__).parent))
 import kartenbild as kb
+import langzeit
 
 PREFIX = "homeassistant"
 BASE = "mova_local"
@@ -266,10 +267,10 @@ def neuer_roboter(
         "filter_time_left": 6,
         "sensor_dirty_time_left": 19,
         "wheel_dirty_time_left": 26,
-        "cleaning_count": 148 if mittel else 61,
-        "total_cleaned_area": 6412 if mittel else 2150,
-        "total_cleaning_time": 5230 if mittel else 1980,
-        "first_cleaning_date": "2026-03-14T09:12:00+00:00",
+        "cleaning_count": 0,
+        "total_cleaned_area": 0,
+        "total_cleaning_time": 0,
+        "first_cleaning_date": None,
         "cleaning_history": None,
         "antiscalant": 57,
         "second_clean_status": "idle",
@@ -321,36 +322,21 @@ def neuer_roboter(
         "off_peak_charging_start": "23:00",
         "off_peak_charging_end": "06:00",
     }
+    # Verlauf und Summen aus derselben erfundenen Geschichte wie Archiv und Langzeitstatistik.
     jetzt = time.time()
-    verlauf = {}
-    arten = ["Cleaning", "Room cleaning", "Room cleaning", "Zone cleaning", "Cleaning"]
-    verfahren = [
-        "Default mode",
-        "Default mode",
-        "Cleangenius",
-        "Default mode",
-        "Customized cleaning",
-    ]
-    for i in range(20):
-        start = jetzt - (i + 1) * 64800 - 3600 * (i % 4)
-        key = time.strftime("%m-%d %H:%M", time.localtime(start))
-        ganz = arten[i % 5] == "Cleaning"
-        flaeche = (52 if mittel else 38) + (i * 7) % 11 if ganz else 8 + (i * 13) % 21
-        verlauf[key] = {
-            "timestamp": start,
-            "cleaning_time": f"{int(flaeche * 0.8) + i % 6} min",
-            "cleaned_area": f"{flaeche} m²",
-            "status": arten[i % 5],
-            "completed": i not in (3, 11),
-            "cleanup_method": verfahren[i % 5],
-            "blocked_rooms": {"2": "Restricted"} if i == 6 else {},
-            "multiple_cleaning_time": 1,
-            "pet": False,
-        }
-    r.sensoren["cleaning_history"] = time.strftime(
-        "%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(jetzt - 86400)
+    liste = langzeit.laeufe(r, jetzt)
+    # Fläche, Minuten und Anzahl aus der Zeit vor der erfundenen Geschichte
+    basis = (1200, 1100, 40) if mittel else (600, 520, 20)
+    r.sensoren["total_cleaned_area"] = basis[0] + sum(lauf.flaeche for lauf in liste)
+    r.sensoren["total_cleaning_time"] = basis[1] + sum(lauf.minuten for lauf in liste)
+    r.sensoren["cleaning_count"] = basis[2] + len(liste)
+    r.sensoren["first_cleaning_date"] = time.strftime(
+        "%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(liste[0].start - 40 * 86400)
     )
-    r.attribute["cleaning_history"] = verlauf
+    r.attribute["cleaning_history"] = langzeit.verlauf(liste)
+    r.sensoren["cleaning_history"] = time.strftime(
+        "%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(liste[-1].start + liste[-1].minuten * 60)
+    )
     r.attribute["shortcuts"] = {
         "shortcuts": [{"id": 32, "name": "Küche nach dem Essen", "running": False}]
     }
