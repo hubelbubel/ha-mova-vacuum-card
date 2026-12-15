@@ -44,6 +44,8 @@ Home-Assistant-Integration „MOVA Cockpit“ (Domain `mova_cockpit`, per HACS i
 - **Version** in `const.py`, `manifest.json`, `frontend/src/version.ts`, `frontend/package.json` und README „Stand“, dazu „## x.y.z – TT.MM.JJJJ“ in `CHANGELOG.md` mit Punkten für Nutzer (deutsch, ohne Interna). Die CI legt daraus das Release an.
 - **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, dann MOVA Cockpit mit beiden Robotern), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher). `vor_dem_start` und `ws_befehle` spielen Archiv und Langzeitstatistik ein (Recorder ist an).
 
+- **Bilder im README:** Auswahl in `dev/bilder.py`, nach dem Sandkasten `python dev/bilder.py /tmp/ha-shots` und `docs/bilder/` committen, wenn sich die Oberfläche sichtbar geändert hat. Im README absolut auf `raw.githubusercontent.com/.../main/` verlinkt, sonst zeigt HACS sie nicht.
+
 ## Prüfen (vor jedem Commit)
 
 ```bash

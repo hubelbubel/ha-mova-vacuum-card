@@ -19,6 +19,22 @@ Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selb
 - verschickt auf Wunsch Benachrichtigungen,
 - hängt ihre Entitäten an das Gerät des Roboters, das das Add-on anlegt.
 
+## So sieht es aus
+
+Aufnahmen aus einem echten Home Assistant mit dem Simulator aus `dev/`: Roboter, Wohnung und Zahlen sind erfunden.
+
+| Steuerung | Pflege | Einstellungen · Räume | Statistik |
+|---|---|---|---|
+| <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/steuerung.png" alt="Seitenleiste, Steuerung" width="190"> | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/pflege.png" alt="Seitenleiste, Pflege" width="190"> | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/raeume.png" alt="Seitenleiste, Räume" width="190"> | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/statistik.png" alt="Seitenleiste, Statistik" width="190"> |
+
+| Karte voll und kompakt | Karte, dunkles Design |
+|---|---|
+| <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/karte.png" alt="Dashboard-Karte voll und kompakt" width="190"> | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/karte-dunkel.png" alt="Dashboard-Karte im dunklen Design" width="190"> |
+
+| Tablet: Steuerung | Tablet: Statistik |
+|---|---|
+| <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/tablet-steuerung.png" alt="Seitenleiste auf dem Tablet, Steuerung" width="390"> | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/tablet-statistik.png" alt="Seitenleiste auf dem Tablet, Statistik" width="390"> |
+
 ## Voraussetzungen
 
 | Was | Wert |
@@ -293,6 +309,7 @@ ruff check custom_components tests dev && ruff format --check custom_components 
 python dev/build_translations.py
 python dev/brand.py
 python dev/ha_sandbox.py /tmp/ha-shots   # echtes HA mit Simulator, Screenshots (--nur <name>, --offen)
+python dev/bilder.py /tmp/ha-shots       # Bilder für dieses README nach docs/bilder/
 python dev/screenshot.py /tmp/shots      # Vorschau der Seitenleiste ohne HA (dev/vorschau/)
 python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei Roboter)
 ```
