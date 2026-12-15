@@ -112,6 +112,7 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 | 7 ✓ | Raumeinstellungen: Art, Saugkraft, Wasser, Durchgänge und Reihenfolge je Raum über die Add-on-API (nur der erste Roboter, erkannt an den Räumen seiner Karte), in der Seitenleiste unter „Einstellungen“ | 0.8.0b1 |
 | 6 ✓ | Statistik: Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Auswertung des Archivs, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | 0.9.0b1 |
 | ✓ | Stabile Version mit allem aus 5 bis 7 | 0.9.0 |
+| ✓ | Umbenennung in „MOVA Cockpit“ (`mova_cockpit`) mit Übernahme aus „MOVA“ | 1.0.0 |
 
 Jeder Schritt ist eine Beta, die du an der Anlage prüfst; danach eine stabile Version.
 
