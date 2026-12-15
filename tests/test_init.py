@@ -25,8 +25,8 @@ from pytest_homeassistant_custom_component.components.diagnostics import (
 )
 from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
-from custom_components.mova.const import DOMAIN, JS_URL
-from custom_components.mova.planer import Planer
+from custom_components.mova_cockpit.const import DOMAIN, JS_URL
+from custom_components.mova_cockpit.planer import Planer
 
 from .conftest import DID, VACUUM, roboter_anlegen
 
@@ -121,14 +121,14 @@ async def test_umstieg_von_mova_vacuum_card(
     roboter = entry.runtime_data.roboter[DID]
     assert roboter.archiv.laeufe == [{"start": 100.0, "flaeche": 30}]
     await flush_store(roboter.planer._store)
-    assert hass_storage[f"mova.{DID}"]["data"]["favoriten"] == [favorit]
+    assert hass_storage[f"mova_cockpit.{DID}"]["data"]["favoriten"] == [favorit]
 
     issue = ir.async_get(hass).async_get_issue(DOMAIN, "alte_integration")
     assert issue is not None
     assert issue.translation_placeholders == {"anzahl": "1"}
 
     assert await async_setup_component(hass, "repairs", {})
-    from custom_components.mova.repairs import async_create_fix_flow
+    from custom_components.mova_cockpit.repairs import async_create_fix_flow
 
     flow = await async_create_fix_flow(hass, "alte_integration", None)
     flow.hass = hass
@@ -141,21 +141,48 @@ async def test_umstieg_von_mova_vacuum_card(
     assert hass.states.get(FAVORITEN).attributes["favoriten"][0]["name"] == "Küche"
 
 
+async def test_reparatur_uebernimmt_uebrig_gebliebenes_mova(
+    hass: HomeAssistant, loaded: MockConfigEntry, hass_storage: dict[str, Any]
+) -> None:
+    """Ist „MOVA“ neben MOVA Cockpit noch eingerichtet, holt die Reparatur seine Daten."""
+    alt = MockConfigEntry(domain="mova", title="MOVA Local", data={"url": "demo"})
+    alt.add_to_hass(hass)
+    hass_storage[f"mova.{DID}"] = {
+        "version": 1,
+        "key": f"mova.{DID}",
+        "data": {"favoriten": [{"id": "x1", "name": "Flur", "ziel": "alles"}], "plaene": []},
+    }
+    await hass.config_entries.async_reload(loaded.entry_id)
+    await hass.async_block_till_done()
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, "alte_integration")
+    assert issue is not None
+    assert hass.states.get(FAVORITEN).state == "0"
+
+    from custom_components.mova_cockpit.reparatur import async_alte_eintraege_entfernen
+
+    await async_alte_eintraege_entfernen(hass)
+    await hass.async_block_till_done()
+    assert not hass.config_entries.async_entries("mova")
+    assert loaded.state is ConfigEntryState.LOADED
+    assert hass.states.get(FAVORITEN).attributes["favoriten"][0]["name"] == "Flur"
+    assert ir.async_get(hass).async_get_issue(DOMAIN, "neustart") is not None
+
+
 async def test_entfernen_loescht_speicher(
     hass: HomeAssistant, loaded: MockConfigEntry, hass_storage: dict[str, Any]
 ) -> None:
     planer: Planer = loaded.runtime_data.roboter[DID].planer
     await planer.async_favorit_speichern("Alles", {"ziel": "alles"})
     await flush_store(planer._store)
-    assert f"mova.{DID}" in hass_storage
+    assert f"mova_cockpit.{DID}" in hass_storage
     assert await hass.config_entries.async_remove(loaded.entry_id)
     await hass.async_block_till_done()
-    assert f"mova.{DID}" not in hass_storage
+    assert f"mova_cockpit.{DID}" not in hass_storage
 
 
 async def test_seitenleiste(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
-    panel = hass.data[DATA_PANELS]["mova"]
-    assert panel.sidebar_title == "MOVA"
+    panel = hass.data[DATA_PANELS]["mova-cockpit"]
+    assert panel.sidebar_title == "MOVA Cockpit"
     assert not panel.require_admin
     assert panel.config["_panel_custom"]["name"] == "mova-panel"
     assert panel.config["_panel_custom"]["module_url"].startswith(JS_URL)

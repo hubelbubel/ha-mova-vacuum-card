@@ -137,7 +137,7 @@ const UI = {
     job_zones: "{count} Zonen",
     job_zone: "1 Zone",
     job_spot: "Punkt",
-    no_integration: "Favoriten und Planen brauchen die Integration MOVA Vacuum Card für diesen Sauger.",
+    no_integration: "Favoriten und Planen brauchen die Integration MOVA Cockpit für diesen Sauger.",
   },
   en: {
     entity_missing: "Entity {entity} not found.",
@@ -272,7 +272,7 @@ const UI = {
     job_zones: "{count} zones",
     job_zone: "1 zone",
     job_spot: "Spot",
-    no_integration: "Favourites and scheduling need the MOVA Vacuum Card integration for this vacuum.",
+    no_integration: "Favourites and scheduling need the MOVA Cockpit integration for this vacuum.",
   },
 } as const;
 

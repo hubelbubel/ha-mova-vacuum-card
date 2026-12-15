@@ -1,7 +1,8 @@
 """Einrichtung: ein Eintrag für das Add-on MOVA Local, Adresse der Add-on-API prüfen.
 
 Die Roboter erkennt die Integration selbst (Geräte `mova_local_<did>` aus MQTT). Das Formular nennt
-die gefundenen; ohne Roboter wird nichts angelegt.
+die gefundenen; ohne Roboter wird nichts angelegt. Ist der Vorgänger „MOVA“ noch eingerichtet, folgt
+ein Schritt, der seine Daten übernimmt und ihn entfernt (`reparatur.py`).
 """
 
 from __future__ import annotations
@@ -35,8 +36,10 @@ from .const import (
     CONF_ZIELE,
     DEFAULT_URL,
     DOMAIN,
+    VORGAENGER,
 )
 from .geraet import DEMO, AddonApi, AddonFehler
+from .reparatur import async_vorgaenger_ersetzen, vorgaenger_da, vorgaenger_optionen
 from .roboter import roboter_finden
 
 TITLE = "MOVA Local"
@@ -57,6 +60,9 @@ class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ein Eintrag für das Add-on, die Roboter darunter erkennt die Integration."""
 
     VERSION = 1
+
+    def __init__(self) -> None:
+        self._eingaben: dict[str, Any] = {}
 
     @staticmethod
     @callback
@@ -81,10 +87,11 @@ class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
         return {"addon_url": ADDON_URL, "roboter": ", ".join(namen) or "–"}
 
     def _vorgabe(self) -> dict[str, Any]:
-        """Adresse aus „MOVA Vacuum Card“ übernehmen, falls es die noch gibt."""
-        for entry in self.hass.config_entries.async_entries(ALT_DOMAIN):
-            if url := entry.data.get(CONF_URL):
-                return {CONF_URL: url}
+        """Adresse aus „MOVA“ oder „MOVA Vacuum Card“ übernehmen, falls es die noch gibt."""
+        for domain in (VORGAENGER, ALT_DOMAIN):
+            for entry in self.hass.config_entries.async_entries(domain):
+                if url := entry.data.get(CONF_URL):
+                    return {CONF_URL: url}
         return {}
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -92,6 +99,9 @@ class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             errors = await self._async_check(user_input)
             if not errors:
+                self._eingaben = user_input
+                if vorgaenger_da(self.hass):
+                    return await self.async_step_uebernehmen()
                 return self.async_create_entry(title=TITLE, data=user_input)
         return self.async_show_form(
             step_id="user",
@@ -99,6 +109,18 @@ class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders=self._platzhalter(),
         )
+
+    async def async_step_uebernehmen(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Daten aus „MOVA“ übernehmen und den alten Eintrag entfernen."""
+        if user_input is None:
+            return self.async_show_form(
+                step_id="uebernehmen", description_placeholders=self._platzhalter()
+            )
+        optionen = vorgaenger_optionen(self.hass)
+        await async_vorgaenger_ersetzen(self.hass)
+        return self.async_create_entry(title=TITLE, data=self._eingaben, options=optionen)
 
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None

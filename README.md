@@ -1,6 +1,6 @@
-# MOVA
+# MOVA Cockpit
 
-Integration für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – die Seitenleiste „MOVA“ als App (Steuerung, Pflege, Einstellungen, Statistik) und eine Dashboard-Karte in zwei Größen.
+Integration für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – die Seitenleiste „MOVA Cockpit“ als App (Steuerung, Pflege, Einstellungen, Statistik) und eine Dashboard-Karte in zwei Größen.
 
 > [!TIP]
 > **Ohne MOVA Local gäbe es diese Integration nicht.** Die ganze Arbeit, die MOVA-Roboter ohne Cloud und ohne App mit Home Assistant sprechen zu lassen – Protokoll, Entitäten, Kartenbild, Befehle für Räume, Zonen und Station –, steckt im Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von [JustAnotherPU](https://github.com/JustAnotherPU). Diese Integration ist nur die Oberfläche darauf. Wenn sie dir gefällt, lass dort einen ⭐ da.
@@ -12,7 +12,7 @@ Integration für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://git
 
 Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selbst über MQTT, auch solche, die später dazukommen. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on. Die Integration
 
-- bringt die Seitenleiste „MOVA“ mit (für alle Benutzer),
+- bringt die Seitenleiste „MOVA Cockpit“ mit (für alle Benutzer),
 - lädt die Dashboard-Karte automatisch im Frontend (keine Ressource von Hand eintragen),
 - speichert Favoriten und geplante Läufe und startet sie,
 - sammelt ein Archiv der Reinigungen und Teilewechsel,
@@ -31,8 +31,8 @@ Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selb
 ## Installation
 
 1. HACS → Benutzerdefinierte Repositories → `https://github.com/hubelbubel/ha-mova-vacuum-card`, Typ „Integration“.
-2. „MOVA“ installieren, Home Assistant neu starten.
-3. Einstellungen → Geräte & Dienste → Integration hinzufügen → „MOVA“.
+2. „MOVA Cockpit“ installieren, Home Assistant neu starten.
+3. Einstellungen → Geräte & Dienste → Integration hinzufügen → „MOVA Cockpit“.
 4. Die Einrichtung zeigt die gefundenen Roboter. Adresse der Add-on-API bestätigen, fertig.
 
 | Feld | Bedeutung | Standard |
@@ -41,22 +41,36 @@ Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selb
 
 Die Einrichtung bricht ab, wenn das Add-on unter der Adresse nicht antwortet oder kein Roboter gefunden wird. Es gibt nur einen Eintrag. Ändern über „Neu konfigurieren“ am Eintrag. Entfernen: Eintrag löschen, dann in HACS deinstallieren.
 
-### Umstieg von „MOVA Vacuum Card“ (bis 0.6)
+### Umstieg von „MOVA“ (0.7 bis 0.9)
 
-Die Integration hieß früher „MOVA Vacuum Card“ (`mova_vacuum_card`) und hatte einen Eintrag je Roboter. HACS installiert „MOVA“ als neue Integration in `custom_components/mova`; der alte Ordner bleibt liegen.
+Die Integration hieß von 0.7 bis 0.9 „MOVA“ (`mova`). Der Name klang nach einer offiziellen Integration, deshalb heißt sie jetzt „MOVA Cockpit“ (`mova_cockpit`). HACS installiert sie als neue Integration in `custom_components/mova_cockpit`; der alte Ordner bleibt liegen, und „MOVA“ läuft weiter, bis MOVA Cockpit eingerichtet ist.
 
 | Schritt | Was passiert |
 |---|---|
-| MOVA einrichten | Die Adresse kommt aus dem alten Eintrag. Favoriten, geplante Läufe und das Archiv werden je Roboter übernommen. |
-| Reparatur „MOVA Vacuum Card entfernen“ | Erscheint unter Einstellungen → Reparaturen. „Absenden“ entfernt die alten Einträge und die alte Seitenleiste. Danach Home Assistant neu starten. |
+| MOVA Cockpit einrichten | Die Adresse kommt aus dem Eintrag von „MOVA“. Ein zweiter Schritt „„MOVA“ übernehmen“ nennt, was übernommen wird: je Roboter Favoriten, geplante Läufe und das Archiv, dazu die Benachrichtigungen. „OK“ übernimmt alles und entfernt danach den Eintrag von „MOVA“ samt seiner Seitenleiste. |
+| Meldung „Home Assistant neu starten“ | Erscheint unter Einstellungen → Reparaturen. Bis zum Neustart lädt das Frontend noch die alte Karte und Seitenleiste. |
+| Seitenleiste | heißt „MOVA Cockpit“, Adresse `/mova-cockpit` statt `/mova`. Lesezeichen anpassen. |
+| Dashboards | Karten mit `custom:mova-card` (und `custom:mova-vacuum-card`) laufen weiter. |
+| Automationen | Aktionen heißen jetzt `mova_cockpit.starten` statt `mova.starten` usw.; von Hand ändern. |
+| Entitäten | `sensor.<P>_favoriten` und `sensor.<P>_nachster_geplanter_lauf` behalten ihre Namen. |
+| Alter Ordner | `custom_components/mova` nach dem Neustart löschen. |
+
+### Umstieg von „MOVA Vacuum Card“ (bis 0.6)
+
+Die Integration hieß früher „MOVA Vacuum Card“ (`mova_vacuum_card`) und hatte einen Eintrag je Roboter.
+
+| Schritt | Was passiert |
+|---|---|
+| MOVA Cockpit einrichten | Die Adresse kommt aus dem alten Eintrag. Favoriten, geplante Läufe und das Archiv werden je Roboter übernommen. |
+| Reparatur „Alte Integration entfernen“ | Erscheint unter Einstellungen → Reparaturen. „Absenden“ entfernt die alten Einträge und die alte Seitenleiste. Danach Home Assistant neu starten. |
 | Dashboards | Karten mit `custom:mova-vacuum-card` laufen weiter; der alte Name ist ein zweiter Name für die neue Karte. |
-| Automationen | Aktionen heißen jetzt `mova.starten` statt `mova_vacuum_card.starten` usw.; von Hand ändern. |
+| Automationen | Aktionen heißen jetzt `mova_cockpit.starten` statt `mova_vacuum_card.starten` usw.; von Hand ändern. |
 | Entitäten | Favoriten und nächster Lauf hängen jetzt am Robotergerät (`sensor.mova_e40_ultra_favoriten`). Die alten Entitäten am Gerät „Add-on-Verbindung …“ und der Sensor „Roboter verbunden“ fallen weg. |
 | Alter Ordner | `custom_components/mova_vacuum_card` und den alten Eintrag in HACS nach dem Neustart löschen. |
 
-## Seitenleiste „MOVA“
+## Seitenleiste „MOVA Cockpit“
 
-Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Oben die Roboter zum Umschalten, darunter vier Reiter. Auf breiten Bildschirmen (Tablet quer) stehen die Wohnungskarte und die Bedienung nebeneinander. Direkt verlinken: `/mova?sauger=vacuum.mova_e40_ultra&tab=pflege` (`steuerung`, `pflege`, `einstellungen`, `statistik`).
+Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Oben die Roboter zum Umschalten, darunter vier Reiter. Auf breiten Bildschirmen (Tablet quer) stehen die Wohnungskarte und die Bedienung nebeneinander. Direkt verlinken: `/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=pflege` (`steuerung`, `pflege`, `einstellungen`, `statistik`).
 
 | Reiter | Inhalt |
 |---|---|
@@ -126,13 +140,13 @@ Wochen und Monate richten sich nach der Zeitzone von Home Assistant. Die Langzei
 | Läufe | jede Reinigung aus dem Verlauf des Add-ons, mit Start, Dauer, Fläche, Art, abgebrochen, nicht erreichten Räumen und den gereinigten Räumen |
 | Höchstens | 5000 Läufe je Roboter, danach fallen die ältesten weg |
 | Teilewechsel | die letzten 20 je Teil |
-| Gespeichert | in Home Assistant (`.storage/mova.<roboter>.archiv`), gelöscht mit dem Eintrag |
+| Gespeichert | in Home Assistant (`.storage/mova_cockpit.<roboter>.archiv`), gelöscht mit dem Eintrag |
 
 Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on gerade kennt; ältere gibt es nur in den Summen.
 
 ## Karte
 
-Im Dashboard „Karte hinzufügen“ → „MOVA“, Sauger und Ansicht wählen. Je Roboter eine Karte.
+Im Dashboard „Karte hinzufügen“ → „MOVA Cockpit“, Sauger und Ansicht wählen. Je Roboter eine Karte.
 
 | Ansicht | Inhalt | Breite im Raster |
 |---|---|---|
@@ -185,7 +199,7 @@ Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht
 
 ## Benachrichtigungen
 
-Einstellungen → Geräte & Dienste → MOVA → Zahnrad. Gilt für alle Roboter. „Senden an“: ein oder mehrere `notify.*`-Dienste, etwa `notify.mobile_app_<handy>` der Companion-App. Leer heißt: keine Meldungen.
+Einstellungen → Geräte & Dienste → MOVA Cockpit → Zahnrad. Gilt für alle Roboter. „Senden an“: ein oder mehrere `notify.*`-Dienste, etwa `notify.mobile_app_<handy>` der Companion-App. Leer heißt: keine Meldungen.
 
 | Ereignis | Wann | Beispiel |
 |---|---|---|
@@ -204,14 +218,14 @@ Alle mit `sauger: vacuum.…`. Ein Auftrag besteht aus `ziel` (`alles`, `raeume`
 
 | Aktion | Zweck |
 |---|---|
-| `mova.starten` | Favorit (`favorit`) oder Auftrag sofort starten |
-| `mova.planen` | einmal zu `zeitpunkt` starten; gibt die ID des Plans zurück |
-| `mova.plan_loeschen` | geplanten Lauf löschen (`plan`) |
-| `mova.favorit_speichern` | Auftrag unter `name` speichern; gleicher Name ersetzt |
-| `mova.favorit_loeschen` | Favorit löschen (`favorit`) |
+| `mova_cockpit.starten` | Favorit (`favorit`) oder Auftrag sofort starten |
+| `mova_cockpit.planen` | einmal zu `zeitpunkt` starten; gibt die ID des Plans zurück |
+| `mova_cockpit.plan_loeschen` | geplanten Lauf löschen (`plan`) |
+| `mova_cockpit.favorit_speichern` | Auftrag unter `name` speichern; gleicher Name ersetzt |
+| `mova_cockpit.favorit_loeschen` | Favorit löschen (`favorit`) |
 
 ```yaml
-action: mova.starten
+action: mova_cockpit.starten
 data:
   sauger: vacuum.mova_e40_ultra
   ziel: raeume
@@ -262,7 +276,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 | Räume: „„Raumweise Einstellungen“ ist am Roboter aus.“ | Schalter oben in „Räume“ einschalten; der Roboter nimmt Werte je Raum nur dann an. |
 | Räume: „Der Roboter hat die Änderung abgelehnt: …“ | Der Roboter oder das Add-on hat den Befehl zurückgewiesen; dahinter steht die Antwort des Add-ons (englisch). Später noch einmal versuchen; bleibt es so, Diagnose schicken. |
 
-Diagnose: Einstellungen → Geräte & Dienste → MOVA → ⋮ → Diagnose herunterladen.
+Diagnose: Einstellungen → Geräte & Dienste → MOVA Cockpit → ⋮ → Diagnose herunterladen.
 
 ## Dank
 
@@ -285,4 +299,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 0.9.0.
+Version 0.10.0b1 (Beta).

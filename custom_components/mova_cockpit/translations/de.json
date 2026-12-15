@@ -3,7 +3,17 @@
     "step": {
       "user": {
         "title": "MOVA Local verbinden",
-        "description": "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA“; die Karte fügst du im Dashboard hinzu.",
+        "description": "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
+        "data": {
+          "url": "Adresse der Add-on-API"
+        },
+        "data_description": {
+          "url": "Adresse des Add-ons aus Sicht von Home Assistant, Standard http://127.0.0.1:8099 (Option web_port). Gebraucht für die Raumeinstellungen in der Seitenleiste. „demo“ liefert Beispielwerte."
+        }
+      },
+      "uebernehmen": {
+        "title": "„MOVA“ übernehmen",
+        "description": "Die bisherige Integration „MOVA“ ist noch eingerichtet. Mit „OK“ übernimmt MOVA Cockpit für **{roboter}** Favoriten, geplante Läufe, das Archiv und die Benachrichtigungen und entfernt danach den Eintrag von „MOVA“.\n\nDanach Home Assistant neu starten. Dashboards mit der Karte laufen weiter. Aktionen heißen jetzt `mova_cockpit.starten` usw., Automationen bitte anpassen.",
         "data": {
           "url": "Adresse der Add-on-API"
         },
@@ -27,7 +37,7 @@
       "no_robots": "Kein Roboter von MOVA Local gefunden. Läuft das Add-on, und ist MQTT eingerichtet?"
     },
     "abort": {
-      "single_instance_allowed": "MOVA ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
+      "single_instance_allowed": "MOVA Cockpit ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
       "reconfigure_successful": "Die Adresse wurde geändert."
     }
   },
@@ -172,15 +182,19 @@
   },
   "issues": {
     "alte_integration": {
-      "title": "„MOVA Vacuum Card“ entfernen",
+      "title": "Alte Integration entfernen",
       "fix_flow": {
         "step": {
           "confirm": {
-            "title": "„MOVA Vacuum Card“ entfernen",
-            "description": "„MOVA“ ersetzt „MOVA Vacuum Card“. Favoriten, geplante Läufe und das Archiv sind schon übernommen, Dashboards mit der alten Karte laufen weiter.\n\nMit „Absenden“ werden die {anzahl} alten Einträge entfernt, die alte Seitenleiste verschwindet. Danach Home Assistant neu starten. Den Ordner custom_components/mova_vacuum_card kannst du später löschen."
+            "title": "Alte Integration entfernen",
+            "description": "MOVA Cockpit ersetzt „MOVA“ und „MOVA Vacuum Card“. Favoriten, geplante Läufe und das Archiv übernimmt MOVA Cockpit, Dashboards mit der alten Karte laufen weiter.\n\nMit „Absenden“ werden die {anzahl} alten Einträge entfernt, die alte Seitenleiste verschwindet. Danach Home Assistant neu starten. Die Ordner custom_components/mova und custom_components/mova_vacuum_card kannst du später löschen."
           }
         }
       }
+    },
+    "neustart": {
+      "title": "Home Assistant neu starten",
+      "description": "MOVA Cockpit hat „MOVA“ abgelöst. Bis zum Neustart laden Seitenleiste und Karte noch die alte Version. Danach kannst du den Ordner custom_components/mova löschen."
     }
   },
   "selector": {

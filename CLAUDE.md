@@ -1,10 +1,11 @@
 # CLAUDE.md
 
-Home-Assistant-Integration „MOVA“ (Domain `mova`, per HACS installierbar) für MOVA-Roboter am Add-on MOVA Local: Seitenleiste als App (Steuerung, Pflege, Einstellungen, Statistik) und Dashboard-Karte (voll/kompakt). Bis 0.6 hieß sie „MOVA Vacuum Card“ (`mova_vacuum_card`). Entstanden aus der Vorlage `hubelbubel/ha-integration-vorlage`. Beschreibung für Nutzer: `README.md`, Plan und Phasen: `PLAN.md`.
+Home-Assistant-Integration „MOVA Cockpit“ (Domain `mova_cockpit`, per HACS installierbar) für MOVA-Roboter am Add-on MOVA Local: Seitenleiste als App (Steuerung, Pflege, Einstellungen, Statistik) und Dashboard-Karte (voll/kompakt). Bis 0.6 hieß sie „MOVA Vacuum Card“ (`mova_vacuum_card`), von 0.7 bis 0.9 „MOVA“ (`mova`). Entstanden aus der Vorlage `hubelbubel/ha-integration-vorlage`. Beschreibung für Nutzer: `README.md`, Plan und Phasen: `PLAN.md`.
 
 ## Aufbau
 
-- `custom_components/mova/`: Integration. Ein Eintrag für das Add-on (nur Adresse der API), die Roboter erkennt `roboter.py` über die MQTT-Geräte (`mova_local_<did>`). Eigene Entitäten hängen am Robotergerät des Add-ons (`device_entry`). Liefert eine gebaute Datei aus (`frontend/mova.js`): per `add_extra_js_url` für die Karte und als Modul der Seitenleiste `/mova`. Die Roboter-Entitäten kommen vom Add-on über MQTT, nicht von hier.
+- `custom_components/mova_cockpit/`: Integration. Ein Eintrag für das Add-on (nur Adresse der API), die Roboter erkennt `roboter.py` über die MQTT-Geräte (`mova_local_<did>`). Eigene Entitäten hängen am Robotergerät des Add-ons (`device_entry`). Liefert eine gebaute Datei aus (`frontend/mova.js`): per `add_extra_js_url` für die Karte und als Modul der Seitenleiste `/mova-cockpit`. Die Roboter-Entitäten kommen vom Add-on über MQTT, nicht von hier.
+- Umstieg von `mova`: Die Einrichtung übernimmt Speicher und Optionen und entfernt den alten Eintrag (`reparatur.py`, Schritt `uebernehmen` in `config_flow.py`).
 - Umstieg von `mova_vacuum_card`: Speicher je Roboter werden beim ersten Laden übernommen (`planer.py`, `archiv.py`), die Reparatur in `reparatur.py`/`repairs.py` entfernt die alten Einträge.
 - `geraet/`: Client für die HTTP-API des Add-ons (nur aus HA Core erreichbar, nicht aus dem Browser). `raeume.py` reicht die Räume per Websocket an die Seitenleiste weiter; die API spricht nur für den ersten Roboter, erkannt an den Räumen seiner Karte.
 - `frontend/`: TypeScript + Lit, Einstieg `src/main.ts`. Gemeinsamer Baustein `mova-control` (`robot-control.ts`, Modi voll/kompakt/seite) für Karte (`mova-card.ts`) und Seitenleiste (`mova-panel.ts`). `npm run build` schreibt die gebaute Datei in die Integration. Die gebaute Datei wird mitcommittet; die CI prüft, dass sie aktuell ist.
@@ -41,7 +42,7 @@ Home-Assistant-Integration „MOVA“ (Domain `mova`, per HACS installierbar) f�
 - **Texte** nur in `dev/build_translations.py`, dann `python dev/build_translations.py` und alle JSON committen. Ein Test prüft das.
 - **Icon:** Motiv in `dev/brand.py`, dann `python dev/brand.py` und `brand/` committen.
 - **Version** in `const.py`, `manifest.json`, `frontend/src/version.ts`, `frontend/package.json` und README „Stand“, dazu „## x.y.z – TT.MM.JJJJ“ in `CHANGELOG.md` mit Punkten für Nutzer (deutsch, ohne Interna). Die CI legt daraus das Release an.
-- **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, dann MOVA mit beiden Robotern), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher). `vor_dem_start` und `ws_befehle` spielen Archiv und Langzeitstatistik ein (Recorder ist an).
+- **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, dann MOVA Cockpit mit beiden Robotern), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher). `vor_dem_start` und `ws_befehle` spielen Archiv und Langzeitstatistik ein (Recorder ist an).
 
 ## Prüfen (vor jedem Commit)
 

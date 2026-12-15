@@ -1,9 +1,9 @@
 /**
- * Seitenleiste „MOVA“, Ersatz für die App: Steuerung (derselbe Baustein wie die Karte), Pflege
+ * Seitenleiste „MOVA Cockpit“, Ersatz für die App: Steuerung (derselbe Baustein wie die Karte), Pflege
  * (Station und Verbrauchsteile mit Zeichnung und Schätzung), Geräteeinstellungen (Räume, auch
  * „Nicht stören“) und Statistik.
  *
- * Adresse: /mova?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik
+ * Adresse: /mova-cockpit?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik
  */
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -21,6 +21,7 @@ import { lookup, objectId, resolve, robotList, type RobotEntry } from "./entitie
 import { UNAVAILABLE, numberOf, stateOf, type Hass, type HassEntity } from "./hass";
 import { humanize, lang, partLabel, stationLabel, t, type UiKey } from "./i18n";
 import { illustration } from "./illustrations";
+import { DOMAIN } from "./jobs";
 import { METRICS, STAT_SENSORS, allRuns } from "./insights";
 import { InsightsState, insightsSections, insightsStyles, type InsightRobot } from "./insights-view";
 import { PARTS, stationProblem } from "./maintenance";
@@ -71,7 +72,7 @@ export class MovaPanel extends LitElement {
   @state() private _selectedRun?: number;
   /** Werte der Schieberegler, solange sie gezogen werden. */
   @state() private _draft: Record<string, number> = {};
-  /** Räume mit Einstellungen und Reihenfolge (`mova/raeume`) und für welchen Sauger. */
+  /** Räume mit Einstellungen und Reihenfolge (`mova_cockpit/raeume`) und für welchen Sauger. */
   @state() private _rooms?: RoomsReply;
   @state() private _roomsFor?: string;
   @state() private _roomOpen?: number;
@@ -177,7 +178,7 @@ export class MovaPanel extends LitElement {
   private async _loadArchive(vacuum: string): Promise<void> {
     if (!this.hass?.callWS) return;
     try {
-      const archive = await this.hass.callWS<Archive>({ type: "mova/archiv", sauger: vacuum });
+      const archive = await this.hass.callWS<Archive>({ type: `${DOMAIN}/archiv`, sauger: vacuum });
       if (this._current(this.hass).robot?.vacuum !== vacuum) return;
       this._archive = archive;
       this._archiveFor = vacuum;
@@ -211,7 +212,7 @@ export class MovaPanel extends LitElement {
   private async _loadRooms(vacuum: string): Promise<void> {
     if (!this.hass?.callWS) return;
     try {
-      const reply = await this.hass.callWS<RoomsReply>({ type: "mova/raeume", sauger: vacuum });
+      const reply = await this.hass.callWS<RoomsReply>({ type: `${DOMAIN}/raeume`, sauger: vacuum });
       if (this._current(this.hass).robot?.vacuum !== vacuum) return;
       this._setRooms(vacuum, reply);
     } catch {
@@ -272,14 +273,14 @@ export class MovaPanel extends LitElement {
       setValue: (id: number, field: RoomField, value: number) => {
         const reply = this._roomsOf(v);
         if (reply)
-          void this._roomsChange(v, { type: "mova/raum_einstellen", raum: id, [field]: value }, withValue(reply, id, field, value));
+          void this._roomsChange(v, { type: `${DOMAIN}/raum_einstellen`, raum: id, [field]: value }, withValue(reply, id, field, value));
       },
       move: (id, delta) => {
         const reply = this._roomsOf(v);
         const ids = reply ? moveRoom(reply.raeume ?? [], id, delta) : undefined;
-        if (reply && ids) void this._roomsChange(v, { type: "mova/reihenfolge", raeume: ids }, withOrder(reply, ids));
+        if (reply && ids) void this._roomsChange(v, { type: `${DOMAIN}/reihenfolge`, raeume: ids }, withOrder(reply, ids));
       },
-      resetOrder: () => void this._roomsChange(v, { type: "mova/reihenfolge", zuruecksetzen: true }),
+      resetOrder: () => void this._roomsChange(v, { type: `${DOMAIN}/reihenfolge`, zuruecksetzen: true }),
     });
   }
 
@@ -318,7 +319,7 @@ export class MovaPanel extends LitElement {
               <ha-icon icon="mdi:menu"></ha-icon>
             </button>`
           : nothing}
-        <div class="main-title">MOVA</div>
+        <div class="main-title">MOVA Cockpit</div>
       </div>
       <div class="content">
         ${robot
@@ -342,7 +343,7 @@ export class MovaPanel extends LitElement {
               ${this._tab === "einstellungen" ? this._settingsTab(hass, robot) : nothing}
               ${this._tab === "statistik" ? this._statsTab(hass, robot) : nothing}`
           : html`<div class="empty"><ha-icon icon="mdi:robot-vacuum-off"></ha-icon><p>${pt(hass, "no_robot")}</p></div>`}
-        <div class="version">MOVA ${VERSION}</div>
+        <div class="version">MOVA Cockpit ${VERSION}</div>
       </div>
     `;
   }

@@ -14,7 +14,7 @@ from playwright.sync_api import sync_playwright
 
 # Vorinstalliertes Chromium der Cloud-Sitzungen (passt zur dortigen Playwright-Version)
 CLOUD_CHROME = "/opt/pw-browsers/chromium" if Path("/opt/pw-browsers/chromium").exists() else None
-DOMAIN = "mova"
+DOMAIN = "mova_cockpit"
 LIGHT = {"ink": "#1c1c1c", "accent": "#2a78d6"}
 DARK = {"ink": "#e8e8e8", "accent": "#4a93e8"}
 

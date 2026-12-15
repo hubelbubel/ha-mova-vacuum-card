@@ -1,5 +1,5 @@
 /**
- * Dashboard-Karte „MOVA“: Kopf mit Status und Akku, darunter die Steuerung (`robot-control.ts`).
+ * Dashboard-Karte von „MOVA Cockpit“: Kopf mit Status und Akku, darunter die Steuerung (`robot-control.ts`).
  *
  * Ansicht „voll“ mit Karte der Wohnung und allen Einstellungen, „kompakt“ mit Status, Start,
  * Favoriten und geplanten Läufen. Pflege und Statistik öffnen die Seitenleiste am passenden Reiter.

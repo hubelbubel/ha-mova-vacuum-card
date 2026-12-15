@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
-from custom_components.mova import regeln
+from custom_components.mova_cockpit import regeln
 
 from .conftest import VACUUM
 
@@ -31,7 +31,7 @@ def _lauf(ts: float, flaeche: int, **extra: Any) -> dict[str, Any]:
 
 async def _archiv(hass: HomeAssistant, ws: WebSocketGenerator, sauger: str = VACUUM) -> Any:
     client = await ws()
-    await client.send_json_auto_id({"type": "mova/archiv", "sauger": sauger})
+    await client.send_json_auto_id({"type": "mova_cockpit/archiv", "sauger": sauger})
     return await client.receive_json()
 
 

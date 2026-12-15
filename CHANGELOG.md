@@ -1,5 +1,15 @@
 # Änderungen
 
+## 0.10.0b1 – 15.12.2026
+
+Die Integration heißt jetzt „MOVA Cockpit“. „MOVA“ allein klang nach einer offiziellen Integration. Wer „MOVA“ (0.7 bis 0.9) nutzt, richtet MOVA Cockpit einmal ein; die Hinweise zum Umstieg stehen im README.
+
+- Beim Einrichten übernimmt MOVA Cockpit aus „MOVA“ die Adresse, je Roboter Favoriten, geplante Läufe und das Archiv sowie die Benachrichtigungen. Danach entfernt es den alten Eintrag. Eine Meldung unter „Reparaturen“ erinnert an den Neustart.
+- Die Seitenleiste heißt „MOVA Cockpit“ und liegt unter `/mova-cockpit`.
+- Aktionen heißen jetzt `mova_cockpit.starten`, `mova_cockpit.planen`, `mova_cockpit.plan_loeschen`, `mova_cockpit.favorit_speichern` und `mova_cockpit.favorit_loeschen`. Automationen bitte anpassen.
+- Dashboards mit `custom:mova-card` laufen weiter, ebenso die Sensoren „Favoriten“ und „Nächster geplanter Lauf“ unter ihren bisherigen Namen.
+- Die Reparatur „Alte Integration entfernen“ räumt jetzt Einträge von „MOVA“ und von „MOVA Vacuum Card“ ab.
+
 ## 0.9.0 – 14.12.2026
 
 Zweite stabile Version, mit allem aus den Betas seit 0.4.0. Wer von 0.4.0 kommt: Die Integration heißt jetzt „MOVA“ und wird einmal neu eingerichtet. Bitte vorher die Hinweise zum Umstieg im README lesen.

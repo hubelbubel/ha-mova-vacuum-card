@@ -23,7 +23,7 @@ combine-as-imports = true
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["custom_components/mova"]
+files = ["custom_components/mova_cockpit"]
 ignore_missing_imports = false
 warn_unreachable = true
 

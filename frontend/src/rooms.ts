@@ -1,5 +1,5 @@
 /**
- * Raumeinstellungen und Reihenfolge (Seitenleiste, Reiter Einstellungen): Daten von `mova/raeume`
+ * Raumeinstellungen und Reihenfolge (Seitenleiste, Reiter Einstellungen): Daten von `mova_cockpit/raeume`
  * (Integration, über die API des Add-ons MOVA Local) und die Logik ohne Darstellung.
  */
 import type { Hass } from "./hass";

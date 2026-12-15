@@ -1,4 +1,4 @@
-# Plan: MOVA für Home Assistant
+# Plan: MOVA Cockpit für Home Assistant
 
 Ziel: die MOVA-App für Roboter am Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) ersetzen.
 Das Add-on bringt die Roboter über MQTT nach Home Assistant (rund 150 Entitäten je Roboter, `discovery_set: all`).
@@ -8,8 +8,8 @@ Diese Integration legt keine Roboter an, sondern ergänzt die Oberfläche und da
 
 | Teil | Aufgabe |
 |---|---|
-| **Integration „MOVA“** (Domain `mova`) | Ein Eintrag für das Add-on, die Adresse der Add-on-API wird einmal angegeben. Die Roboter erkennt sie selbst und nimmt neue automatisch auf. Pro Roboter führt sie Favoriten, geplante Läufe, Benachrichtigungen und das Archiv. Dazu kommen Aktionen für Automationen. |
-| **Seitenleiste „MOVA“** (`/mova`, für alle Benutzer) | Ersetzt die App. Reiter: **Steuerung** (Karte der Wohnung, Räume, Zonen, Start, Favoriten, Planen), **Pflege** (Station und Verbrauchsteile), **Einstellungen**, **Statistik** |
+| **Integration „MOVA Cockpit“** (Domain `mova_cockpit`, bis 0.9 „MOVA“/`mova`) | Ein Eintrag für das Add-on, die Adresse der Add-on-API wird einmal angegeben. Die Roboter erkennt sie selbst und nimmt neue automatisch auf. Pro Roboter führt sie Favoriten, geplante Läufe, Benachrichtigungen und das Archiv. Dazu kommen Aktionen für Automationen. |
+| **Seitenleiste „MOVA Cockpit“** (`/mova-cockpit`, für alle Benutzer) | Ersetzt die App. Reiter: **Steuerung** (Karte der Wohnung, Räume, Zonen, Start, Favoriten, Planen), **Pflege** (Station und Verbrauchsteile), **Einstellungen**, **Statistik** |
 | **Dashboard-Karte** (`custom:mova-card`) | Gebaut aus denselben Bausteinen wie die Seitenleiste. Ansicht **voll** (wie bisher) oder **kompakt**: Status, Akku, Start/Pause/Station, Favoriten, nächster Plan. Was die Karte nicht zeigt, öffnet die Seitenleiste. |
 | **Entitäten** | Nur die zusätzlichen, direkt am Robotergerät des Add-ons: „Favoriten“, „Nächster geplanter Lauf“ |
 | **Frontend** | Eine Datei `mova.js` für Karte und Seitenleiste. Die Integration lädt sie selbst. |
@@ -25,22 +25,26 @@ Damit gibt es eine Stelle für alles (die Seitenleiste) und auf dem Dashboard nu
 - **Roboter erkennen:** Das Add-on legt je Roboter ein MQTT-Gerät mit der Kennung `mova_local_<did>` an. Jedes
   solche Gerät mit einer Sauger-Entität ist ein Roboter. Kommt ein Roboter dazu, fällt einer weg oder wird ein
   Sauger umbenannt, lädt der Eintrag neu.
-- **Speicher je Roboter:** `.storage/mova.<did>` (Favoriten, Pläne) und `.storage/mova.<did>.archiv`. Die Kennung
-  `did` bleibt auch dann gleich, wenn der Sauger umbenannt wird.
+- **Speicher je Roboter:** `.storage/mova_cockpit.<did>` (Favoriten, Pläne) und `.storage/mova_cockpit.<did>.archiv`.
+  Die Kennung `did` bleibt auch dann gleich, wenn der Sauger umbenannt wird.
 - **Entitäten am Robotergerät:** Die Entitäten hängen am Gerät des Add-ons (`device_entry`), wie bei
   Hilfsentitäten von Home Assistant. Die Integration legt kein eigenes Gerät an.
 - **Add-on-API:** Sie wird nur für die Raumeinstellungen gebraucht (Schritt 7). Favoriten, Pläne, Meldungen und
   Archiv laufen auch, wenn die API gerade nicht antwortet.
+- **Umstieg von „MOVA“ (`mova`, 0.7 bis 0.9):**
+  - Die Einrichtung übernimmt die Adresse und zeigt einen Schritt „„MOVA“ übernehmen“. Er entlädt „MOVA“ (dabei
+    sichert es sein Archiv), kopiert Favoriten, Pläne und Archiv je Roboter, übernimmt die Benachrichtigungen und
+    entfernt dann den alten Eintrag und seine Seitenleiste. Eine Meldung bittet um den Neustart.
 - **Umstieg von „MOVA Vacuum Card“ (`mova_vacuum_card`):**
-  - Beim ersten Start übernimmt „MOVA“ Favoriten, Pläne und Archiv aus den alten Einträgen.
+  - Beim ersten Start übernimmt MOVA Cockpit Favoriten, Pläne und Archiv aus den alten Einträgen.
   - Eine Reparaturmeldung bietet an, die alten Einträge zu entfernen. Dabei verschwindet auch die alte Seitenleiste.
   - Dashboards mit `custom:mova-vacuum-card` laufen weiter: Der Name ist ein zweiter Name für die neue Karte.
 
 ### Oberfläche
 
 ```
-Seitenleiste „MOVA“                                Karte „kompakt“
-┌─ ≡ MOVA ─────────────────────────────────────┐   ┌───────────────────────────────┐
+Seitenleiste „MOVA Cockpit“                        Karte „kompakt“
+┌─ ≡ MOVA Cockpit ─────────────────────────────┐   ┌───────────────────────────────┐
 │ [E40 Ultra] [E30 Ultra]                       │   │ MOVA E40 Ultra        ↗       │
 │ Steuerung │ Pflege │ Einstellungen │ Statistik│   │ ● Lädt · 86 %                 │
 ├───────────────────────────┬───────────────────┤   │ ★ Küche  ★ Flur 2×            │
@@ -124,3 +128,4 @@ Jeder Schritt ist eine Beta, die du an der Anlage prüfst; danach eine stabile V
 | Aufbau (13.12.2026) | Integration „MOVA“, Domain `mova`, ein Eintrag für das Add-on; die Seitenleiste ersetzt die App (auch die Steuerung); die Karte gibt es voll und kompakt |
 | Name (13.12.2026) | „MOVA“. Bekommt Home Assistant selbst einmal eine Integration `mova`, muss die Domain noch einmal wechseln. |
 | Reihenfolge der Schritte (14.12.2026) | Raumeinstellungen (7) vor der Statistik (6) |
+| Name (15.12.2026) | „MOVA Cockpit“, Domain `mova_cockpit`, Seitenleiste `/mova-cockpit`. „MOVA“ allein klang offiziell; die eigene Domain vermeidet einen Konflikt, falls Home Assistant selbst einmal `mova` bekommt. Die Einrichtung übernimmt die Daten aus `mova`. |

@@ -1,4 +1,4 @@
-"""MOVA: Seitenleiste, Dashboard-Karte, Favoriten, Planen, Meldungen und Archiv für MOVA Local.
+"""MOVA Cockpit: Seitenleiste, Karte, Favoriten, Planen, Meldungen und Archiv für MOVA Local.
 
 Die Roboter selbst kommen vom Add-on MOVA Local über MQTT. Die Integration hat einen Eintrag für
 das Add-on, erkennt dessen Roboter und führt je Roboter Favoriten, geplante Läufe, Meldungen und

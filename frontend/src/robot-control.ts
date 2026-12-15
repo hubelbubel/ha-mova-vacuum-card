@@ -1003,7 +1003,7 @@ export class MovaControl extends LitElement {
             : nothing}
         </div>`;
       })}
-      <div class="version">MOVA ${VERSION}</div>
+      <div class="version">MOVA Cockpit ${VERSION}</div>
     </details>`;
   }
 

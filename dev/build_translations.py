@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-DOMAIN = "mova"
+DOMAIN = "mova_cockpit"
 ROOT = Path(__file__).parents[1] / "custom_components" / DOMAIN
 
 T = tuple[str, str]
@@ -32,10 +32,19 @@ CONFIG: dict[str, Any] = {
             "description": (
                 "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\n"
                 "Gefunden: **{roboter}**\n\n"
-                "Danach gibt es die Seitenleiste „MOVA“; die Karte fügst du im Dashboard hinzu.",
+                "Danach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
                 "One entry for the [MOVA Local]({addon_url}) add-on by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\n"
                 "Found: **{roboter}**\n\n"
-                "Afterwards there is the “MOVA” sidebar; add the card to a dashboard yourself.",
+                "Afterwards there is the “MOVA Cockpit” sidebar; add the card to a dashboard yourself.",
+            ),
+        },
+        "uebernehmen": {
+            "title": ("„MOVA“ übernehmen", "Take over “MOVA”"),
+            "description": (
+                "Die bisherige Integration „MOVA“ ist noch eingerichtet. Mit „OK“ übernimmt MOVA Cockpit für **{roboter}** Favoriten, geplante Läufe, das Archiv und die Benachrichtigungen und entfernt danach den Eintrag von „MOVA“.\n\n"
+                "Danach Home Assistant neu starten. Dashboards mit der Karte laufen weiter. Aktionen heißen jetzt `mova_cockpit.starten` usw., Automationen bitte anpassen.",
+                "The previous “MOVA” integration is still set up. OK makes MOVA Cockpit take over favourites, scheduled runs, the archive and the notifications for **{roboter}**, then removes the “MOVA” entry.\n\n"
+                "Restart Home Assistant afterwards. Dashboards with the card keep working. Actions are now called `mova_cockpit.starten` etc.; please adjust automations.",
             ),
         },
         "reconfigure": {
@@ -55,8 +64,8 @@ CONFIG: dict[str, Any] = {
     },
     "abort": {
         "single_instance_allowed": (
-            "MOVA ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
-            "MOVA is already set up; all robots of the add-on belong to this entry.",
+            "MOVA Cockpit ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
+            "MOVA Cockpit is already set up; all robots of the add-on belong to this entry.",
         ),
         "reconfigure_successful": ("Die Adresse wurde geändert.", "The address was changed."),
     },
@@ -69,21 +78,28 @@ ENTITIES: dict[str, dict[str, T]] = {
 }
 ISSUES: dict[str, Any] = {
     "alte_integration": {
-        "title": ("„MOVA Vacuum Card“ entfernen", "Remove “MOVA Vacuum Card”"),
+        "title": ("Alte Integration entfernen", "Remove the old integration"),
         "fix_flow": {
             "step": {
                 "confirm": {
-                    "title": ("„MOVA Vacuum Card“ entfernen", "Remove “MOVA Vacuum Card”"),
+                    "title": ("Alte Integration entfernen", "Remove the old integration"),
                     "description": (
-                        "„MOVA“ ersetzt „MOVA Vacuum Card“. Favoriten, geplante Läufe und das Archiv sind schon übernommen, Dashboards mit der alten Karte laufen weiter.\n\n"
-                        "Mit „Absenden“ werden die {anzahl} alten Einträge entfernt, die alte Seitenleiste verschwindet. Danach Home Assistant neu starten. Den Ordner custom_components/mova_vacuum_card kannst du später löschen.",
-                        "“MOVA” replaces “MOVA Vacuum Card”. Favourites, scheduled runs and the archive have already been taken over; dashboards with the old card keep working.\n\n"
-                        "Submit removes the {anzahl} old entries and the old sidebar. Restart Home Assistant afterwards. You can delete the folder custom_components/mova_vacuum_card later.",
+                        "MOVA Cockpit ersetzt „MOVA“ und „MOVA Vacuum Card“. Favoriten, geplante Läufe und das Archiv übernimmt MOVA Cockpit, Dashboards mit der alten Karte laufen weiter.\n\n"
+                        "Mit „Absenden“ werden die {anzahl} alten Einträge entfernt, die alte Seitenleiste verschwindet. Danach Home Assistant neu starten. Die Ordner custom_components/mova und custom_components/mova_vacuum_card kannst du später löschen.",
+                        "MOVA Cockpit replaces “MOVA” and “MOVA Vacuum Card”. MOVA Cockpit takes over favourites, scheduled runs and the archive; dashboards with the old card keep working.\n\n"
+                        "Submit removes the {anzahl} old entries and the old sidebar. Restart Home Assistant afterwards. You can delete the folders custom_components/mova and custom_components/mova_vacuum_card later.",
                     ),
                 }
             }
         },
-    }
+    },
+    "neustart": {
+        "title": ("Home Assistant neu starten", "Restart Home Assistant"),
+        "description": (
+            "MOVA Cockpit hat „MOVA“ abgelöst. Bis zum Neustart laden Seitenleiste und Karte noch die alte Version. Danach kannst du den Ordner custom_components/mova löschen.",
+            "MOVA Cockpit has replaced “MOVA”. Until the restart, the sidebar and card still load the old version. Afterwards you can delete the folder custom_components/mova.",
+        ),
+    },
 }
 OPTIONS: dict[str, Any] = {
     "step": {

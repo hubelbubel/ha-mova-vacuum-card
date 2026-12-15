@@ -1,5 +1,5 @@
 {
-  "domain": "mova",
+  "domain": "mova_cockpit",
   "simulator": [
     "dev/simulator.py"
   ],
@@ -20,7 +20,7 @@
       ]
     },
     {
-      "domain": "mova",
+      "domain": "mova_cockpit",
       "wait_for": [
         "vacuum.mova_e40_ultra",
         "vacuum.mova_e30_ultra"
@@ -210,7 +210,7 @@
     },
     {
       "name": "handy-seitenleiste-steuerung",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [
         390,
         844
@@ -218,7 +218,7 @@
     },
     {
       "name": "tablet-seitenleiste-steuerung",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [
         820,
         1180
@@ -226,7 +226,7 @@
     },
     {
       "name": "tablet-quer-seitenleiste-steuerung",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [
         1180,
         820
@@ -234,7 +234,7 @@
     },
     {
       "name": "handy-seitenleiste-pflege",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=pflege",
       "size": [
         390,
         844
@@ -242,7 +242,7 @@
     },
     {
       "name": "handy-seitenleiste-pflege-2",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=pflege",
       "size": [
         390,
         844
@@ -251,7 +251,7 @@
     },
     {
       "name": "handy-seitenleiste-zuruecksetzen",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=pflege",
       "size": [
         390,
         844
@@ -262,7 +262,7 @@
     },
     {
       "name": "tablet-seitenleiste-pflege",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=pflege",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=pflege",
       "size": [
         820,
         1180
@@ -270,7 +270,7 @@
     },
     {
       "name": "handy-seitenleiste-einstellungen",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         390,
         844
@@ -278,7 +278,7 @@
     },
     {
       "name": "handy-seitenleiste-nicht-stoeren",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         390,
         844
@@ -287,7 +287,7 @@
     },
     {
       "name": "tablet-seitenleiste-einstellungen",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         820,
         1180
@@ -295,7 +295,7 @@
     },
     {
       "name": "handy-seitenleiste-e30",
-      "path": "/mova?sauger=vacuum.mova_e30_ultra&tab=pflege",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e30_ultra&tab=pflege",
       "size": [
         390,
         844
@@ -303,7 +303,7 @@
     },
     {
       "name": "handy-seitenleiste-statistik",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         390,
         844
@@ -312,7 +312,7 @@
     },
     {
       "name": "handy-seitenleiste-statistik-monate",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         390,
         844
@@ -325,7 +325,7 @@
     },
     {
       "name": "handy-seitenleiste-statistik-raeume",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         390,
         844
@@ -334,7 +334,7 @@
     },
     {
       "name": "handy-seitenleiste-statistik-uhrzeit",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         390,
         844
@@ -346,7 +346,7 @@
     },
     {
       "name": "handy-seitenleiste-statistik-letzte",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         390,
         844
@@ -357,7 +357,7 @@
     },
     {
       "name": "handy-seitenleiste-statistik-e30",
-      "path": "/mova?sauger=vacuum.mova_e30_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e30_ultra&tab=statistik",
       "size": [
         390,
         844
@@ -367,7 +367,7 @@
     },
     {
       "name": "tablet-seitenleiste-statistik",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=statistik",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=statistik",
       "size": [
         820,
         1180
@@ -375,7 +375,7 @@
     },
     {
       "name": "handy-seitenleiste-dunkel",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [
         390,
         844
@@ -420,7 +420,7 @@
     },
     {
       "name": "handy-seitenleiste-raeume",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         390,
         844
@@ -441,7 +441,7 @@
     },
     {
       "name": "tablet-seitenleiste-raeume",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         820,
         1180
@@ -452,7 +452,7 @@
     },
     {
       "name": "handy-seitenleiste-raeume-reihenfolge",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [
         390,
         844
@@ -464,7 +464,7 @@
     },
     {
       "name": "handy-seitenleiste-raeume-e30",
-      "path": "/mova?sauger=vacuum.mova_e30_ultra&tab=einstellungen",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e30_ultra&tab=einstellungen",
       "size": [
         390,
         844
@@ -472,7 +472,7 @@
     },
     {
       "name": "handy-seitenleiste-raeume-link",
-      "path": "/mova?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [
         390,
         844
@@ -481,7 +481,7 @@
     },
     {
       "name": "handy-einrichtung",
-      "path": "/config/integrations/integration/mova",
+      "path": "/config/integrations/integration/mova_cockpit",
       "size": [
         390,
         844
@@ -516,7 +516,7 @@
   "configuration": "notify:\nrecorder:\n",
   "calls": [
     [
-      "mova",
+      "mova_cockpit",
       "favorit_speichern",
       {
         "sauger": "vacuum.mova_e40_ultra",
@@ -536,7 +536,7 @@
       }
     ],
     [
-      "mova",
+      "mova_cockpit",
       "favorit_speichern",
       {
         "sauger": "vacuum.mova_e40_ultra",
@@ -558,7 +558,7 @@
       }
     ],
     [
-      "mova",
+      "mova_cockpit",
       "planen",
       {
         "sauger": "vacuum.mova_e40_ultra",
@@ -578,7 +578,7 @@
       }
     ],
     [
-      "mova",
+      "mova_cockpit",
       "planen",
       {
         "sauger": "vacuum.mova_e40_ultra",

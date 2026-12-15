@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.mova.const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
+from custom_components.mova_cockpit.const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
 
 from .conftest import DID, VACUUM
 
@@ -29,7 +29,7 @@ SAUGEN = "select.mova_e40_ultra_suction_level"
 
 @pytest.fixture(autouse=True)
 def ohne_pause() -> Any:
-    with patch("custom_components.mova.planer.PAUSE_NACH_EINSTELLUNG", 0):
+    with patch("custom_components.mova_cockpit.planer.PAUSE_NACH_EINSTELLUNG", 0):
         yield
 
 

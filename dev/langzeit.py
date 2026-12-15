@@ -125,7 +125,7 @@ def verlauf(liste: list[Lauf]) -> dict[str, dict[str, Any]]:
 
 
 def archiv(roboter: Any, liste: list[Lauf], jetzt: float | None = None) -> dict[str, Any]:
-    """Inhalt von `.storage/mova.<did>.archiv` wie von `archiv.py` gesammelt."""
+    """Inhalt von `.storage/mova_cockpit.<did>.archiv` wie von `archiv.py` gesammelt."""
     jetzt = time.time() if jetzt is None else jetzt
     ab = jetzt - ARCHIV_TAGE * 86400
     return {
@@ -246,7 +246,7 @@ def speicher_schreiben(konfig: Path, jetzt: float | None = None) -> None:
     ordner = konfig / ".storage"
     ordner.mkdir(parents=True, exist_ok=True)
     for r in sim.ROBOTER:
-        key = f"mova.{r.did}.archiv"
+        key = f"mova_cockpit.{r.did}.archiv"
         inhalt = {
             "version": 1,
             "minor_version": 1,

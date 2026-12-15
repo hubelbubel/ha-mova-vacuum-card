@@ -1,5 +1,5 @@
 /**
- * MOVA: Dashboard-Karte und Seitenleiste in einer Datei.
+ * MOVA Cockpit: Dashboard-Karte und Seitenleiste in einer Datei.
  *
  * Die Integration lädt die Datei früh (add_extra_js_url) und nennt dieselbe Adresse als Modul der
  * Seitenleiste; der Browser lädt sie also nur einmal. Das Frontend ersetzt beim Start aber
@@ -44,10 +44,10 @@ if (!w.__mova) {
   w.customCards = w.customCards ?? [];
   w.customCards.push({
     type: "mova-card",
-    name: "MOVA",
+    name: "MOVA Cockpit",
     description: "Steuerung, Karte, Favoriten und Planen für MOVA-Roboter (voll oder kompakt) – auf Basis des Add-ons MOVA Local von JustAnotherPU",
     preview: false,
     documentationURL: "https://github.com/hubelbubel/ha-mova-vacuum-card",
   } as { type: string });
-  console.info(`%c MOVA ${VERSION} `, "background:#2a78d6;color:#fff;border-radius:4px");
+  console.info(`%c MOVA Cockpit ${VERSION} `, "background:#2a78d6;color:#fff;border-radius:4px");
 }

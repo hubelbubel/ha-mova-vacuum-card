@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from custom_components.mova import regeln
+from custom_components.mova_cockpit import regeln
 
 
 def test_auftrag_raeume() -> None:

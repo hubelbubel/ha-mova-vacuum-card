@@ -9,7 +9,7 @@ from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.mova.const import CONF_URL, DOMAIN
+from custom_components.mova_cockpit.const import CONF_URL, DOMAIN
 
 VACUUM = "vacuum.mova_e40_ultra"
 DID = "1001"

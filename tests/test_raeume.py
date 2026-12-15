@@ -10,7 +10,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
-from custom_components.mova.const import CONF_URL, DOMAIN
+from custom_components.mova_cockpit.const import CONF_URL, DOMAIN
 
 from .conftest import URL, VACUUM, roboter_anlegen
 
@@ -84,7 +84,7 @@ async def test_raeume_des_ersten_roboters(
     aioclient_mock: AiohttpClientMocker,
 ) -> None:
     aioclient_mock.get(f"{URL}/api/rooms", json=ANTWORT)
-    antwort = await _ws(hass_ws_client, hass, type="mova/raeume", sauger=VACUUM)
+    antwort = await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM)
     daten = antwort["result"]
     assert daten["verfuegbar"] is True
     assert daten["raumweise"] is True
@@ -93,7 +93,7 @@ async def test_raeume_des_ersten_roboters(
     assert (kueche["wasser"], kueche["wasser_roh"], kueche["art"]) == (None, 10, 2)
     assert zwei.runtime_data.api_did == "1001"
 
-    antwort = await _ws(hass_ws_client, hass, type="mova/raeume", sauger=E30)
+    antwort = await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=E30)
     assert antwort["result"] == {
         "verfuegbar": False,
         "grund": "anderer_roboter",
@@ -109,7 +109,7 @@ async def test_zuordnung_unklar(
 ) -> None:
     antwort = {**ANTWORT, "rooms": [_raum(1, "Wohnzimmer")]}
     aioclient_mock.get(f"{URL}/api/rooms", json=antwort)
-    result = (await _ws(hass_ws_client, hass, type="mova/raeume", sauger=VACUUM))["result"]
+    result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
     assert result == {"verfuegbar": False, "grund": "unklar"}
     assert zwei.runtime_data.api_did is None
 
@@ -121,12 +121,12 @@ async def test_ohne_add_on_und_ohne_karte(
     aioclient_mock: AiohttpClientMocker,
 ) -> None:
     aioclient_mock.get(f"{URL}/api/rooms", status=500)
-    result = (await _ws(hass_ws_client, hass, type="mova/raeume", sauger=VACUUM))["result"]
+    result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
     assert result["grund"] == "keine_verbindung"
 
     aioclient_mock.clear_requests()
     aioclient_mock.get(f"{URL}/api/rooms", json={**ANTWORT, "map": False, "rooms": []})
-    result = (await _ws(hass_ws_client, hass, type="mova/raeume", sauger=VACUUM))["result"]
+    result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
     assert result["grund"] == "keine_karte"
 
 
@@ -141,7 +141,7 @@ async def test_raum_einstellen(
     antwort = await _ws(
         hass_ws_client,
         hass,
-        type="mova/raum_einstellen",
+        type="mova_cockpit/raum_einstellen",
         sauger=VACUUM,
         raum=2,
         saugkraft=3,
@@ -166,12 +166,14 @@ async def test_raumweise_aus_wird_gemeldet(
         json={"ok": False, "error": "customised cleaning (4.26) is off"},
     )
     antwort = await _ws(
-        hass_ws_client, hass, type="mova/raum_einstellen", sauger=VACUUM, raum=1, wasser=3
+        hass_ws_client, hass, type="mova_cockpit/raum_einstellen", sauger=VACUUM, raum=1, wasser=3
     )
     assert not antwort["success"]
     assert antwort["error"]["code"] == "raumweise_aus"
 
-    antwort = await _ws(hass_ws_client, hass, type="mova/raum_einstellen", sauger=VACUUM, raum=1)
+    antwort = await _ws(
+        hass_ws_client, hass, type="mova_cockpit/raum_einstellen", sauger=VACUUM, raum=1
+    )
     assert antwort["error"]["code"] == "invalid_format"
 
 
@@ -184,10 +186,12 @@ async def test_reihenfolge(
     aioclient_mock.get(f"{URL}/api/rooms", json=ANTWORT)
     aioclient_mock.post(f"{URL}/api/rooms/order", json={"ok": True, "sent": {}})
     aioclient_mock.post(f"{URL}/api/rooms/order/clear", json={"ok": True, "sent": {}})
-    antwort = await _ws(hass_ws_client, hass, type="mova/reihenfolge", sauger=VACUUM, raeume=[2, 1])
+    antwort = await _ws(
+        hass_ws_client, hass, type="mova_cockpit/reihenfolge", sauger=VACUUM, raeume=[2, 1]
+    )
     assert antwort["success"], antwort
     antwort = await _ws(
-        hass_ws_client, hass, type="mova/reihenfolge", sauger=VACUUM, zuruecksetzen=True
+        hass_ws_client, hass, type="mova_cockpit/reihenfolge", sauger=VACUUM, zuruecksetzen=True
     )
     assert antwort["success"], antwort
     gesendet = [(str(c[1]), c[2]) for c in aioclient_mock.mock_calls if c[0] == "POST"]
@@ -196,7 +200,9 @@ async def test_reihenfolge(
         (f"{URL}/api/rooms/order/clear", {}),
     ]
 
-    antwort = await _ws(hass_ws_client, hass, type="mova/reihenfolge", sauger=E30, raeume=[1])
+    antwort = await _ws(
+        hass_ws_client, hass, type="mova_cockpit/reihenfolge", sauger=E30, raeume=[1]
+    )
     assert antwort["error"]["code"] == "anderer_roboter"
 
 
@@ -212,5 +218,5 @@ async def test_ein_roboter_ohne_karte_zuordnen(
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     aioclient_mock.get(f"{URL}/api/rooms", json=ANTWORT)
-    result = (await _ws(hass_ws_client, hass, type="mova/raeume", sauger=VACUUM))["result"]
+    result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
     assert result["verfuegbar"] is True

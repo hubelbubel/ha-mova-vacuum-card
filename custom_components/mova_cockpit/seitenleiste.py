@@ -1,9 +1,9 @@
-"""Seitenleiste „MOVA“: eigenes Panel für alle Nutzer, dazu die Abfrage des Archivs.
+"""Seitenleiste „MOVA Cockpit“: eigenes Panel für alle Nutzer, dazu die Abfrage des Archivs.
 
 Das Panel steckt in derselben Datei wie die Karte (`frontend/mova.js`, gleiche Adresse, also nur
 einmal geladen). Es zeigt alle Roboter des Add-ons; Daten kommen aus den Entitäten des Add-ons,
-über `mova/archiv` aus dem Archiv der Integration und über `mova/raeume` (siehe `raeume.py`) aus
-der API des Add-ons.
+über `mova_cockpit/archiv` aus dem Archiv der Integration und über `mova_cockpit/raeume`
+(siehe `raeume.py`) aus der API des Add-ons.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 import probatio as vol
 
-from .const import DOMAIN, PANEL_PFAD
+from .const import DOMAIN, NAME, PANEL_PFAD
 from .raeume import async_raeume_anmelden
 from .roboter import MovaConfigEntry
 
@@ -25,7 +25,7 @@ async def async_seitenleiste_anmelden(hass: HomeAssistant, module_url: str) -> N
         hass,
         frontend_url_path=PANEL_PFAD,
         webcomponent_name="mova-panel",
-        sidebar_title="MOVA",
+        sidebar_title=NAME,
         sidebar_icon="mdi:robot-vacuum",
         module_url=module_url,
         embed_iframe=False,

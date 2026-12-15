@@ -1,6 +1,6 @@
-/** Adresse der Seitenleiste „MOVA“: /mova?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik */
+/** Adresse der Seitenleiste „MOVA Cockpit“: /mova-cockpit?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik */
 
-export const PANEL_PATH = "/mova";
+export const PANEL_PATH = "/mova-cockpit";
 
 export type Tab = "steuerung" | "pflege" | "einstellungen" | "statistik";
 export const TAB_KEYS: readonly Tab[] = ["steuerung", "pflege", "einstellungen", "statistik"];

@@ -14,7 +14,7 @@ from pytest_homeassistant_custom_component.common import (
     async_mock_service,
 )
 
-from custom_components.mova.const import CONF_EREIGNISSE, CONF_ZIELE
+from custom_components.mova_cockpit.const import CONF_EREIGNISSE, CONF_ZIELE
 
 from .conftest import VACUUM
 
