@@ -179,6 +179,11 @@ describe("Geräteeinstellungen", () => {
     expect(settingText(undefined, "unbekannt", "Neues Ding")).toEqual({ name: "Neues Ding", help: "" });
     expect(settingOption(undefined, "carpet_cleaning", "remove_mop")).toBe("Mopps ablegen");
     expect(settingOption({ language: "en" } as Hass, "carpet_cleaning", "remove_mop")).toBe("Remove mops");
+    // Neu in MOVA Local 0.3.17: vier Routen beim V50 Ultra, „Mopping Type“ bei Robotern ohne Route.
+    expect(settingOption(undefined, "cleaning_route", "intensive")).toBe("Intensiv");
+    expect(settingOption(undefined, "cleaning_route", "deep")).toBe("Tief");
+    expect(settingText(undefined, "mopping_type", "Mopping Type").name).toBe("Wischart");
+    expect(settingOption(undefined, "mopping_type", "accurate")).toBe("Genau");
   });
 });
 

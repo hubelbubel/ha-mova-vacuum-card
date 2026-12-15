@@ -63,6 +63,7 @@ type Entry = readonly [SettingGroup, string, string, string, string];
 export const CATALOG: Record<string, Entry> = {
   // Reinigung
   cleaning_route: ["reinigung", "Route", "Schnell fährt weitere Bahnen, Standard gründlicher.", "Route", "Quick uses wider lanes, standard is more thorough."],
+  mopping_type: ["reinigung", "Wischart", "Wie gründlich gewischt wird, bei Robotern ohne Route.", "Mopping type", "How thoroughly to mop, on robots without a route."],
   wetness_level: ["reinigung", "Wassermenge (fein)", "Feinstufe des Wassers beim Wischen, 1 bis 32.", "Water level (fine)", "Fine water level for mopping, 1 to 32."],
   mop_temperature: ["reinigung", "Mopp-Temperatur", "Mit warmen Mopps wischen.", "Mop temperature", "Mop with warm pads."],
   cleangenius_mode: ["reinigung", "CleanGenius-Art", "Was CleanGenius macht: saugen und wischen oder erst saugen, dann wischen.", "CleanGenius mode", "What CleanGenius does: vacuum and mop, or mop after vacuuming."],
@@ -163,6 +164,11 @@ export const CATALOG: Record<string, Entry> = {
 const SETTING_OPTIONS: Record<"de" | "en", Record<string, string>> = {
   de: {
     "cleaning_route.quick": "Schnell",
+    "cleaning_route.intensive": "Intensiv",
+    "cleaning_route.deep": "Tief",
+    "mopping_type.daily": "Täglich",
+    "mopping_type.accurate": "Genau",
+    "mopping_type.deep": "Tief",
     "carpet_cleaning.avoidance": "Umfahren",
     "carpet_cleaning.adaptation": "Anpassen",
     "carpet_cleaning.remove_mop": "Mopps ablegen",
@@ -196,6 +202,11 @@ const SETTING_OPTIONS: Record<"de" | "en", Record<string, string>> = {
   },
   en: {
     "cleaning_route.quick": "Quick",
+    "cleaning_route.intensive": "Intensive",
+    "cleaning_route.deep": "Deep",
+    "mopping_type.daily": "Daily",
+    "mopping_type.accurate": "Accurate",
+    "mopping_type.deep": "Deep",
     "carpet_cleaning.avoidance": "Avoid",
     "carpet_cleaning.adaptation": "Adapt",
     "carpet_cleaning.remove_mop": "Remove mops",

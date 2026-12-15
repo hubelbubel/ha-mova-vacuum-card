@@ -9,6 +9,7 @@ Erste Version unter dem Namen „MOVA Cockpit“. „MOVA“ allein klang nach e
 - Aktionen heißen jetzt `mova_cockpit.starten`, `mova_cockpit.planen`, `mova_cockpit.plan_loeschen`, `mova_cockpit.favorit_speichern` und `mova_cockpit.favorit_loeschen`. Automationen bitte anpassen.
 - Dashboards mit `custom:mova-card` laufen weiter, ebenso die Sensoren „Favoriten“ und „Nächster geplanter Lauf“ unter ihren bisherigen Namen.
 - Die Reparatur „Alte Integration entfernen“ räumt Einträge von „MOVA“ und von „MOVA Vacuum Card“ ab.
+- Deutsche Texte für die Neuerungen aus MOVA Local 0.3.17: die Routen „Intensiv“ und „Tief“ beim V50 Ultra und die Einstellung „Wischart“ (Täglich, Genau, Tief) bei Robotern ohne Route.
 
 ## 0.10.0b1 – 15.12.2026
 
