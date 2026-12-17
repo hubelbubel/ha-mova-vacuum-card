@@ -424,13 +424,15 @@ export class MovaPanel extends LitElement {
     `;
   }
 
-  /** Mopps waschen, trocknen, absaugen; Restzeit beim Trocknen. */
+  /** Mopps waschen, trocknen, absaugen, Waschbrett reinigen; Restzeit beim Trocknen. */
   private _stationActions(hass: Hass, p: { vacuum: string; prefix: string }) {
     const buttons = (
       [
         ["self_clean", "mdi:water-sync", "wash"],
         ["manual_drying", "mdi:weather-windy", "dry"],
         ["start_auto_empty", "mdi:delete-restore", "empty"],
+        // Stationsreinigung des Add-ons (4/4 „5,1“): reinigt Waschbrett und Wanne der Station
+        ["base_station_cleaning", "mdi:spray", "clean_washboard"],
       ] as const
     )
       .map(([suffix, icon, label]) => [lookup(hass, p, "button", suffix), icon, label] as const)

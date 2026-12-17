@@ -158,6 +158,7 @@ BUTTONS = {
     "start_auto_empty": "Start Auto Empty",
     "self_clean": "Self Clean",
     "manual_drying": "Manual Drying",
+    "base_station_cleaning": "Base Station Cleaning",
     "skip_current_area": "Skip current area",
     "mop_again_dirty_areas": "Mop again (dirty areas)",
     "clear_warning": "Clear Warning",
@@ -571,6 +572,8 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
         }
         if suffix.startswith("reset_") and suffix != "reset_antiscalant":
             cfg |= {"entity_category": "config", "enabled_by_default": r.resets_aktiv}
+        if suffix == "base_station_cleaning":
+            cfg |= {"entity_category": "diagnostic"}
         add("button", suffix, cfg)
     add(
         "binary_sensor",
@@ -818,6 +821,8 @@ class Sim:
             self.station(r, "drying", 30)
         elif suffix == "start_auto_empty":
             self.station(r, "auto_emptying", 8)
+        elif suffix == "base_station_cleaning":
+            self.station(r, "station_cleaning", 15)
         elif suffix == "skip_current_area" and r.bahn:
             rid = r.bahn[0][2]
             r.bahn = [p for p in r.bahn if p[2] != rid]

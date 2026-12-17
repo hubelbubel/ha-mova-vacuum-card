@@ -91,7 +91,7 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 | Reiter | Inhalt |
 |---|---|
 | Steuerung | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Saugkraft, Wasser, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
-| Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen und Absaugen; dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
+| Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen, Absaugen und Waschbrett reinigen (Stationsreinigung, wenn MOVA Local den Knopf „Base Station Cleaning“ anbietet); dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
 | Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
 | Statistik | Summen und Durchschnitt, Verlauf nach Wochen oder Monaten mit Vergleich der Roboter, Räume mit „zuletzt gereinigt“, Wochentag × Uhrzeit, die letzten 20 Reinigungen und der Stand des Archivs (siehe unten). |
 
@@ -316,4 +316,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.0.0.
+Version 1.1.0.

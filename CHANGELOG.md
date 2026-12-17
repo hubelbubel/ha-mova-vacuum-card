@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.1.0 – 17.12.2026
+
+- Pflege: neuer Knopf „Waschbrett reinigen“ bei der Station. Er startet die Stationsreinigung von MOVA Local (Knopf „Base Station Cleaning“), die Waschbrett und Wanne der Station spült. Der Knopf erscheint nur, wenn MOVA Local ihn für den Roboter anbietet, und ist nur drückbar, wenn der Roboter in der Station steht und nichts anderes läuft.
+
 ## 1.0.0 – 15.12.2026
 
 Erste Version unter dem Namen „MOVA Cockpit“. „MOVA“ allein klang nach einer offiziellen Integration. Wer „MOVA“ (0.7 bis 0.9) nutzt, richtet MOVA Cockpit einmal ein; die Hinweise zum Umstieg stehen im README. Wer von 0.4.0 oder älter kommt, findet unter 0.9.0 alles, was seitdem dazugekommen ist.
