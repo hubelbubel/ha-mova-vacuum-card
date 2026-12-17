@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.2.0b1 – 17.12.2026
+
+Neues Aussehen „Anthrazit & Gold“, der Anfang eines gemeinsamen Designs für alle Integrationen. Zum Ausprobieren als Beta.
+
+- Seitenleiste und Karte in warmem Anthrazit mit Gold als Signal für Gewähltes und Laufendes. Steht Home Assistant auf hell, erscheint alles in warmem Hell mit demselben Gold.
+- Oben in der Steuerung ein großer Kopf mit der Station samt Roboter als plastisches Bild, dem Zustand und dem Akku als große Zahl mit Balken. Fährt der Roboter, steht die Station leer, er selbst fährt davor ins Bild und sein Laserturm leuchtet gold.
+- E40 und E30 haben eigene Bilder (dunkle Blende an der Station des E40, helle beim E30). Die Roboterwahl und der Kopf der Karte zeigen den Roboter als kleines Bild.
+- Die Reiter sind eine Pillenleiste mit goldenem gewähltem Reiter. Am Handy schwebt sie unten als Glasleiste; nur der gewählte Reiter zeigt seinen Namen.
+- Grauer Text ist heller als vorher, damit er auf dunklem Grund gut lesbar bleibt.
+
 ## 1.1.0 – 17.12.2026
 
 - Pflege: neuer Knopf „Waschbrett reinigen“ bei der Station. Er startet die Stationsreinigung von MOVA Local (Knopf „Base Station Cleaning“), die Waschbrett und Wanne der Station spült. Der Knopf erscheint nur, wenn MOVA Local ihn für den Roboter anbietet, und ist nur drückbar, wenn der Roboter in der Station steht und nichts anderes läuft.

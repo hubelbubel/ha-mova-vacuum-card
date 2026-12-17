@@ -35,6 +35,20 @@ Aufnahmen aus einem echten Home Assistant mit dem Simulator aus `dev/`: Roboter,
 |---|---|
 | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/tablet-steuerung.png" alt="Seitenleiste auf dem Tablet, Steuerung" width="390"> | <img src="https://raw.githubusercontent.com/hubelbubel/ha-mova-vacuum-card/main/docs/bilder/tablet-statistik.png" alt="Seitenleiste auf dem Tablet, Statistik" width="390"> |
 
+## Aussehen
+
+Ab 1.2.0b1 nutzt MOVA Cockpit das Design „Anthrazit & Gold“, das nach und nach alle Integrationen von hubelbubel bekommen. Es folgt der Einstellung hell/dunkel von Home Assistant, nicht dessen Farbthema.
+
+| Rolle | Dunkel | Hell |
+|---|---|---|
+| Seite | #151412 | #f3efe6 |
+| Karte | #1f1e1b | #fffdf8 |
+| Text / Nebentext | #f5f2eb / #bdb7ab | #1f1d19 / #5c574d |
+| Signal (gewählt, läuft) | #edc96e | #e2b54d |
+| In Ordnung / bald / fällig | #7cc59a / #e9a95a / #e8735f | #2f8a57 / #b86a12 / #c2412d |
+
+Roboter und Stationen sind gezeichnete, plastische Bilder, angelehnt an die weißen Geräte der Reihen E30 und E40; kein Foto und kein genaues Abbild. Tokens und Regeln: `frontend/src/design.ts`, Bilder: `frontend/src/bilder.ts`.
+
 ## Voraussetzungen
 
 | Was | Wert |
@@ -316,4 +330,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.1.0.
+Version 1.2.0b1 (Beta mit neuem Aussehen „Anthrazit & Gold“).

@@ -175,7 +175,7 @@ export const roomsStyles = css`
     height: 26px;
     border-radius: 50%;
     background: color-mix(in srgb, var(--mvp-accent) 15%, var(--mvp-card));
-    color: var(--mvp-accent);
+    color: var(--ds-gold-text, var(--mvp-accent));
     font-weight: 600;
     font-size: 0.85rem;
     font-variant-numeric: tabular-nums;
@@ -209,7 +209,7 @@ export const roomsStyles = css`
     opacity: 0.3;
   }
   .room.open .room-head .name {
-    color: var(--mvp-accent);
+    color: var(--ds-gold-text, var(--mvp-accent));
   }
   .room-edit {
     display: flex;
@@ -234,7 +234,7 @@ export const roomsStyles = css`
     opacity: 0.6;
   }
   .help.pending {
-    color: var(--mvp-accent);
+    color: var(--ds-gold-text, var(--mvp-accent));
   }
   .rooms-foot {
     border-top: 1px solid var(--divider-color, #e0e0e0);

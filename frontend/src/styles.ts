@@ -58,6 +58,94 @@ export const headerStyles = css`
       gap: 12px;
       padding: 16px 16px 8px;
     }
+    .avatar {
+      flex: none;
+      width: 56px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+    }
+    .avatar svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    /* Großer Kopf der Seitenleiste mit Station und Akku */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(130px, min(44%, 240px));
+      align-items: center;
+      gap: 8px;
+      margin: 12px 12px 8px;
+      padding: 18px 8px 0 20px;
+      border-radius: var(--ds-radius-l, 24px);
+      background:
+        radial-gradient(120% 90% at 85% 95%, var(--ds-gold-soft, rgba(237, 201, 110, 0.16)), transparent 60%),
+        var(--ds-surface-2, var(--mvc-surface));
+      overflow: hidden;
+    }
+    .hero-text {
+      min-width: 0;
+      padding-bottom: 18px;
+    }
+    .hero-name {
+      font-size: 1.35rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hero-figure {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      margin-top: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero-number {
+      font-size: 3rem;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+    }
+    .hero-unit {
+      font-size: 1.1rem;
+      color: var(--secondary-text-color);
+    }
+    .hero-figure ha-icon {
+      --mdc-icon-size: 20px;
+      color: var(--ds-gold, var(--mvc-accent));
+      align-self: center;
+      margin-left: 4px;
+    }
+    .hero-meter {
+      height: 6px;
+      margin-top: 10px;
+      max-width: 180px;
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+      overflow: hidden;
+    }
+    .hero-meter div {
+      height: 100%;
+      border-radius: inherit;
+      background: var(--ds-gold, var(--mvc-accent));
+      transition: width 0.6s var(--ds-ease, ease);
+    }
+    .hero-meter.low div {
+      background: var(--error-color);
+    }
+    .hero-note {
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--secondary-text-color);
+    }
+    .hero-pic svg {
+      width: 100%;
+      max-height: 220px;
+      display: block;
+    }
     .title {
       flex: 1;
       min-width: 0;
@@ -107,6 +195,10 @@ export const headerStyles = css`
       justify-content: center;
       border-radius: 50%;
       background: var(--mvc-surface);
+      transition: background 0.2s;
+    }
+    button.tool:hover {
+      background: var(--ds-surface-3, var(--mvc-surface));
     }
     button.tool ha-icon {
       --mdc-icon-size: 20px;
@@ -118,7 +210,7 @@ export const headerStyles = css`
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      border: 2px solid var(--card-background-color, #fff);
+      border: 2px solid var(--ds-surface-2, var(--card-background-color, #fff));
       background: var(--warning-color, #ffa000);
     }
     button.tool .badge.due {

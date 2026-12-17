@@ -6,6 +6,7 @@
  */
 import { LitElement, css, html, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
+import { tokens, haBridge } from "./design";
 import { candidates, resolve, type Robot } from "./entities";
 import type { Hass } from "./hass";
 import { careLevel, statusHeader } from "./header";
@@ -63,6 +64,10 @@ export class MovaCard extends LitElement {
     window.dispatchEvent(new CustomEvent("location-changed", { detail: { replace: false } }));
   }
 
+  protected willUpdate(): void {
+    if (this.hass) this.toggleAttribute("hell", this.hass.themes?.darkMode === false);
+  }
+
   protected render() {
     const hass = this.hass;
     const config = this._config;
@@ -97,11 +102,17 @@ export class MovaCard extends LitElement {
   }
 
   static styles = [
+    tokens,
+    haBridge,
     baseStyles,
     headerStyles,
     css`
       ha-card {
         overflow: hidden;
+        background:
+          radial-gradient(90% 60% at 100% 0%, var(--ds-gold-soft), transparent 55%),
+          var(--ds-surface);
+        color: var(--ds-text);
         padding-bottom: 16px;
       }
       ha-card.compact {

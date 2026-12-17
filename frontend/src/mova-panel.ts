@@ -20,6 +20,9 @@ import {
 import { lookup, objectId, resolve, robotList, type RobotEntry } from "./entities";
 import { UNAVAILABLE, numberOf, stateOf, type Hass, type HassEntity } from "./hass";
 import { humanize, lang, partLabel, stationLabel, t, type UiKey } from "./i18n";
+import { roboterBild } from "./bilder";
+import { tokens, haBridge } from "./design";
+import { bauform, leuchte } from "./header";
 import { illustration } from "./illustrations";
 import { DOMAIN } from "./jobs";
 import { METRICS, STAT_SENSORS, allRuns } from "./insights";
@@ -151,6 +154,7 @@ export class MovaPanel extends LitElement {
   // Archiv
 
   protected willUpdate(changed: PropertyValues): void {
+    if (this.hass && changed.has("hass")) this.toggleAttribute("hell", this.hass.themes?.darkMode === false);
     if (!this.hass || !(changed.has("hass") || changed.has("_vacuum") || changed.has("_tab"))) return;
     const { robot } = this._current(this.hass);
     if (!robot) return;
@@ -358,7 +362,7 @@ export class MovaPanel extends LitElement {
           aria-pressed=${r.vacuum === current.vacuum}
           @click=${() => this._choose(r.vacuum, this._tab)}
         >
-          <ha-icon icon="mdi:robot-vacuum"></ha-icon>
+          <span class="robot-pic">${roboterBild(bauform(hass, r.vacuum), r.name, leuchte(s))}</span>
           <span class="robot-name">${r.name}</span>
           ${s === "cleaning" || s === "returning" ? html`<span class="dot active"></span>` : nothing}
         </button>`;
@@ -746,6 +750,8 @@ export class MovaPanel extends LitElement {
   }
 
   static styles = [
+    tokens,
+    haBridge,
     statsStyles,
     insightsStyles,
     roomsStyles,
@@ -757,17 +763,15 @@ export class MovaPanel extends LitElement {
       background: var(--primary-background-color);
       color: var(--primary-text-color);
       --mvp-accent: var(--primary-color, #03a9f4);
-      --mvp-card: var(--ha-card-background, var(--card-background-color, #fff));
-      --mvp-radius: var(--ha-card-border-radius, 12px);
-      --mvp-border: var(--ha-card-border-width, 1px) solid var(--ha-card-border-color, var(--divider-color, #e0e0e0));
+      --mvp-card: var(--ds-surface);
+      --mvp-radius: var(--ds-radius-l);
+      --mvp-border: 1px solid var(--ds-line);
       --mvp-line: color-mix(in srgb, var(--primary-text-color) 45%, transparent);
-      --mvp-fill: color-mix(in srgb, var(--primary-text-color) 7%, var(--mvp-card));
+      --mvp-fill: var(--ds-surface-2);
       --mvp-due: var(--error-color, #db4437);
       --mvp-soon: var(--warning-color, #ffa000);
       --mvp-ok: var(--success-color, #43a047);
       /* Für die Statistik (gemeinsam mit der Karte). */
-      --mvc-accent: var(--primary-color, #03a9f4);
-      --mvc-surface: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
     }
     button {
       font: inherit;
@@ -801,9 +805,10 @@ export class MovaPanel extends LitElement {
       height: var(--header-height, 56px);
       padding: 0 12px;
       box-sizing: border-box;
-      background: var(--app-header-background-color, var(--primary-color));
-      color: var(--app-header-text-color, #fff);
-      border-bottom: var(--app-header-border-bottom, none);
+      background: var(--ds-glass);
+      -webkit-backdrop-filter: var(--ds-blur);
+      backdrop-filter: var(--ds-blur);
+      color: var(--ds-text);
     }
     .toolbar .icon {
       display: grid;
@@ -817,7 +822,8 @@ export class MovaPanel extends LitElement {
     }
     .main-title {
       font-size: 20px;
-      font-weight: 400;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       margin-left: 12px;
     }
     :host([narrow]) .main-title {
@@ -845,27 +851,40 @@ export class MovaPanel extends LitElement {
       flex: 0 1 auto;
       min-width: 0;
       gap: 8px;
-      min-height: 40px;
-      padding: 0 16px 0 12px;
-      border-radius: 20px;
-      border: var(--mvp-border);
-      background: var(--mvp-card);
+      min-height: 48px;
+      padding: 0 18px 0 8px;
+      border-radius: var(--ds-pill);
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-line);
+      transition: background 0.2s var(--ds-ease), color 0.2s;
     }
     .robot.on {
-      background: var(--mvp-accent);
-      border-color: var(--mvp-accent);
-      color: var(--text-primary-color, #fff);
+      background: var(--ds-gold);
+      border-color: var(--ds-gold);
+      color: var(--ds-on-gold);
+    }
+    .robot-pic {
+      width: 36px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .robot-pic svg {
+      width: 100%;
+      height: auto;
+      display: block;
     }
     .robot-name {
-      font-weight: 500;
+      font-weight: 600;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     :host([narrow]) .robot {
-      gap: 6px;
-      padding: 0 12px 0 10px;
-      font-size: 0.95rem;
+      gap: 4px;
+      padding: 0 12px 0 4px;
+      font-size: 0.9rem;
     }
     .dot {
       width: 8px;
@@ -873,11 +892,18 @@ export class MovaPanel extends LitElement {
       border-radius: 50%;
       background: currentColor;
     }
+    /* Reiter: Leiste mit goldener Pille; schmal schwebt sie als Glasleiste unten */
     .tabs {
       display: flex;
       gap: 4px;
-      border-bottom: 1px solid var(--divider-color, #e0e0e0);
+      padding: 4px;
       margin-bottom: 16px;
+      width: fit-content;
+      max-width: 100%;
+      box-sizing: border-box;
+      border-radius: var(--ds-pill);
+      background: var(--ds-surface);
+      border: 1px solid var(--ds-line);
       overflow-x: auto;
       scrollbar-width: none;
     }
@@ -885,24 +911,51 @@ export class MovaPanel extends LitElement {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 12px 14px;
-      color: var(--secondary-text-color);
-      font-weight: 500;
-      border-bottom: 2px solid transparent;
-      margin-bottom: -1px;
+      min-height: 40px;
+      padding: 0 16px;
+      border-radius: var(--ds-pill);
+      color: var(--ds-text-2);
+      font-weight: 600;
       white-space: nowrap;
+      transition: background 0.25s var(--ds-ease), color 0.2s;
     }
     .tabs button.on {
-      color: var(--mvp-accent);
-      border-bottom-color: var(--mvp-accent);
+      background: var(--ds-gold);
+      color: var(--ds-on-gold);
+    }
+    :host([narrow]) .tabs {
+      position: fixed;
+      z-index: 3;
+      left: 12px;
+      right: 12px;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      width: auto;
+      margin: 0;
+      justify-content: space-between;
+      padding: 6px;
+      background: var(--ds-glass);
+      -webkit-backdrop-filter: var(--ds-blur);
+      backdrop-filter: var(--ds-blur);
+      box-shadow: var(--ds-shadow);
     }
     :host([narrow]) .tabs button {
-      flex: 1;
-      flex-direction: column;
+      flex: 1 1 0;
       justify-content: center;
-      padding: 8px 4px;
-      font-size: 0.8rem;
-      gap: 2px;
+      min-width: 0;
+      min-height: 48px;
+      padding: 0 8px;
+      font-size: 0.85rem;
+      gap: 6px;
+    }
+    /* Schmal zeigt nur der gewählte Reiter seinen Namen, die anderen nur das Symbol */
+    :host([narrow]) .tabs button:not(.on) span {
+      display: none;
+    }
+    :host([narrow]) .tabs button.on {
+      flex: 2.2 1 0;
+    }
+    :host([narrow]) .content {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
     }
     .note {
       display: flex;
@@ -915,7 +968,7 @@ export class MovaPanel extends LitElement {
       line-height: 1.4;
     }
     .note ha-icon {
-      color: var(--mvp-accent);
+      color: var(--ds-gold-text, var(--mvp-accent));
     }
     .empty {
       text-align: center;
@@ -956,12 +1009,11 @@ export class MovaPanel extends LitElement {
       flex: 1 1 260px;
     }
     h2.section {
-      font-size: 1rem;
+      font-size: 1.15rem;
       font-weight: 600;
-      margin: 20px 0 10px;
-      color: var(--secondary-text-color);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      margin: 24px 0 12px;
+      color: var(--ds-text);
+      letter-spacing: -0.01em;
     }
     .station-grid {
       display: grid;
@@ -1200,7 +1252,7 @@ export class MovaPanel extends LitElement {
       margin: 12px 0 4px;
     }
     .group h2 ha-icon {
-      color: var(--mvp-accent);
+      color: var(--ds-gold-text, var(--mvp-accent));
     }
     .row {
       display: flex;

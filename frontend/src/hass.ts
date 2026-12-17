@@ -17,9 +17,16 @@ export interface HassEntityRegistryDisplayEntry {
   name?: string | null;
 }
 
+export interface HassDevice {
+  id: string;
+  name?: string | null;
+  model?: string | null;
+}
+
 export interface Hass {
   states: Record<string, HassEntity>;
   entities?: Record<string, HassEntityRegistryDisplayEntry>;
+  devices?: Record<string, HassDevice>;
   language?: string;
   locale?: { language: string };
   themes?: { darkMode?: boolean };

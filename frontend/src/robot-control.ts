@@ -44,7 +44,7 @@ import { optionLabel, stateLabel, t, type UiKey } from "./i18n";
 import { affineFrom, apply, mix, parseColour, type Affine, type CalibrationPoint, type Palette, type Rgb } from "./map";
 import { MapPainter } from "./map-painter";
 import { panelPath } from "./panel-route";
-import { statusHeader } from "./header";
+import { heroHeader } from "./header";
 import { baseStyles, headerStyles } from "./styles";
 import type { Pose, Room } from "./types";
 import { VERSION } from "./version";
@@ -222,7 +222,7 @@ export class MovaControl extends LitElement {
     const job = planner ? this._currentJob(map) : undefined;
     const head =
       this.mode === "seite"
-        ? statusHeader(hass, robot, String(vacuum.attributes.friendly_name ?? robot.prefix))
+        ? heroHeader(hass, robot, String(vacuum.attributes.friendly_name ?? robot.prefix))
         : nothing;
     return html`${head} ${this._problem(hass)}
       <div class="layout">
@@ -1051,7 +1051,7 @@ export class MovaControl extends LitElement {
       padding: 6px 10px;
       border-radius: 999px;
       font-weight: 600;
-      color: var(--mvc-accent);
+      color: var(--ds-gold-text, var(--mvc-accent));
     }
     .problem button.text {
       color: inherit;
@@ -1191,7 +1191,7 @@ export class MovaControl extends LitElement {
     }
     .plan > ha-icon {
       --mdc-icon-size: 20px;
-      color: var(--mvc-accent);
+      color: var(--ds-gold-text, var(--mvc-accent));
     }
     .plan-when {
       font-weight: 600;
@@ -1318,7 +1318,7 @@ export class MovaControl extends LitElement {
     }
     .segmented button.on {
       background: var(--card-background-color, #fff);
-      color: var(--mvc-accent);
+      color: var(--ds-gold-text, var(--mvc-accent));
       font-weight: 600;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
       opacity: 1;
@@ -1336,14 +1336,14 @@ export class MovaControl extends LitElement {
       font-size: 0.85rem;
     }
     .note ha-icon {
-      color: var(--mvc-accent);
+      color: var(--ds-gold-text, var(--mvc-accent));
     }
     .note span {
       flex: 1;
     }
     .note-link {
       flex: none;
-      color: var(--mvc-accent);
+      color: var(--ds-gold-text, var(--mvc-accent));
       font-weight: 500;
       padding: 4px 0;
     }
@@ -1496,7 +1496,7 @@ export class MovaControl extends LitElement {
       padding: 0 14px;
       border-radius: 999px;
       background: color-mix(in srgb, var(--mvc-accent) 14%, transparent);
-      color: var(--mvc-accent);
+      color: var(--ds-gold-text, var(--mvc-accent));
       font-weight: 600;
     }
     .warning {
