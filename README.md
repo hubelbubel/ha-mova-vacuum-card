@@ -330,4 +330,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.2.1 mit dem Aussehen „Anthrazit & Gold“.
+Version 1.2.2 mit dem Aussehen „Anthrazit & Gold“.

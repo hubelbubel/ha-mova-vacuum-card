@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.2.2 – 17.12.2026
+
+- Die schwebende Reiterleiste am Handy sitzt tiefer, näher am unteren Rand. Der Abstand zum Rand wurde bisher doppelt gerechnet.
+
 ## 1.2.1 – 17.12.2026
 
 - Neue Bilder von Station und Roboter nach dem Vorbild des E40 Ultra: hohe weiße Station mit Schublade und offener Einfahrt samt Rampe, flacher Roboter mit niedrigem Laserturm und schwarzer Kamerablende vorn. Der E30 Ultra zeigt dieselben Bilder.

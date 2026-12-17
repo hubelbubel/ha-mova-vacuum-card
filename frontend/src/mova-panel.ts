@@ -928,7 +928,8 @@ export class MovaPanel extends LitElement {
       z-index: 3;
       left: 12px;
       right: 12px;
-      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      /* Den sicheren Rand unten hält die App von Home Assistant schon frei. */
+      bottom: 12px;
       width: auto;
       margin: 0;
       justify-content: space-between;
@@ -955,7 +956,7 @@ export class MovaPanel extends LitElement {
       flex: 2.2 1 0;
     }
     :host([narrow]) .content {
-      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+      padding-bottom: 96px;
     }
     .note {
       display: flex;
