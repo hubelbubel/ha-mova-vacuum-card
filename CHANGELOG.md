@@ -1,8 +1,8 @@
 # Änderungen
 
-## 1.2.0b1 – 17.12.2026
+## 1.2.0 – 17.12.2026
 
-Neues Aussehen „Anthrazit & Gold“, der Anfang eines gemeinsamen Designs für alle Integrationen. Zum Ausprobieren als Beta.
+Neues Aussehen „Anthrazit & Gold“, der Anfang eines gemeinsamen Designs für alle Integrationen.
 
 - Seitenleiste und Karte in warmem Anthrazit mit Gold als Signal für Gewähltes und Laufendes. Steht Home Assistant auf hell, erscheint alles in warmem Hell mit demselben Gold.
 - Oben in der Steuerung ein großer Kopf mit der Station samt Roboter als plastisches Bild, dem Zustand und dem Akku als große Zahl mit Balken. Fährt der Roboter, steht die Station leer, er selbst fährt davor ins Bild und sein Laserturm leuchtet gold.

@@ -37,7 +37,7 @@ Aufnahmen aus einem echten Home Assistant mit dem Simulator aus `dev/`: Roboter,
 
 ## Aussehen
 
-Ab 1.2.0b1 nutzt MOVA Cockpit das Design „Anthrazit & Gold“, das nach und nach alle Integrationen von hubelbubel bekommen. Es folgt der Einstellung hell/dunkel von Home Assistant, nicht dessen Farbthema.
+Ab 1.2.0 nutzt MOVA Cockpit das Design „Anthrazit & Gold“, das nach und nach alle Integrationen von hubelbubel bekommen. Es folgt der Einstellung hell/dunkel von Home Assistant, nicht dessen Farbthema.
 
 | Rolle | Dunkel | Hell |
 |---|---|---|
@@ -330,4 +330,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.2.0b1 (Beta mit neuem Aussehen „Anthrazit & Gold“).
+Version 1.2.0 mit dem Aussehen „Anthrazit & Gold“.
