@@ -47,7 +47,7 @@ Ab 1.2.0 nutzt MOVA Cockpit das Design „Anthrazit & Gold“, das nach und nach
 | Signal (gewählt, läuft) | #edc96e | #e2b54d |
 | In Ordnung / bald / fällig | #7cc59a / #e9a95a / #e8735f | #2f8a57 / #b86a12 / #c2412d |
 
-Roboter und Stationen sind gezeichnete, plastische Bilder, angelehnt an die weißen Geräte der Reihen E30 und E40; kein Foto und kein genaues Abbild. Tokens und Regeln: `frontend/src/design.ts`, Bilder: `frontend/src/bilder.ts`.
+Roboter und Stationen sind gezeichnete, plastische Bilder nach dem Vorbild des MOVA E40 Ultra (hohe weiße Station, Roboter mit schwarzer Kamerablende); der E30 Ultra nutzt dieselben Bilder. Kein Foto und kein genaues Abbild. Tokens und Regeln: `frontend/src/design.ts`, Bilder: `frontend/src/bilder.ts`.
 
 ## Voraussetzungen
 
@@ -330,4 +330,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.2.0 mit dem Aussehen „Anthrazit & Gold“.
+Version 1.2.1 mit dem Aussehen „Anthrazit & Gold“.
