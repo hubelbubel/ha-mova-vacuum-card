@@ -127,3 +127,86 @@ def test_wechsel_erkennen() -> None:
     assert not regeln.gewechselt("95", "100")
     assert not regeln.gewechselt(None, "100")
     assert not regeln.gewechselt("4", "60")
+
+
+async def _fahrweg(hass: HomeAssistant, ws: WebSocketGenerator, **extra: Any) -> Any:
+    client = await ws()
+    await client.send_json_auto_id({"type": "mova_cockpit/fahrweg", "sauger": VACUUM, **extra})
+    return await client.receive_json()
+
+
+def _pos(x: int, y: int) -> dict[str, Any]:
+    return {"vacuum_position": {"x": x, "y": y, "a": 90}, "map_id": 7}
+
+
+async def test_fahrweg_aufzeichnen_und_dem_lauf_geben(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sauger: str,
+    hass_ws_client: WebSocketGenerator,
+) -> None:
+    hass.states.async_set(VERLAUF, "t1", {"05-01 10:00": _lauf(100.0, 30)})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # In der Station wird nichts gesammelt.
+    hass.states.async_set(VACUUM, "docked")
+    hass.states.async_set(KARTE, "idle", _pos(1, 1))
+    await hass.async_block_till_done()
+    leer = (await _fahrweg(hass, hass_ws_client))["result"]
+    assert leer["punkte"] == [] and not leer["aktiv"]
+
+    # Während der Reinigung: jede Position ab 80 mm Abstand.
+    hass.states.async_set(VACUUM, "cleaning")
+    for x, y in ((0, 0), (500, 0), (520, 10), (500, 600)):
+        hass.states.async_set(KARTE, "idle", _pos(x, y))
+    await hass.async_block_till_done()
+    weg = (await _fahrweg(hass, hass_ws_client))["result"]
+    assert weg["punkte"] == [0, 0, 500, 0, 500, 600]
+    assert weg["aktiv"] and weg["karte"] == "7" and weg["anzahl"] == 3
+    ab = (await _fahrweg(hass, hass_ws_client, ab=2))["result"]
+    assert ab["punkte"] == [500, 600] and ab["fassung"] == weg["fassung"]
+
+    # Zurück zur Station; der Eintrag im Verlauf bekommt den Weg.
+    hass.states.async_set(VACUUM, "returning")
+    hass.states.async_set(KARTE, "idle", _pos(0, 600))
+    hass.states.async_set(
+        VERLAUF, "t2", {"05-01 10:00": _lauf(100.0, 30), "05-02 10:00": _lauf(200.0, 12)}
+    )
+    # Was nach dem Eintrag noch auf dem Rückweg kommt, gehört zu keinem neuen Lauf.
+    hass.states.async_set(KARTE, "idle", _pos(0, 0))
+    await hass.async_block_till_done()
+    daten = (await _archiv(hass, hass_ws_client))["result"]
+    assert daten["wege"] == [200.0]
+    lauf = (await _fahrweg(hass, hass_ws_client, start=200.0))["result"]
+    assert lauf["punkte"] == [0, 0, 500, 0, 500, 600, 0, 600]
+    assert not lauf["aktiv"]
+    assert (await _fahrweg(hass, hass_ws_client))["result"]["punkte"] == []
+    fehlt = await _fahrweg(hass, hass_ws_client, start=100.0)
+    assert fehlt["error"]["code"] == "not_found"
+
+    # Nach dem Neuladen sind die Wege noch da, die nächste Reinigung beginnt neu.
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert (await _archiv(hass, hass_ws_client))["result"]["wege"] == [200.0]
+    hass.states.async_set(VACUUM, "docked")
+    hass.states.async_set(KARTE, "idle", _pos(10, 10))
+    hass.states.async_set(VACUUM, "cleaning")
+    hass.states.async_set(KARTE, "idle", _pos(900, 900))
+    await hass.async_block_till_done()
+    assert (await _fahrweg(hass, hass_ws_client))["result"]["punkte"] == [900, 900]
+
+
+def test_weg_punkt_und_ausduennen() -> None:
+    assert regeln.weg_punkt({"x": 1.6, "y": -2}) == (2, -2)
+    assert regeln.weg_punkt({"x": True, "y": 1}) is None
+    assert regeln.weg_punkt(None) is None
+    punkte: list[int] = []
+    assert regeln.weg_anhaengen(punkte, (0, 0)) == 1
+    assert regeln.weg_anhaengen(punkte, (50, 50)) == 0
+    for i in range(1, regeln.WEG_MAX_PUNKTE):
+        assert regeln.weg_anhaengen(punkte, (i * 100, 0)) == 1
+    assert regeln.weg_anhaengen(punkte, (10**6, 0)) == 2
+    assert len(punkte) // 2 <= regeln.WEG_MAX_PUNKTE // 2 + 1
+    assert punkte[:2] == [0, 0] and punkte[-2:] == [10**6, 0]

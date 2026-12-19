@@ -242,8 +242,8 @@ AUFTRAG_FELDER: dict[str, tuple[T, T]] = {
     "einstellungen": (
         ("Einstellungen", "Settings"),
         (
-            "Vor dem Start setzen: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Ohne: wie gerade am Roboter eingestellt.",
-            "Set before starting: cleangenius, cleaning_mode, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot.",
+            "Vor dem Start setzen: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity. Ohne: wie gerade am Roboter eingestellt.",
+            "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot.",
         ),
     ),
 }

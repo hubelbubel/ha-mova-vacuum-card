@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { affineFrom, apply } from "../src/map";
+import { affineFrom, apply, mergeTrack, trackFrom, trackPath, type TrackReply } from "../src/map";
 
 // Kalibrierung wie das Add-on: Punkte (0,0), (1000,0), (0,1000), Bild gespiegelt (y nach unten).
 const left = -2000, top = -1500, grid = 50, height = 120, S = 4;
@@ -74,5 +74,33 @@ describe("Farben", () => {
     expect(parseColour("rgb(1, 2, 3)", [0, 0, 0])).toEqual([1, 2, 3]);
     expect(parseColour("var(--x)", [7, 7, 7])).toEqual([7, 7, 7]);
     expect(mix([0, 0, 0], [100, 200, 50], 0.5)).toEqual([50, 100, 25]);
+  });
+});
+
+describe("Fahrweg", () => {
+  const reply = (punkte: number[], anzahl: number, fassung = 1): TrackReply => ({ karte: "7", punkte, anzahl, fassung, aktiv: true });
+
+  it("zeichnet die Punkte als Pfad ins Bild", () => {
+    const t = affineFrom(points)!;
+    const d = trackPath([0, 0, 1000, 0], t);
+    const a = toMap(0, 0);
+    const b = toMap(1000, 0);
+    expect(d).toBe(`M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
+    expect(trackPath([5, 5], t)).toBe("");
+  });
+
+  it("lädt den laufenden Weg stückweise nach", () => {
+    const first = mergeTrack(undefined, reply([0, 0, 100, 0], 2), 0)!;
+    expect(first).toEqual({ points: [0, 0, 100, 0], version: 1, map: "7", active: true });
+    expect(trackFrom(first)).toBe(2);
+    const next = mergeTrack(first, reply([200, 0], 3), 2)!;
+    expect(next.points).toEqual([0, 0, 100, 0, 200, 0]);
+  });
+
+  it("verlangt neues Laden, wenn der Weg neu begonnen hat oder ausgedünnt wurde", () => {
+    const first = mergeTrack(undefined, reply([0, 0, 100, 0], 2), 0)!;
+    expect(mergeTrack(first, reply([5, 5], 1, 2), 2)).toBeUndefined();
+    expect(mergeTrack(first, reply([], 1), 2)).toBeUndefined();
+    expect(trackFrom(undefined)).toBe(0);
   });
 });

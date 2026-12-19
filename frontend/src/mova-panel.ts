@@ -734,6 +734,7 @@ export class MovaPanel extends LitElement {
             robot: resolved,
             selectedRun: this._selectedRun,
             selectRun: (i) => (this._selectedRun = i),
+            tracks: archive?.wege,
           })}
         </section>
         ${robot.configured

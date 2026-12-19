@@ -104,9 +104,9 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 
 | Reiter | Inhalt |
 |---|---|
-| Steuerung | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Saugkraft, Wasser, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
+| Steuerung | Status, Karte der Wohnung mit dem Fahrweg der laufenden Reinigung, Räume, Zonen, Punkt, Reinigungsart, CleanGenius mit Ablauf, Saugkraft, Wasser, Route, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
 | Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen, Absaugen und Waschbrett reinigen (Stationsreinigung, wenn MOVA Local den Knopf „Base Station Cleaning“ anbietet); dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
-| Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
+| Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius mit Ablauf, Route bzw. Wischart), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
 | Statistik | Summen und Durchschnitt, Verlauf nach Wochen oder Monaten mit Vergleich der Roboter, Räume mit „zuletzt gereinigt“, Wochentag × Uhrzeit, die letzten 20 Reinigungen und der Stand des Archivs (siehe unten). |
 
 Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen die Lage eines Teils, nicht genau dein Modell.
@@ -123,7 +123,7 @@ Unter „Einstellungen“ → „Räume“ bekommt jeder Raum eigene Werte und a
 
 | Schalter „Raumweise Einstellungen“ | Wirkung |
 |---|---|
-| an | Jeder Raum reinigt mit seinen eigenen Werten. In der Steuerung sind Reinigungsart, Saugkraft und Wasser dann gesperrt; der Hinweis dort führt mit „Räume einstellen“ hierher. |
+| an | Jeder Raum reinigt mit seinen eigenen Werten. In der Steuerung sind Reinigungsart, Saugkraft und Wasser dann gesperrt, CleanGenius und Route ausgeblendet; der Hinweis dort führt mit „Räume einstellen“ hierher. |
 | aus | Für alle Räume gelten die Werte der Steuerung. Die Werte der Räume bleiben gespeichert, lassen sich aber nicht ändern. |
 
 Raum antippen öffnet seine Werte:
@@ -151,7 +151,7 @@ Räume, die der Roboter als ausgeblendet meldet, fehlen hier.
 | Vergleich der Roboter | Summe der letzten 12 Wochen bzw. Monate je Roboter, der gewählte farbig | Langzeitstatistik; nur bei mindestens 2 Robotern |
 | Räume | Wie oft jeder Raum in den letzten 30 Tagen gereinigt wurde und wann zuletzt; am längsten nicht gereinigte zuerst | Archiv (gereinigte Räume je Lauf) |
 | Wann gereinigt wird | Starts je Wochentag und Zeitfeld, je dunkler, desto mehr. Feld antippen zeigt die Zahl. | Archiv und Verlauf des Add-ons |
-| Letzte Reinigungen | Diagramm und Liste der letzten 20 | Verlauf des Add-ons |
+| Letzte Reinigungen | Diagramm und Liste der letzten 20; Reinigungen mit gespeichertem Fahrweg tragen ein Wegsymbol, angetippt zeigt eine Karte den Weg (grün der Start, gold das Ende) | Verlauf des Add-ons, Fahrweg aus dem Archiv |
 
 | Schwelle | Wert |
 |---|---|
@@ -170,9 +170,24 @@ Wochen und Monate richten sich nach der Zeitzone von Home Assistant. Die Langzei
 | Läufe | jede Reinigung aus dem Verlauf des Add-ons, mit Start, Dauer, Fläche, Art, abgebrochen, nicht erreichten Räumen und den gereinigten Räumen |
 | Höchstens | 5000 Läufe je Roboter, danach fallen die ältesten weg |
 | Teilewechsel | die letzten 20 je Teil |
-| Gespeichert | in Home Assistant (`.storage/mova_cockpit.<roboter>.archiv`), gelöscht mit dem Eintrag |
+| Fahrwege | die der letzten 60 Reinigungen (siehe „Fahrweg“) |
+| Gespeichert | in Home Assistant (`.storage/mova_cockpit.<roboter>.archiv`, Fahrwege in `.storage/mova_cockpit.<roboter>.wege`), gelöscht mit dem Eintrag |
 
 Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on gerade kennt; ältere gibt es nur in den Summen.
+
+### Fahrweg
+
+MOVA Local gibt den Fahrweg des Roboters nicht heraus, nur seine Position (`vacuum_position` der Kartenkamera, etwa alle 2 Sekunden neu). Die Integration sammelt diese Positionen, solange der Sauger reinigt, pausiert, zurückfährt oder einen Fehler meldet, und gibt den Weg dem Lauf, der danach im Verlauf des Add-ons erscheint. Steuerung und Karte zeigen ihn während der Reinigung als goldene Linie bis zum Roboter, die Statistik je gespeicherter Reinigung.
+
+| Schwelle | Wert |
+|---|---|
+| Neuer Punkt | ab 80 mm Abstand zum letzten |
+| Punkte je Reinigung | höchstens 4000; darüber fällt jeder zweite weg |
+| Gemerkte Fahrwege | die letzten 60 Reinigungen |
+| Offener Weg ohne Eintrag im Verlauf | wird nach 12 Stunden verworfen |
+| Anderer Kartenstand (Etage) | der Weg beginnt neu; gespeicherte Wege anderer Karten zeigt die Statistik nicht |
+
+Weil nur alle paar Sekunden eine Position kommt, sind Ecken abgerundet und schmale Bahnen nicht genau getroffen. Die genaue Spur, wie sie die MOVA-App zeigt, hat MOVA Local intern, bietet sie aber nicht an. Reinigungen vor dieser Version haben keinen Fahrweg.
 
 ## Karte
 
@@ -180,7 +195,7 @@ Im Dashboard „Karte hinzufügen“ → „MOVA Cockpit“, Sauger und Ansicht 
 
 | Ansicht | Inhalt | Breite im Raster |
 |---|---|---|
-| `voll` (Standard) | Status, Karte der Wohnung, Räume, Zonen, Punkt, Reinigungsart, Favoriten, Planen, Fortschritt | 12 Spalten |
+| `voll` (Standard) | Status, Karte der Wohnung mit Fahrweg, Räume, Zonen, Punkt, Reinigungsart, Favoriten, Planen, Fortschritt | 12 Spalten |
 | `kompakt` | Status, Störung, Fortschritt, Favoriten, Start/Pause/Stopp/Zur Station, geplante Läufe | 6 Spalten |
 
 Oben rechts führen Symbole in die Seitenleiste: der Schraubenschlüssel zu „Pflege“ (mit Punkt, wenn etwas fällig ist), bei `voll` das Diagramm zu „Statistik“, bei `kompakt` der Pfeil zu „Steuerung“.
@@ -201,7 +216,8 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Status, Akku, Fehlermeldung mit „Bestätigen“ | vorhanden |
 | Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
 | Räume auf der Karte oder als Chips wählen, Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
-| Reinigungsart, CleanGenius, Saugkraft (mit Max), Wasser | vorhanden |
+| Reinigungsart, CleanGenius (Routine, Gründlich) mit Ablauf, Saugkraft (mit Max), Wasser, Route bzw. Wischart | vorhanden |
+| Fahrweg der laufenden Reinigung auf der Karte, gespeicherte Fahrwege in der Statistik | Beta (1.3.0b1) |
 | Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
 | Fortschritt mit Fläche, Zeit, aktuellem Raum, „Bereich überspringen“ | vorhanden |
 | Zonen aufziehen (bis zu 10, verschieben, Größe ändern), Punkt reinigen oder anfahren | vorhanden |
@@ -216,7 +232,7 @@ Der vollständige Plan steht in `PLAN.md`.
 
 ### Favoriten und Planen
 
-Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht der Roboter; sie sind deshalb nicht in der MOVA-App zu sehen. Ausgeführt wird zum Startzeitpunkt in Home Assistant: erst die gespeicherten Einstellungen setzen (CleanGenius, Modus, Max, Saugkraft, Wasser), eine Sekunde warten, dann starten. Geplante Läufe bleiben über einen Neustart von Home Assistant erhalten.
+Favoriten und geplante Läufe speichert die Integration in Home Assistant, nicht der Roboter; sie sind deshalb nicht in der MOVA-App zu sehen. Ausgeführt wird zum Startzeitpunkt in Home Assistant: erst die gespeicherten Einstellungen setzen (CleanGenius mit Ablauf, Modus, Route, Max, Saugkraft, Wasser), eine Sekunde warten, dann starten. Geplante Läufe bleiben über einen Neustart von Home Assistant erhalten.
 
 | Grenze | Wert |
 |---|---|
@@ -288,8 +304,9 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 - Eine Zone muss auf jeder Seite länger als 10 cm sein; die Karte vergrößert kleinere Zonen.
 
 - Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
-- Bei eingeschaltetem CleanGenius sind Modus, Saugkraft und Wasser gesperrt (Vorgabe des Add-ons).
-- Das Kartenbild des Add-ons zeigt nur Räume, Wände und Boden; keine Fahrspur, keine Sperrzonen.
+- Bei eingeschaltetem CleanGenius sind Modus, Saugkraft, Wasser und Route gesperrt (Vorgabe des Add-ons). Dann stellt die Steuerung den Ablauf ein: „Saugen & Wischen“ oder „Erst saugen, dann wischen“.
+- Die Route bietet MOVA Local (bis 0.3.20) nur beim V50 Ultra mit allen vier Stufen an (Schnell, Standard, Intensiv, Gründlich), bei den übrigen Modellen nur Schnell und Standard. Gründliches Wischen geht dort über CleanGenius „Gründlich“.
+- Das Kartenbild des Add-ons zeigt nur Räume, Wände und Boden; keine Sperrzonen. Den Fahrweg zeichnet die Oberfläche aus den gesammelten Positionen (siehe „Fahrweg“).
 
 ## Fehlersuche
 
@@ -330,4 +347,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.2.2 mit dem Aussehen „Anthrazit & Gold“.
+Version 1.3.0b1 (Beta): Fahrweg auf der Karte und je Reinigung, gründliches Reinigen in der Steuerung. Aussehen „Anthrazit & Gold“.

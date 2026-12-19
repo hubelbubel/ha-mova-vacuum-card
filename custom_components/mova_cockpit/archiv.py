@@ -4,7 +4,12 @@ Das Add-on hält im Verlauf nur die letzten Reinigungen und sagt nicht, welche R
 wurden. Die Integration übernimmt deshalb jeden neuen Eintrag ins eigene Archiv und hängt die
 Räume an, die die Karte während der Reinigung als erledigt gemeldet hat. Wird ein Verbrauchsteil
 zurückgesetzt, merkt sie sich das Datum. Die Seitenleiste liest alles über
-`mova/archiv`.
+`mova_cockpit/archiv`.
+
+Das Add-on gibt den Fahrweg des Roboters nicht heraus, nur seine Position (`vacuum_position` der
+Kartenkamera, etwa alle 2 s neu). Während einer Reinigung sammelt das Archiv diese Positionen und
+hängt sie wie die Räume an den Lauf, der danach im Verlauf erscheint. Die Wege liegen in einem
+eigenen Speicher (`mova_cockpit.<did>.wege`, die letzten `MAX_WEGE`), damit das Archiv klein bleibt.
 """
 
 from __future__ import annotations
@@ -30,6 +35,10 @@ MAX_WECHSEL = 20
 """Gemerkte Wechsel je Teil."""
 SPEICHERN_NACH = 10.0
 """Sekunden: Änderungen werden gesammelt gespeichert."""
+MAX_WEGE = 60
+"""Gemerkte Fahrwege (die jüngsten Läufe)."""
+WEG_VERFALL = 12 * 3600
+"""Sekunden: Ein offener Weg, der so alt ist, gehört zu keinem Lauf mehr und wird verworfen."""
 
 
 class Archiv:
@@ -42,6 +51,17 @@ class Archiv:
         self.hass = hass
         self.planer = planer
         self._store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.{did}.archiv")
+        self._wege_store: Store[dict[str, Any]] = Store(hass, STORE_VERSION, f"{DOMAIN}.{did}.wege")
+        self.wege: dict[str, dict[str, Any]] = {}
+        """Fahrwege fertiger Läufe: Start (ganze Sekunden als Text) → {karte, punkte}."""
+        self.weg: list[int] = []
+        """Weg der laufenden Reinigung, flach [x0, y0, x1, y1, …]."""
+        self.weg_karte: str | None = None
+        self.weg_fassung = 0
+        """Steigt, wenn der laufende Weg neu beginnt oder ausgedünnt wird."""
+        self._weg_seit = 0.0
+        self._weg_warten = False
+        """Nach einem übernommenen Lauf: erst wieder sammeln, wenn der Sauger nicht mehr fährt."""
         self._alt = alt
         self.laeufe: list[dict[str, Any]] = []
         self.wechsel: dict[str, list[str]] = {}
@@ -55,7 +75,31 @@ class Archiv:
 
     @property
     def daten(self) -> dict[str, Any]:
-        return {"laeufe": self.laeufe, "wechsel": self.wechsel, "raumnamen": self.raumnamen}
+        return {
+            "laeufe": self.laeufe,
+            "wechsel": self.wechsel,
+            "raumnamen": self.raumnamen,
+            "wege": sorted(float(k) for k in self.wege),
+        }
+
+    def fahrweg(self, start: float | None = None, ab: int = 0) -> dict[str, Any] | None:
+        """Weg eines Laufs (`start`) oder der laufenden Reinigung, Punkte ab dem Punkt `ab`."""
+        if start is not None:
+            weg = self.wege.get(_schluessel(start))
+            if weg is None:
+                return None
+            punkte, karte, aktiv, fassung = weg["punkte"], weg.get("karte"), False, 0
+        else:
+            punkte, karte, fassung = self.weg, self.weg_karte, self.weg_fassung
+            aktiv = bool(punkte) and not self._weg_warten
+        ab = max(0, ab)
+        return {
+            "karte": karte,
+            "punkte": punkte[2 * ab :],
+            "anzahl": len(punkte) // 2,
+            "fassung": fassung,
+            "aktiv": aktiv,
+        }
 
     async def async_laden(self) -> None:
         daten = await self._store.async_load()
@@ -71,6 +115,12 @@ class Archiv:
         self.wechsel = {k: list(v) for k, v in daten.get("wechsel", {}).items()}
         self.raumnamen = dict(daten.get("raumnamen", {}))
         self._raeume = set(daten.get("offene_raeume", []))
+        wege = await self._wege_store.async_load() or {}
+        self.wege = dict(wege.get("wege", {}))
+        offen = wege.get("offen") or {}
+        self.weg = list(offen.get("punkte", []))
+        self.weg_karte = offen.get("karte")
+        self._weg_seit = float(offen.get("seit", 0.0))
         ids = {
             self._finden("sensor", "cleaning_history"): "verlauf",
             self._finden("camera", "map"): "karte",
@@ -102,16 +152,29 @@ class Archiv:
     async def async_sichern(self) -> None:
         """Sofort speichern (beim Entladen)."""
         await self._store.async_save(self._inhalt())
+        await self._wege_store.async_save(self._wege_inhalt())
 
     async def async_entfernen(self) -> None:
         await self._store.async_remove()
+        await self._wege_store.async_remove()
 
     def _inhalt(self) -> dict[str, Any]:
-        return {**self.daten, "offene_raeume": sorted(self._raeume)}
+        daten = {k: v for k, v in self.daten.items() if k != "wege"}
+        return {**daten, "offene_raeume": sorted(self._raeume)}
+
+    def _wege_inhalt(self) -> dict[str, Any]:
+        return {
+            "wege": self.wege,
+            "offen": {"punkte": self.weg, "karte": self.weg_karte, "seit": self._weg_seit},
+        }
 
     @callback
     def _speichern(self) -> None:
         self._store.async_delay_save(self._inhalt, SPEICHERN_NACH)
+
+    @callback
+    def _wege_speichern(self) -> None:
+        self._wege_store.async_delay_save(self._wege_inhalt, SPEICHERN_NACH)
 
     @callback
     def _geaendert(self, event: Event[EventStateChangedData]) -> None:
@@ -125,6 +188,8 @@ class Archiv:
         elif art == "karte":
             if self._karte(neu.attributes):
                 self._speichern()
+            if self._weg_sammeln(neu.attributes):
+                self._wege_speichern()
         elif art.startswith("teil:"):
             alt = event.data["old_state"]
             if regeln.gewechselt(alt.state if alt else None, neu.state):
@@ -152,6 +217,43 @@ class Archiv:
             geaendert = True
         return geaendert
 
+    def _weg_sammeln(self, attributes: Any) -> bool:
+        """Position des Saugers an den laufenden Weg hängen; True, wenn er sich geändert hat."""
+        sauger = self.hass.states.get(self.planer.vacuum)
+        if sauger is None or sauger.state not in regeln.WEG_FAHRT:
+            self._weg_warten = False
+            return False
+        if self._weg_warten:
+            return False
+        punkt = regeln.weg_punkt(attributes.get("vacuum_position"))
+        if punkt is None:
+            return False
+        jetzt = dt_util.utcnow().timestamp()
+        karte = attributes.get("map_id")
+        karte = None if karte is None else str(karte)
+        if self.weg and (jetzt - self._weg_seit > WEG_VERFALL or karte != self.weg_karte):
+            self.weg = []
+        if not self.weg:
+            self._weg_seit = jetzt
+            self.weg_karte = karte
+            self.weg_fassung += 1
+        ergebnis = regeln.weg_anhaengen(self.weg, punkt)
+        if ergebnis == 2:
+            self.weg_fassung += 1
+        return ergebnis > 0
+
+    def _weg_abgeben(self, start: float) -> None:
+        """Den gesammelten Weg dem Lauf mit diesem Start geben und neu beginnen."""
+        if len(self.weg) >= 4:
+            self.wege[_schluessel(start)] = {"karte": self.weg_karte, "punkte": self.weg}
+            for alt in sorted(self.wege, key=float)[:-MAX_WEGE]:
+                del self.wege[alt]
+        self.weg = []
+        self.weg_fassung += 1
+        sauger = self.hass.states.get(self.planer.vacuum)
+        self._weg_warten = sauger is not None and sauger.state in regeln.WEG_FAHRT
+        self._wege_speichern()
+
     def _uebernehmen(self, attributes: Any) -> bool:
         """Neue Läufe aus dem Verlauf übernehmen; True, wenn welche dazukamen.
 
@@ -165,7 +267,14 @@ class Archiv:
             neu[-1]["raeume"] = sorted(self._raeume)
             self._raeume = set()
             self._warten = True
+        if self.weg:
+            self._weg_abgeben(neu[-1]["start"])
         self.laeufe.extend(neu)
         self.laeufe.sort(key=lambda lauf: lauf["start"])
         del self.laeufe[:-MAX_LAEUFE]
         return True
+
+
+def _schluessel(start: float) -> str:
+    """Schlüssel eines Laufs im Speicher der Wege: Start in ganzen Sekunden."""
+    return str(round(start))

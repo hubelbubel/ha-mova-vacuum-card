@@ -58,6 +58,8 @@ export interface Archive {
   laeufe: ArchiveRun[];
   wechsel: Record<string, string[]>;
   raumnamen: Record<string, string>;
+  /** Starts der Läufe mit gespeichertem Fahrweg (die jüngsten). */
+  wege?: number[];
 }
 
 const DAY = 86400;

@@ -204,3 +204,61 @@ export function parseColour(text: string, fallback: Rgb): Rgb {
 export function mix(a: Rgb, b: Rgb, share: number): Rgb {
   return [0, 1, 2].map((k) => Math.round(a[k] * (1 - share) + b[k] * share)) as unknown as Rgb;
 }
+
+/** Farben der Karte: Räume (nach `color_index`), Wände, Boden ohne Raum. */
+export const MAP_LIGHT = {
+  rooms: ["#dfe7f2", "#e3eedf", "#f0e6da", "#e8e0f0"],
+  wall: "#9aa3ad",
+  floor: "#eceff2",
+};
+export const MAP_DARK = {
+  rooms: ["#3a4555", "#3a4a3e", "#4c4236", "#463e50"],
+  wall: "#6b737d",
+  floor: "#2d3238",
+};
+
+/** Antwort von `mova_cockpit/fahrweg`. */
+export interface TrackReply {
+  karte: string | null;
+  /** Flach [x0, y0, x1, y1, …] in mm, ab dem angefragten Punkt. */
+  punkte: number[];
+  anzahl: number;
+  fassung: number;
+  aktiv: boolean;
+}
+
+/** Fahrweg, wie ihn die Oberfläche hält. */
+export interface Track {
+  points: number[];
+  version: number;
+  map: string | null;
+  active: boolean;
+}
+
+/** Ab welchem Punkt der laufende Weg nachgeladen wird (0: ganz). */
+export function trackFrom(known: Track | undefined): number {
+  return known ? known.points.length / 2 : 0;
+}
+
+/**
+ * Fügt eine Antwort an den bekannten Weg an. undefined, wenn sie nicht passt (der Weg hat neu
+ * begonnen oder wurde ausgedünnt): dann ganz neu laden.
+ */
+export function mergeTrack(known: Track | undefined, reply: TrackReply, from: number): Track | undefined {
+  const base = from > 0 && known ? known : undefined;
+  if (from > 0 && (!base || base.version !== reply.fassung || reply.anzahl < from)) return undefined;
+  const points = base ? [...base.points, ...reply.punkte] : [...reply.punkte];
+  if (points.length / 2 !== reply.anzahl) return undefined;
+  return { points, version: reply.fassung, map: reply.karte, active: reply.aktiv };
+}
+
+/** SVG-Pfad (Attribut `d`) eines Fahrwegs in Bildpixeln; leer unter zwei Punkten. */
+export function trackPath(points: readonly number[], toImage: Affine): string {
+  if (points.length < 4) return "";
+  const parts: string[] = [];
+  for (let i = 0; i + 1 < points.length; i += 2) {
+    const p = apply(toImage, { x: points[i], y: points[i + 1] });
+    parts.push(`${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
+  }
+  return parts.join(" ");
+}

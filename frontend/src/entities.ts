@@ -28,6 +28,7 @@ export const GROUPS = {
     cleangenius: ["select", "cleangenius"],
     cleangenius_mode: ["select", "cleangenius_mode"],
     cleaning_route: ["select", "cleaning_route"],
+    mopping_type: ["select", "mopping_type"],
     mop_temperature: ["select", "mop_temperature"],
     cleaning_progress: ["sensor", "cleaning_progress"],
     cleaning_time: ["sensor", "cleaning_time"],

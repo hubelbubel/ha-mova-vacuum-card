@@ -79,6 +79,30 @@ describe("Einstellungen von jetzt", () => {
     ).toEqual({ cleaning_mode: "sweeping", max_suction_power: "on" });
   });
 
+  it("CleanGenius nimmt den Ablauf mit, ohne CleanGenius zählt die Route", () => {
+    const werte = {
+      cleangenius: "deep_cleaning",
+      cleangenius_mode: "mop_after_vacuum",
+      cleaning_mode: "unavailable",
+      cleaning_route: "unavailable",
+      suction_level: "unavailable",
+    };
+    expect(currentSettings(from(werte))).toEqual({ cleangenius: "deep_cleaning", cleangenius_mode: "mop_after_vacuum" });
+    expect(
+      currentSettings(from({ cleangenius: "off", cleangenius_mode: "vacuum_and_mop", cleaning_route: "deep", cleaning_mode: "mopping" })),
+    ).toEqual({ cleangenius: "off", cleaning_route: "deep", cleaning_mode: "mopping" });
+  });
+
+  it("beschreibt gründliches Reinigen", () => {
+    const job = { ziel: "alles" as const, wiederholungen: 1 };
+    expect(
+      jobSettings(hass(), { ...job, einstellungen: { cleangenius: "deep_cleaning", cleangenius_mode: "mop_after_vacuum" } }),
+    ).toBe("CleanGenius Gründlich · Erst saugen, dann wischen");
+    expect(
+      jobSettings(hass(), { ...job, einstellungen: { cleaning_mode: "mopping", cleaning_route: "deep", mop_pad_humidity: "wet" } }),
+    ).toBe("Wischen · Nass · Gründlich");
+  });
+
   it("CleanGenius wählt selbst; Nicht verfügbares fehlt", () => {
     expect(
       currentSettings(from({ cleangenius: "routine_cleaning", cleaning_mode: "unavailable", suction_level: "strong" })),

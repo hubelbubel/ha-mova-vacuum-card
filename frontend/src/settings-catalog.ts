@@ -245,7 +245,16 @@ export function settingText(hass: Hass | undefined, suffix: string, fallback: st
 }
 
 /** Steuern schon die Karte: nicht noch einmal in den Einstellungen. */
-export const IN_CARD = new Set(["cleaning_mode", "suction_level", "mop_pad_humidity", "cleangenius", "max_suction_power"]);
+export const IN_CARD = new Set([
+  "cleaning_mode",
+  "suction_level",
+  "mop_pad_humidity",
+  "cleangenius",
+  "cleangenius_mode",
+  "cleaning_route",
+  "mopping_type",
+  "max_suction_power",
+]);
 
 export const SETTING_DOMAINS = new Set(["switch", "select", "number", "text", "time"]);
 

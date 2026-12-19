@@ -41,7 +41,23 @@ import {
 } from "./jobs";
 import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
 import { optionLabel, stateLabel, t, type UiKey } from "./i18n";
-import { affineFrom, apply, mix, parseColour, type Affine, type CalibrationPoint, type Palette, type Rgb } from "./map";
+import {
+  MAP_DARK,
+  MAP_LIGHT,
+  affineFrom,
+  apply,
+  mergeTrack,
+  mix,
+  parseColour,
+  trackFrom,
+  trackPath,
+  type Affine,
+  type CalibrationPoint,
+  type Palette,
+  type Rgb,
+  type Track,
+  type TrackReply,
+} from "./map";
 import { MapPainter } from "./map-painter";
 import { panelPath } from "./panel-route";
 import { heroHeader } from "./header";
@@ -49,16 +65,6 @@ import { baseStyles, headerStyles } from "./styles";
 import type { Pose, Room } from "./types";
 import { VERSION } from "./version";
 
-const LIGHT = {
-  rooms: ["#dfe7f2", "#e3eedf", "#f0e6da", "#e8e0f0"],
-  wall: "#9aa3ad",
-  floor: "#eceff2",
-};
-const DARK = {
-  rooms: ["#3a4555", "#3a4a3e", "#4c4236", "#463e50"],
-  wall: "#6b737d",
-  floor: "#2d3238",
-};
 const DONE: Rgb = [67, 160, 71];
 
 const MODE_ICONS: Record<string, string> = {
@@ -127,6 +133,14 @@ export class MovaControl extends LitElement {
   private _robotKey = "";
   private _painter = new MapPainter();
   private _paintedKey = "";
+  /** Fahrweg der laufenden Reinigung (aus `mova_cockpit/fahrweg`). */
+  @state() private _track?: Track;
+  private _trackPose = "";
+  private _trackBusy = false;
+  /** Ohne Integration MOVA Cockpit für diesen Sauger gibt es keinen Fahrweg. */
+  private _trackMissing = false;
+  private _trackPathKey = "";
+  private _trackPathD = "";
 
   /** Anderer Roboter: Auswahl, Zonen und Punkt gelten nicht mehr. */
   protected willUpdate(changed: PropertyValues): void {
@@ -136,7 +150,62 @@ export class MovaControl extends LitElement {
       this._point = undefined;
       this._dialog = undefined;
     }
-    if (changed.has("vacuum")) this._robotKey = "";
+    if (changed.has("vacuum")) {
+      this._robotKey = "";
+      this._track = undefined;
+      this._trackPose = "";
+      this._trackMissing = false;
+    }
+    if (changed.has("hass")) this._watchTrack();
+  }
+
+  /** Läuft eine Reinigung, den Fahrweg nachladen, sobald sich die Position ändert. */
+  private _watchTrack(): void {
+    const hass = this.hass;
+    if (!hass || !this.vacuum) return;
+    if (!this._taskRunning()) {
+      this._track = undefined;
+      this._trackPose = "";
+      return;
+    }
+    if (this._trackMissing || !hass.callWS) return;
+    const mapId = this._resolved(hass).ids.map;
+    const pose = JSON.stringify(mapId ? hass.states[mapId]?.attributes.vacuum_position : null);
+    if (pose === this._trackPose || this._trackBusy) return;
+    this._trackPose = pose;
+    void this._loadTrack();
+  }
+
+  private async _loadTrack(): Promise<void> {
+    const hass = this.hass;
+    if (!hass?.callWS) return;
+    const vacuum = this.vacuum;
+    const ask = (ab: number) => hass.callWS!<TrackReply>({ type: `${DOMAIN}/fahrweg`, sauger: vacuum, ab });
+    this._trackBusy = true;
+    try {
+      const from = trackFrom(this._track);
+      let track = mergeTrack(this._track, await ask(from), from);
+      if (!track && from > 0) track = mergeTrack(undefined, await ask(0), 0);
+      if (vacuum === this.vacuum && this._taskRunning()) this._track = track;
+    } catch {
+      if (vacuum === this.vacuum) this._trackMissing = true;
+    } finally {
+      this._trackBusy = false;
+    }
+  }
+
+  /** Fahrweg in Bildpixeln, bis zur aktuellen Position; leer, wenn er zu einer anderen Karte gehört. */
+  private _trackD(map: MapInfo, pose: Pose | null | undefined): string {
+    const track = this._track;
+    if (!track || !this._taskRunning()) return "";
+    if (track.map !== null && track.map !== String(map.attrs.map_id ?? "")) return "";
+    const key = `${map.key}|${track.version}|${track.points.length}|${pose?.x},${pose?.y}`;
+    if (key !== this._trackPathKey) {
+      this._trackPathKey = key;
+      const points = pose ? [...track.points, pose.x, pose.y] : track.points;
+      this._trackPathD = trackPath(points, map.toImage);
+    }
+    return this._trackPathD;
   }
 
   /** Entitäten nur neu suchen, wenn sich die Menge der Entitäten geändert hat. */
@@ -493,6 +562,7 @@ export class MovaControl extends LitElement {
     const pose = map.attrs.vacuum_position as Pose | null | undefined;
     const charger = map.attrs.charger_position as Pose | null | undefined;
     const editing = !this._taskRunning() && this._target === "zones";
+    const track = this._trackD(map, pose);
     return html`<svg
       class="overlay ${editing ? "drawing" : ""}"
       viewBox="0 0 ${w} ${h}"
@@ -517,6 +587,7 @@ export class MovaControl extends LitElement {
           }
         </g>`;
       })}
+      ${track ? svg`<path class="track" d=${track} stroke-width=${1.6 * scale}></path>` : nothing}
       ${charger ? this._charger(map.toImage, charger, scale) : nothing}
       ${this._target === "zones" && !this._taskRunning() ? this._zoneShapes(map, scale) : nothing}
       ${this._target === "point" && this._point && !this._taskRunning() ? this._pointMarker(map, scale) : nothing}
@@ -686,7 +757,7 @@ export class MovaControl extends LitElement {
 
   private _palette(map: MapInfo): { palette: Palette; key: string } {
     const dark = Boolean(this.hass?.themes?.darkMode);
-    const theme = dark ? DARK : LIGHT;
+    const theme = dark ? MAP_DARK : MAP_LIGHT;
     const accentText = getComputedStyle(this).getPropertyValue("--primary-color");
     const accent = parseColour(accentText, [3, 169, 244]);
     const { selected, done } = this._highlighted(map);
@@ -877,12 +948,18 @@ export class MovaControl extends LitElement {
             <button class="note-link" data-action="room-settings" @click=${this._openRooms}>${t(hass, "room_settings")}</button>
           </div>`
         : geniusOn
-        ? html`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
+        ? html`${this._segmented(hass, "cleangenius_mode", "cleangenius_mode")}
+            <div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
         : html`${this._segmented(hass, "suction", "suction_level", {
             extra: maxId ? { value: "max", label: t(hass, "max"), on: maxOn } : undefined,
             onPick: (v) => this._suction(v),
           })}
-          ${sweepingOnly ? nothing : this._segmented(hass, "water", "mop_pad_humidity")}`}
+          ${sweepingOnly ? nothing : this._segmented(hass, "water", "mop_pad_humidity")}
+          ${this._id("cleaning_route")
+            ? this._segmented(hass, "route", "cleaning_route")
+            : sweepingOnly
+            ? nothing
+            : this._segmented(hass, "mopping_type", "mopping_type")}`}
       ${this._showRepeats()
         ? html`<div class="row">
             <div class="row-title">${t(hass, "repeats")}</div>
@@ -1101,8 +1178,16 @@ export class MovaControl extends LitElement {
     .overlay .chosen text {
       font-weight: 700;
     }
-    .overlay circle {
+    .overlay circle,
+    .overlay .track {
       pointer-events: none;
+    }
+    .overlay .track {
+      fill: none;
+      stroke: var(--mvc-accent);
+      stroke-opacity: 0.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .overlay .label circle {
       fill: var(--mvc-accent);

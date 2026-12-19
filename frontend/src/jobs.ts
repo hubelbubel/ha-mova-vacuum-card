@@ -53,11 +53,19 @@ export function plannerFor(hass: Hass, vacuum: string): Planner | undefined {
 }
 
 /** Einstellungen, die ein Auftrag mitnimmt (Schlüssel wie im Add-on). */
-export type SettingKey = "cleangenius" | "cleaning_mode" | "max_suction_power" | "suction_level" | "mop_pad_humidity";
+export type SettingKey =
+  | "cleangenius"
+  | "cleangenius_mode"
+  | "cleaning_mode"
+  | "cleaning_route"
+  | "max_suction_power"
+  | "suction_level"
+  | "mop_pad_humidity";
 
 /**
  * Aktuelle Einstellungen des Roboters für einen Auftrag. Nur verfügbare Entitäten; bei Max kein
- * Saugstufe, bei CleanGenius weder Saugstufe noch Wasser (beides wählt dann der Roboter).
+ * Saugstufe, bei CleanGenius weder Saugstufe noch Wasser noch Route (wählt dann der Roboter), dafür
+ * der Ablauf (saugen und wischen oder erst saugen, dann wischen).
  */
 export function currentSettings(get: (key: SettingKey) => string | undefined): Record<string, string> {
   const out: Record<string, string> = {};
@@ -69,7 +77,9 @@ export function currentSettings(get: (key: SettingKey) => string | undefined): R
   put("cleaning_mode");
   const genius = out.cleangenius !== undefined && out.cleangenius !== "off";
   put("max_suction_power");
-  if (!genius) {
+  if (genius) put("cleangenius_mode");
+  else {
+    put("cleaning_route");
     if (out.max_suction_power !== "on") put("suction_level");
     if (out.cleaning_mode !== "sweeping") put("mop_pad_humidity");
   }
@@ -126,11 +136,14 @@ export function jobSettings(hass: Hass | undefined, job: Job): string {
   const e = job.einstellungen ?? {};
   const parts: string[] = [];
   if (e.cleaning_mode) parts.push(optionLabel(hass, e.cleaning_mode));
-  if (e.cleangenius && e.cleangenius !== "off") parts.push(t(hass, "cleangenius"));
-  else {
+  if (e.cleangenius && e.cleangenius !== "off") {
+    parts.push(`${t(hass, "cleangenius")} ${optionLabel(hass, e.cleangenius)}`);
+    if (e.cleangenius_mode) parts.push(optionLabel(hass, e.cleangenius_mode));
+  } else {
     if (e.max_suction_power === "on") parts.push(t(hass, "max"));
     else if (e.suction_level) parts.push(optionLabel(hass, e.suction_level));
     if (e.mop_pad_humidity && e.cleaning_mode !== "sweeping") parts.push(optionLabel(hass, e.mop_pad_humidity));
+    if (e.cleaning_route && e.cleaning_route !== "standard") parts.push(optionLabel(hass, e.cleaning_route));
   }
   if (job.wiederholungen > 1) parts.push(`×${job.wiederholungen}`);
   return parts.join(" · ");

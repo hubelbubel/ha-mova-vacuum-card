@@ -25,7 +25,9 @@ NAME_MAX = 40
 # CleanGenius zuerst (es sperrt sonst Saugstärke und Wasser), dann Modus, dann der Rest.
 EINSTELLUNGEN: tuple[tuple[str, str], ...] = (
     ("cleangenius", "select"),
+    ("cleangenius_mode", "select"),
     ("cleaning_mode", "select"),
+    ("cleaning_route", "select"),
     ("max_suction_power", "switch"),
     ("suction_level", "select"),
     ("mop_pad_humidity", "select"),
@@ -295,3 +297,45 @@ def raumnamen(rooms: Any) -> dict[str, str]:
             if name:
                 out[str(r["room_id"])] = str(name)
     return out
+
+
+# Fahrweg: Positionen des Saugers während einer Reinigung (Kartenkoordinaten in mm).
+
+WEG_ABSTAND_MM = 80
+"""Neuer Punkt erst ab diesem Abstand zum letzten."""
+WEG_MAX_PUNKTE = 4000
+"""Mehr Punkte je Lauf: jeder zweite fällt weg."""
+WEG_FAHRT = frozenset({"cleaning", "paused", "returning", "error"})
+"""Zustände des Saugers, in denen sein Weg aufgezeichnet wird."""
+
+
+def weg_punkt(pose: Any) -> tuple[int, int] | None:
+    """Position aus dem Kartenattribut `vacuum_position` ({x, y, a}), sonst None."""
+    if not isinstance(pose, Mapping):
+        return None
+    x, y = pose.get("x"), pose.get("y")
+    if not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (x, y)):
+        return None
+    return _coord(x), _coord(y)
+
+
+def weg_anhaengen(punkte: list[int], punkt: tuple[int, int]) -> int:
+    """Hängt einen Punkt an die flache Liste [x0, y0, x1, y1, …] an.
+
+    Rückgabe: 0 = nichts geändert (zu nah am letzten Punkt), 1 = angehängt,
+    2 = angehängt und ausgedünnt (die Liste ist kürzer geworden).
+    """
+    x, y = punkt
+    if len(punkte) >= 2:
+        dx, dy = x - punkte[-2], y - punkte[-1]
+        if dx * dx + dy * dy < WEG_ABSTAND_MM * WEG_ABSTAND_MM:
+            return 0
+    punkte.extend((x, y))
+    if len(punkte) // 2 <= WEG_MAX_PUNKTE:
+        return 1
+    paare = [punkte[i : i + 2] for i in range(0, len(punkte), 2)]
+    behalten = paare[::2]
+    if behalten[-1] is not paare[-1]:
+        behalten.append(paare[-1])
+    punkte[:] = [v for paar in behalten for v in paar]
+    return 2

@@ -11,6 +11,13 @@ export interface StatsHost {
   /** Im Diagramm angetippte Reinigung (Index in der Liste, älteste zuerst). */
   selectedRun?: number;
   selectRun(index: number | undefined): void;
+  /** Starts der Reinigungen mit gespeichertem Fahrweg (aus dem Archiv der Integration). */
+  tracks?: number[];
+}
+
+/** Hat die Reinigung mit diesem Start einen gespeicherten Fahrweg? */
+export function hasTrack(tracks: number[] | undefined, start: number): boolean {
+  return !!tracks?.some((s) => Math.round(s) === Math.round(start));
 }
 
 function when(hass: Hass, start: number, withTime = true): string {
@@ -126,8 +133,15 @@ export function recentRuns(host: StatsHost) {
   const historyId = robot.ids.cleaning_history;
   const list = runs(historyId ? (hass.states[historyId]?.attributes as Record<string, unknown>) : undefined);
   if (!list.length) return html`<div class="small-note">${t(hass, "no_history")}</div>`;
+  const sel = host.selectedRun !== undefined ? list[host.selectedRun] : undefined;
   return html`<div class="stats">
     ${chart(host, list)}
+    ${sel && hasTrack(host.tracks, sel.start)
+      ? html`<figure class="run-track">
+          <figcaption><ha-icon icon="mdi:map-marker-path"></ha-icon>${t(hass, "track_title")} · ${when(hass, sel.start)}</figcaption>
+          <mova-run-map .hass=${hass} vacuum=${robot.vacuum} .start=${sel.start}></mova-run-map>
+        </figure>`
+      : nothing}
     <div class="runs">
       ${[...list].reverse().map((r) => {
         const i = list.indexOf(r);
@@ -141,7 +155,9 @@ export function recentRuns(host: StatsHost) {
             title=${t(hass, r.completed === false ? "aborted" : "finished")}
           ></ha-icon>
           <span class="run-main">
-            <span class="run-when">${when(hass, r.start)}</span>
+            <span class="run-when">${when(hass, r.start)}${hasTrack(host.tracks, r.start)
+                ? html` <ha-icon class="has-track" icon="mdi:map-marker-path" title=${t(hass, "track_title")}></ha-icon>`
+                : nothing}</span>
             <span class="run-what">
               ${runText(hass, r)}${r.completed === false ? ` · ${t(hass, "aborted")}` : ""}
               ${r.blocked
@@ -187,8 +203,22 @@ export const statsStyles = css`
   .small-note {
     margin-top: -4px;
   }
-  .chart {
+  .chart,
+  .run-track {
     margin: 0;
+  }
+  .run-track figcaption {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .run-track figcaption ha-icon,
+  .has-track {
+    --mdc-icon-size: 16px;
+    color: var(--mvc-accent, var(--primary-color));
   }
   .chart figcaption {
     font-size: 0.85rem;
