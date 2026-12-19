@@ -305,7 +305,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 
 - Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
 - Bei eingeschaltetem CleanGenius sind Modus, Saugkraft, Wasser und Route gesperrt (Vorgabe des Add-ons). Dann stellt die Steuerung den Ablauf ein: „Saugen & Wischen“ oder „Erst saugen, dann wischen“.
-- Die Route bietet MOVA Local (bis 0.3.20) nur beim V50 Ultra mit allen vier Stufen an (Schnell, Standard, Intensiv, Gründlich), bei den übrigen Modellen nur Schnell und Standard. Gründliches Wischen geht dort über CleanGenius „Gründlich“.
+- Gründliches Wischen (Route „Intensiv“ und „Gründlich“, in der MOVA-App nur bei „Wischen“ und „Erst saugen, dann wischen“) bietet MOVA Local (bis 0.3.20) nur beim V50 Ultra an. Bei den übrigen Modellen hat die Route nur Schnell und Standard, bis jemand dem Add-on die Stufen für sein Modell bestätigt (Issue 29 bei MOVA Local). Sobald das Add-on sie anbietet, zeigt die Steuerung sie ohne Änderung hier. CleanGenius „Gründlich“ ist etwas anderes: Dabei wählt der Roboter Saugkraft und Wasser selbst.
 - Das Kartenbild des Add-ons zeigt nur Räume, Wände und Boden; keine Sperrzonen. Den Fahrweg zeichnet die Oberfläche aus den gesammelten Positionen (siehe „Fahrweg“).
 
 ## Fehlersuche

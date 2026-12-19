@@ -7,7 +7,8 @@ Beta zum Ausprobieren: Fahrweg und gründliches Reinigen.
 - Während einer Reinigung zeigt die Karte als goldene Linie, wo der Roboter schon gefahren ist, in der Seitenleiste und auf der Dashboard-Karte.
 - Die Integration speichert den Fahrweg jeder Reinigung (die letzten 60). In der Statistik unter „Letzte Reinigungen“ tragen solche Reinigungen ein Wegsymbol; angetippt zeigt eine Karte den Weg mit Start und Ende.
 - Der Fahrweg entsteht aus der Position, die MOVA Local etwa alle 2 Sekunden meldet. Ecken sind deshalb abgerundet; die genaue Spur der MOVA-App gibt das Add-on nicht heraus. Reinigungen vor dieser Version haben keinen Fahrweg.
-- Gründlich reinigen direkt in der Steuerung: Bei CleanGenius „Gründlich“ (oder „Routine“) wählst du darunter den Ablauf „Saugen & Wischen“ oder „Erst saugen, dann wischen“. Ohne CleanGenius steht dort die Route (Schnell, Standard und, wo MOVA Local es anbietet, Intensiv und Gründlich) bzw. die Wischart.
+- Die Route steht jetzt direkt in der Steuerung (ohne CleanGenius). Die gründlichen Wischrouten „Intensiv“ und „Gründlich“ erscheinen dort, sobald MOVA Local sie für dein Modell anbietet (bisher nur beim V50).
+- Bei eingeschaltetem CleanGenius wählst du in der Steuerung den Ablauf „Saugen & Wischen“ oder „Erst saugen, dann wischen“.
 - Favoriten und geplante Läufe merken sich auch den CleanGenius-Ablauf und die Route.
 
 ## 1.2.2 – 17.12.2026
