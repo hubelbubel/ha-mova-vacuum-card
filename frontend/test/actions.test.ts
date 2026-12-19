@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampRepeats, gotoAction, normZone, primaryAction, segmentList, serviceFor, toggleRoom } from "../src/actions";
+import { clampRepeats, gotoAction, normZone, primaryAction, segmentList, roomsByName, serviceFor, toggleRoom } from "../src/actions";
 
 describe("Hauptschaltfläche", () => {
   it("pausiert beim Reinigen und setzt nach Pause fort", () => {
@@ -59,5 +59,19 @@ describe("Zone und Punkt", () => {
     const spot = primaryAction("docked", { kind: "point", point: { x: 100.6, y: -200.2 } }, 1);
     expect(serviceFor("vacuum.e40", spot)?.data.params).toEqual({ points: [[101, -200]], repeats: 1 });
     expect(serviceFor("vacuum.e40", gotoAction({ x: 1000, y: -20 }))?.data.params).toEqual({ x: 1000, y: -20 });
+  });
+});
+
+describe("Räume alphabetisch", () => {
+  it("sortiert nach dem angezeigten Namen, Umlaute und Zahlen richtig", () => {
+    const rooms = [
+      { room_id: 1, name: "Wohnzimmer" },
+      { room_id: 2, name: "Room 2", custom_name: "Küche" },
+      { room_id: 3, name: "Kinderzimmer 10" },
+      { room_id: 4, name: "Kinderzimmer 2" },
+      { room_id: 5, name: "Arbeitszimmer" },
+    ];
+    expect(roomsByName(rooms).map((r) => r.room_id)).toEqual([5, 4, 3, 2, 1]);
+    expect(rooms[0].room_id).toBe(1);
   });
 });

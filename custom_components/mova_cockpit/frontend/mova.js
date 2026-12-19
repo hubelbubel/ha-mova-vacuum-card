@@ -2397,7 +2397,7 @@ function e(e,t,n,i){var a,r=arguments.length,s=r<3?t:null===i?i=Object.getOwnPro
       >
         <ha-icon icon="mdi:home-outline"></ha-icon>${ze(e,"scope_all")}
       </button>
-      ${t.rooms.map(e=>{const t=i.includes(e.room_id),r=a.includes(e.room_id);return B`<button
+      ${function(e){const t=e=>e.custom_name||e.name||"";return[...e].sort((e,n)=>t(e).localeCompare(t(n),"de",{numeric:!0,sensitivity:"base"})||e.room_id-n.room_id)}(t.rooms).map(e=>{const t=i.includes(e.room_id),r=a.includes(e.room_id);return B`<button
           class="chip room-chip ${t?"on":""} ${r?"done":""}"
           data-room=${e.room_id}
           ?disabled=${n}

@@ -17,6 +17,7 @@ import {
   primaryAction,
   segmentList,
   serviceFor,
+  roomsByName,
   toggleRoom,
   type Primary,
   type Target,
@@ -817,7 +818,7 @@ export class MovaControl extends LitElement {
       >
         <ha-icon icon="mdi:home-outline"></ha-icon>${t(hass, "scope_all")}
       </button>
-      ${map.rooms.map((room) => {
+      ${roomsByName(map.rooms).map((room) => {
         const on = selected.includes(room.room_id);
         const isDone = done.includes(room.room_id);
         return html`<button

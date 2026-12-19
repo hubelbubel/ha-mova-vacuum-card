@@ -104,6 +104,14 @@ export function gotoAction(point: { x: number; y: number }): Primary {
   return { kind: "goto", ...roundPoint(point) };
 }
 
+/** Räume für die Auswahl: alphabetisch nach dem angezeigten Namen (Ziffern als Zahlen). */
+export function roomsByName<T extends { name?: string; custom_name?: string; room_id: number }>(rooms: readonly T[]): T[] {
+  const label = (r: T) => r.custom_name || r.name || "";
+  return [...rooms].sort(
+    (a, b) => label(a).localeCompare(label(b), "de", { numeric: true, sensitivity: "base" }) || a.room_id - b.room_id,
+  );
+}
+
 /** Raum an- oder abwählen; die Reihenfolge der Auswahl bleibt erhalten. */
 export function toggleRoom(selected: number[], room: number): number[] {
   return selected.includes(room) ? selected.filter((r) => r !== room) : [...selected, room];
