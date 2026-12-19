@@ -6,7 +6,7 @@ from typing import Final
 
 DOMAIN: Final = "mova_cockpit"
 NAME: Final = "MOVA Cockpit"
-VERSION: Final = "1.3.0b1"
+VERSION: Final = "1.3.0"
 
 CONF_URL: Final = "url"
 """Adresse der HTTP-API des Add-ons, aus Sicht von Home Assistant."""

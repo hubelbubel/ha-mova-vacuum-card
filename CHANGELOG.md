@@ -1,8 +1,8 @@
 # Änderungen
 
-## 1.3.0b1 – 19.12.2026
+## 1.3.0 – 19.12.2026
 
-Beta zum Ausprobieren: Fahrweg und gründliches Reinigen.
+Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung.
 
 - Während einer Reinigung zeigt die Karte als goldene Linie, wo der Roboter schon gefahren ist, in der Seitenleiste und auf der Dashboard-Karte.
 - Die Integration speichert den Fahrweg jeder Reinigung (die letzten 60). In der Statistik unter „Letzte Reinigungen“ tragen solche Reinigungen ein Wegsymbol; angetippt zeigt eine Karte den Weg mit Start und Ende.
