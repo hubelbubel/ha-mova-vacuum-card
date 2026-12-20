@@ -215,7 +215,7 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 |---|---|
 | Status, Akku, Fehlermeldung mit „Bestätigen“ | vorhanden |
 | Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
-| Räume auf der Karte oder als Chips wählen, Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
+| Räume auf der Karte oder als Chips wählen (alphabetisch), Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
 | Reinigungsart, CleanGenius (Routine, Gründlich) mit Ablauf, Saugkraft (mit Max), Wasser, Route bzw. Wischart | vorhanden |
 | Fahrweg der laufenden Reinigung auf der Karte, gespeicherte Fahrwege in der Statistik | vorhanden |
 | Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
@@ -347,4 +347,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

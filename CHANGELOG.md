@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.3.1 – 20.12.2026
+
+- Die Räume zum Antippen in der Steuerung stehen jetzt alphabetisch, Umlaute und Zahlen richtig einsortiert („Kinderzimmer 2“ vor „Kinderzimmer 10“). Die Reinigungsreihenfolge unter Einstellungen bleibt, wie sie ist.
+
 ## 1.3.0 – 19.12.2026
 
 Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung.
