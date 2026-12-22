@@ -101,6 +101,31 @@ async def test_raeume_des_ersten_roboters(
     }
 
 
+@pytest.mark.parametrize(
+    ("firmware_e30", "verfuegbar"), [("4.3.9_1539", True), ("4.3.9_1803", False)]
+)
+async def test_zuordnung_ueber_firmware(
+    hass: HomeAssistant,
+    zwei: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    aioclient_mock: AiohttpClientMocker,
+    *,
+    firmware_e30: str,
+    verfuegbar: bool,
+) -> None:
+    """Werte der Anlage: Die API nennt nur „Room 1“, die Karte kennt die Namen."""
+    antwort = {**ANTWORT, "rooms": [_raum(1, "Room 1"), _raum(2, "Room 2")]}
+    aioclient_mock.get(f"{URL}/api/rooms", json=antwort)
+    aioclient_mock.get(f"{URL}/api/state", json={"online": True, "firmware": "4.3.9_1803"})
+    hass.states.async_set("sensor.mova_e40_ultra_firmware_version", "4.3.9_1803")
+    hass.states.async_set("sensor.mova_e30_ultra_firmware_version", firmware_e30)
+    result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
+    assert result["verfuegbar"] is verfuegbar
+    if verfuegbar:
+        assert [r["name"] for r in result["raeume"]] == ["Wohnzimmer", "Küche"]
+        assert zwei.runtime_data.api_did == "1001"
+
+
 async def test_zuordnung_unklar(
     hass: HomeAssistant,
     zwei: MockConfigEntry,

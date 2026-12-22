@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.3 – 22.12.2026
+
+- Behoben: Mit zwei Robotern fehlten die Raumeinstellungen und die Reihenfolge, wenn MOVA Local die Räume nur „Room 1“, „Room 2“ nennt. Der passende Roboter wird jetzt auch an seiner Firmware erkannt, und die Räume heißen wie auf der Karte.
+- Die Diagnose-Datei enthält den Verlauf für beide Roboter statt fast nur für den ersten.
+
 ## 1.3.2 – 22.12.2026
 
 - Die Diagnose-Datei reicht jetzt für eine Fehlersuche ohne Rückfragen: mit allen Entitäten der Roboter aus dem Add-on, den letzten 20 Reinigungen und den gespeicherten Fahrwegen.

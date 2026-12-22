@@ -297,7 +297,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 - Der Verlauf nach Wochen und Monaten braucht den Recorder von Home Assistant. Sind die drei Summen-Sensoren dort ausgeschlossen, zeigt er nur, was das Archiv seit dem Einrichten kennt (Hinweis unter dem Diagramm).
 - Nicht stören: Die Seitenleiste zeigt den ersten Zeitraum (Entitäten des Add-ons). Weitere Zeiträume aus der MOVA-App bleiben unverändert und sind hier nicht zu sehen.
 
-- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Raumeinstellungen und Reihenfolge gibt es deshalb nur für ihn; bei den anderen steht ein Hinweis. Welcher es ist, erkennt die Integration an den Räumen: Name und Nummer jedes Raums aus der API müssen in der Karte genau eines Roboters stehen. Alles andere in Karte und Seitenleiste läuft über die Entitäten und geht für alle Roboter.
+- Mit mehreren Robotern in einem Add-on (`extra_robots`) spricht die Add-on-API nur für den ersten Roboter. Raumeinstellungen und Reihenfolge gibt es deshalb nur für ihn; bei den anderen steht ein Hinweis. Welcher es ist, erkennt die Integration an den Räumen: Name und Nummer jedes Raums aus der API müssen in der Karte genau eines Roboters stehen. Nennt die API die Räume nur „Room 1“, „Room 2“, zählt die Firmware: Sie muss zu genau einem Roboter passen, dessen Karte alle Raumnummern kennt. Alles andere in Karte und Seitenleiste läuft über die Entitäten und geht für alle Roboter.
 - Sind raumweise Einstellungen an (Customized Cleaning), sperrt das Add-on Modus, Saugkraft und Wasser für die ganze Wohnung; die Karte zeigt dann einen Hinweis.
 
 - Die Knöpfe zum Zurücksetzen der Verschleißteile legt das Add-on deaktiviert an. Die Seitenleiste zeigt „Zurücksetzen“ erst, wenn sie am Gerät unter „Entitäten“ aktiviert sind. Der Knopf für den Entkalker ist immer aktiv.
@@ -319,7 +319,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 | Karte: „Wichtige Entitäten fehlen“ | Add-on läuft mit `discovery_set: extras` statt `all`. |
 | Karte: „Noch keine Karte“ | Der Roboter hat seine gespeicherte Karte noch nicht hochgeladen. |
 | Räume: „Das Add-on MOVA Local antwortet nicht.“ | Adresse der Add-on-API falsch oder Add-on aus. Ändern über „Neu konfigurieren“ am Eintrag. |
-| Räume: „Unklar, für welchen Roboter …“ | Die Räume der API passen zu keiner oder zu mehreren Karten, etwa bei zwei Robotern mit gleicher Wohnung. Diagnose herunterladen: Sie enthält `raeume` (aus der API) und je Roboter `karten_raeume`. |
+| Räume: „Unklar, für welchen Roboter …“ | Die Räume der API passen zu keiner oder zu mehreren Karten, etwa bei zwei Robotern mit gleicher Wohnung und gleicher Firmware. Diagnose herunterladen: Sie enthält `raeume` (aus der API) und je Roboter `karten_raeume`. |
 | Räume: „„Raumweise Einstellungen“ ist am Roboter aus.“ | Schalter oben in „Räume“ einschalten; der Roboter nimmt Werte je Raum nur dann an. |
 | Räume: „Der Roboter hat die Änderung abgelehnt: …“ | Der Roboter oder das Add-on hat den Befehl zurückgewiesen; dahinter steht die Antwort des Add-ons (englisch). Später noch einmal versuchen; bleibt es so, Diagnose schicken. |
 
@@ -358,4 +358,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.3.3: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

@@ -4,6 +4,7 @@ Roboter Favoriten, Pläne, Archiv und die Räume seiner Karte (für die Zuordnun
 from __future__ import annotations
 
 from dataclasses import asdict
+from itertools import zip_longest
 from typing import Any
 
 from homeassistant.core import HomeAssistant
@@ -22,15 +23,16 @@ async def async_get_config_entry_diagnostics(
     async def raeume() -> dict[str, Any]:
         daten = entry.runtime_data
         raum_daten = await daten.api.async_raeume()
-        did = api_roboter(hass, daten, raum_daten)
+        did = await api_roboter(hass, daten, raum_daten)
         return {**asdict(raum_daten), "fuer": daten.roboter[did].info.name if did else None}
 
     def quellen() -> list[str]:
         roboter = entry.runtime_data.roboter.values()
-        # Die Sauger zuerst, damit ihr Verlauf sicher dabei ist
+        # Die Sauger zuerst und dann abwechselnd, damit der Verlauf für jeden Roboter dabei ist
+        je_roboter = [geraete_entitaeten(hass, r.info.device_id) for r in roboter]
         return [
             *(r.info.vacuum for r in roboter),
-            *(e for r in roboter for e in geraete_entitaeten(hass, r.info.device_id)),
+            *(e for reihe in zip_longest(*je_roboter) for e in reihe if e),
         ]
 
     return await async_diagnose(

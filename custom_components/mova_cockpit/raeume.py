@@ -3,13 +3,16 @@
 Die API spricht bei mehreren Robotern nur für den ersten, sagt aber nicht, welcher das ist. Die
 Integration erkennt ihn an den Räumen: Die Räume aus GET /api/rooms (Nummer und Name) müssen in der
 Karte (`camera.<P>_map`, Attribut `rooms`) genau eines Roboters stehen. Mit nur einem Roboter ist
-es dieser. Gefundenes wird bis zum Neuladen des Eintrags gemerkt.
+es dieser. Nennt die API die Räume nur „Room 1“, „Room 2“ (an der Anlage so gesehen), entscheidet
+die Firmware: Die aus GET /api/state muss die genau eines Roboters sein, dessen Karte alle Nummern
+kennt. Gefundenes wird bis zum Neuladen des Eintrags gemerkt.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict
+from dataclasses import asdict, replace
 import logging
+import re
 from typing import Any
 
 from homeassistant.components import websocket_api
@@ -22,6 +25,7 @@ from .geraet import AddonAbgelehnt, AddonFehler, RaumDaten
 from .roboter import MovaConfigEntry, MovaDaten, Roboter
 
 _LOGGER = logging.getLogger(__name__)
+_OHNE_NAMEN = re.compile(r"Room \d+")
 
 
 @callback
@@ -45,7 +49,38 @@ def karten_raeume(hass: HomeAssistant, roboter: Roboter) -> set[tuple[int, str]]
     return out
 
 
-def api_roboter(hass: HomeAssistant, daten: MovaDaten, raum_daten: RaumDaten) -> str | None:
+async def _nach_firmware(hass: HomeAssistant, daten: MovaDaten, raum_daten: RaumDaten) -> list[str]:
+    """Roboter mit der Firmware der API, deren Karte alle Raumnummern der API kennt."""
+    try:
+        firmware = (await daten.api.async_status()).firmware
+    except AddonFehler as err:
+        _LOGGER.debug("Firmware nicht lesbar: %s", err)
+        return []
+    if not firmware:
+        return []
+    nummern = {r.id for r in raum_daten.raeume}
+    out = []
+    for did, r in daten.roboter.items():
+        sensor = r.planer.entitaet("sensor", "firmware_version")
+        state = hass.states.get(sensor) if sensor else None
+        if state is None or state.state in ("unavailable", "unknown"):
+            return []  # Der andere könnte dieselbe Firmware haben
+        if state.state == firmware and nummern <= {i for i, _ in karten_raeume(hass, r)}:
+            out.append(did)
+    return out
+
+
+def mit_kartennamen(hass: HomeAssistant, roboter: Roboter, raum_daten: RaumDaten) -> RaumDaten:
+    """Setzt für „Room 1“ der API den Namen aus der Karte des Roboters ein."""
+    namen = dict(karten_raeume(hass, roboter))
+    raeume = [
+        replace(r, name=namen.get(r.id) or r.name) if _OHNE_NAMEN.fullmatch(r.name) else r
+        for r in raum_daten.raeume
+    ]
+    return replace(raum_daten, raeume=raeume)
+
+
+async def api_roboter(hass: HomeAssistant, daten: MovaDaten, raum_daten: RaumDaten) -> str | None:
     """`did` des Roboters, für den die API spricht, oder None, wenn das nicht eindeutig ist."""
     if daten.api_did in daten.roboter:
         return daten.api_did
@@ -56,6 +91,8 @@ def api_roboter(hass: HomeAssistant, daten: MovaDaten, raum_daten: RaumDaten) ->
     if not api:
         return None
     passend = [did for did, r in daten.roboter.items() if api <= karten_raeume(hass, r)]
+    if not passend and all(_OHNE_NAMEN.fullmatch(name) for _, name in api):
+        passend = await _nach_firmware(hass, daten, raum_daten)
     if len(passend) != 1:
         _LOGGER.debug("Roboter der Add-on-API nicht eindeutig: %s", passend)
         return None
@@ -99,12 +136,12 @@ async def _laden(
         return daten, None, _nicht("keine_verbindung")
     if not raum_daten.karte:
         return daten, None, _nicht("keine_karte")
-    fuer = api_roboter(hass, daten, raum_daten)
+    fuer = await api_roboter(hass, daten, raum_daten)
     if fuer is None:
         return daten, None, _nicht("unklar")
     if fuer != did:
         return daten, None, _nicht("anderer_roboter", roboter=daten.roboter[fuer].info.name)
-    return daten, raum_daten, None
+    return daten, mit_kartennamen(hass, daten.roboter[did], raum_daten), None
 
 
 @websocket_api.websocket_command(
@@ -144,6 +181,8 @@ async def _aendern(
         neu = await daten.api.async_raeume()
     except AddonFehler:
         neu = raum_daten
+    if (roboter := daten.nach_sauger(msg["sauger"])) is not None:
+        neu = mit_kartennamen(hass, roboter, neu)
     connection.send_result(msg["id"], _antwort(neu))
 
 
