@@ -1,6 +1,6 @@
 {
   "name": "mova-cockpit",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "private": true,
   "type": "module",
   "description": "Karte und Seitenleiste für MOVA-Roboter am Add-on MOVA Local",

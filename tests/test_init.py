@@ -192,6 +192,9 @@ async def test_diagnose(
     hass: HomeAssistant, loaded: MockConfigEntry, hass_client: ClientSessionGenerator
 ) -> None:
     result = await get_diagnostics_for_config_entry(hass, hass_client, loaded)
+    # Die Attrappe der API kennt hier keine Räume; der Fehler steht in der Datei, der Rest ist da
+    assert [k for k, v in result.items() if isinstance(v, dict) and "fehler" in v] == ["raeume"]
+    assert VACUUM in [e["entity_id"] for e in result["gewaehlte_entitaeten"]]
     assert result["api"]["firmware"] == "4.3.9"
     assert result["roboter"][0]["vacuum"] == VACUUM
     assert result["roboter"][0]["did"] == DID

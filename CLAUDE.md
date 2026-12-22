@@ -40,6 +40,7 @@ Home-Assistant-Integration „MOVA Cockpit“ (Domain `mova_cockpit`, per HACS i
 ## Feste Abläufe
 
 - **Texte** nur in `dev/build_translations.py`, dann `python dev/build_translations.py` und alle JSON committen. Ein Test prüft das.
+- **Diagnose:** `diagnose.py` ist der gemeinsame Teil aller Integrationen (Abschrift aus `ha-integration-vorlage`, dort getestet, gemeinsam ändern), `diagnostics.py` ergänzt die eigenen Teile. Der Nutzer schickt nur diese Datei: Neue Zustände und Quellen dort aufnehmen. Teile als `lambda`, weil sie erst bei geladenem Eintrag gerechnet werden.
 - **Icon:** Motiv in `dev/brand.py`, dann `python dev/brand.py` und `brand/` committen.
 - **Version** in `const.py`, `manifest.json`, `frontend/src/version.ts`, `frontend/package.json` und README „Stand“, dazu „## x.y.z – TT.MM.JJJJ“ in `CHANGELOG.md` mit Punkten für Nutzer (deutsch, ohne Interna). Die CI legt daraus das Release an.
 - **Sandkasten:** `dev/sandbox.json` beschreibt Simulator, Einrichtungen (MQTT, dann MOVA Cockpit mit beiden Robotern), das Dashboard mit den Karten und die Seiten für Screenshots (auch mit Knopfdrücken vorher). `vor_dem_start` und `ws_befehle` spielen Archiv und Langzeitstatistik ein (Recorder ist an).

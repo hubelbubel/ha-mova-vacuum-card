@@ -323,7 +323,18 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 | Räume: „„Raumweise Einstellungen“ ist am Roboter aus.“ | Schalter oben in „Räume“ einschalten; der Roboter nimmt Werte je Raum nur dann an. |
 | Räume: „Der Roboter hat die Änderung abgelehnt: …“ | Der Roboter oder das Add-on hat den Befehl zurückgewiesen; dahinter steht die Antwort des Add-ons (englisch). Später noch einmal versuchen; bleibt es so, Diagnose schicken. |
 
-Diagnose: Einstellungen → Geräte & Dienste → MOVA Cockpit → ⋮ → Diagnose herunterladen.
+Die Diagnose-Datei (Einstellungen → Geräte & Dienste → MOVA Cockpit → ⋮ → Diagnose herunterladen) reicht für eine Fehlersuche ohne weitere Angaben:
+
+| Inhalt | Umfang |
+|---|---|
+| MOVA Cockpit | Antworten der Add-on-API, je Roboter Räume, Favoriten, Pläne, Archiv, Fahrwege, alle Entitäten des Add-ons |
+| Entitäten | eigene und gewählte mit Zustand, Attributen und Gerät; fehlende mit ähnlichen Namen |
+| Verlauf | 48 Stunden, Zahlen als Viertelstunden-Mittel, höchstens 80 Entitäten |
+| Statistik | Tageswerte der letzten 14 Tage |
+| Automationen, Skripte | die eine dieser Entitäten benutzen, mit Konfiguration |
+| Protokoll | Warnungen und Fehler seit dem Start von Home Assistant, höchstens 30 |
+
+Geschwärzt sind IP- und MAC-Adressen, Zugangsdaten, E-Mail-Adressen und Standort. Vor dem Veröffentlichen, etwa in einem Issue, trotzdem durchsehen: Der Verlauf zeigt, wann jemand zu Hause war.
 
 ## Dank
 
@@ -347,4 +358,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

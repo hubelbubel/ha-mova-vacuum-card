@@ -1,5 +1,5 @@
-"""Diagnose-Download: Eintrag, Antworten der Add-on-API (Status, Räume) und je Roboter Favoriten,
-Pläne, Archiv und die Räume seiner Karte (für die Zuordnung der API, `raeume.py`)."""
+"""Diagnose-Download: Antworten der Add-on-API (Status, Räume), alle Entitäten der Roboter und je
+Roboter Favoriten, Pläne, Archiv und die Räume seiner Karte (für die Zuordnung, `raeume.py`)."""
 
 from __future__ import annotations
 
@@ -8,47 +8,71 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
-from .const import VERSION
-from .geraet import AddonFehler
+from .const import ALT_DOMAIN, CONF_ZIELE, VERSION
+from .diagnose import async_diagnose, geraete_entitaeten
 from .raeume import api_roboter, karten_raeume
-from .roboter import MovaConfigEntry
+from .roboter import MovaConfigEntry, Roboter
 
 
 async def async_get_config_entry_diagnostics(
     hass: HomeAssistant, entry: MovaConfigEntry
 ) -> dict[str, Any]:
-    daten = entry.runtime_data
-    try:
-        api: dict[str, Any] = asdict(await daten.api.async_status())
-    except AddonFehler as err:
-        api = {"fehler": str(err)}
-    try:
+    """Alles für Fragen zu Robotern, Karten und Add-on; Adresse und Handys sind geschwärzt."""
+
+    async def raeume() -> dict[str, Any]:
+        daten = entry.runtime_data
         raum_daten = await daten.api.async_raeume()
-    except AddonFehler as err:
-        raeume: dict[str, Any] = {"fehler": str(err)}
-    else:
-        raeume = asdict(raum_daten)
         did = api_roboter(hass, daten, raum_daten)
-        raeume["fuer"] = daten.roboter[did].info.name if did else None
+        return {**asdict(raum_daten), "fuer": daten.roboter[did].info.name if did else None}
+
+    def quellen() -> list[str]:
+        roboter = entry.runtime_data.roboter.values()
+        # Die Sauger zuerst, damit ihr Verlauf sicher dabei ist
+        return [
+            *(r.info.vacuum for r in roboter),
+            *(e for r in roboter for e in geraete_entitaeten(hass, r.info.device_id)),
+        ]
+
+    return await async_diagnose(
+        hass,
+        entry,
+        VERSION,
+        {
+            "api": lambda: entry.runtime_data.api.async_status(),  # noqa: PLW0108
+            "raeume": raeume,
+            "roboter": lambda: [_roboter(hass, r) for r in entry.runtime_data.roboter.values()],
+            "umfeld": lambda: [
+                {"domain": e.domain, "zustand": e.state, "grund": e.reason}
+                for domain in ("mqtt", ALT_DOMAIN, "mova")
+                for e in hass.config_entries.async_entries(domain)
+            ],
+        },
+        quellen=quellen,
+        protokoll=("mova", "mqtt"),
+        geheim=(CONF_ZIELE,),
+    )
+
+
+def _roboter(hass: HomeAssistant, r: Roboter) -> dict[str, Any]:
+    archiv = r.archiv
     return {
-        "version": VERSION,
-        "entry": dict(entry.data),
-        "optionen": dict(entry.options),
-        "api": api,
-        "raeume": raeume,
-        "roboter": [
-            {
-                **asdict(r.info),
-                "karten_raeume": sorted(karten_raeume(hass, r)),
-                "favoriten": r.planer.favoriten,
-                "plaene": r.planer.plaene,
-                "archiv": {
-                    "laeufe": len(r.archiv.laeufe),
-                    "letzte_laeufe": r.archiv.laeufe[-5:],
-                    "wechsel": r.archiv.wechsel,
-                    "raumnamen": r.archiv.raumnamen,
-                },
-            }
-            for r in daten.roboter.values()
-        ],
+        **asdict(r.info),
+        "karten_raeume": sorted(karten_raeume(hass, r)),
+        "favoriten": r.planer.favoriten,
+        "plaene": r.planer.plaene,
+        "archiv": {
+            "laeufe": len(archiv.laeufe),
+            "letzte_laeufe": archiv.laeufe[-20:],
+            "wechsel": archiv.wechsel,
+            "raumnamen": archiv.raumnamen,
+            "fahrwege": {
+                start: {"karte": w.get("karte"), "punkte": len(w["punkte"]) // 2}
+                for start, w in archiv.wege.items()
+            },
+            "laufender_weg": {
+                "karte": archiv.weg_karte,
+                "anzahl": len(archiv.weg) // 2,
+                "letzte_punkte": str(archiv.weg[-40:]),
+            },
+        },
     }
