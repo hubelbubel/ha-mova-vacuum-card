@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.4.0 – 23.12.2026
+
+- Neue Benachrichtigung „Ungeplante Pause“: Pausiert ein Roboter 5 Minuten, ohne dass du in Home Assistant auf Pause gedrückt hast, bekommst du eine Meldung. Das gilt auch, wenn er selbst keinen Fehler meldet, etwa nach dem Moppwaschen.
+- Hast du bisher „Fehler“ gewählt, ist die neue Meldung nach dem Update schon eingeschaltet. Ändern kannst du das unter Einstellungen → Geräte & Dienste → MOVA Cockpit → Zahnrad.
+- Eine Pause am Roboter selbst oder in der MOVA-App wird ebenfalls gemeldet, weil Home Assistant sie nicht von einer ungeplanten unterscheiden kann.
+
 ## 1.3.3 – 22.12.2026
 
 - Behoben: Mit zwei Robotern fehlten die Raumeinstellungen und die Reihenfolge, wenn MOVA Local die Räume nur „Room 1“, „Room 2“ nennt. Der passende Roboter wird jetzt auch an seiner Firmware erkannt, und die Räume heißen wie auf der Karte.

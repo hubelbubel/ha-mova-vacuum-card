@@ -60,6 +60,8 @@ class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ein Eintrag für das Add-on, die Roboter darunter erkennt die Integration."""
 
     VERSION = 1
+    MINOR_VERSION = 2
+    """2: Ereignis „pause“ (async_migrate_entry)."""
 
     def __init__(self) -> None:
         self._eingaben: dict[str, Any] = {}

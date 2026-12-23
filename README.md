@@ -251,12 +251,21 @@ Einstellungen → Geräte & Dienste → MOVA Cockpit → Zahnrad. Gilt für alle
 |---|---|---|
 | Reinigung fertig oder abgebrochen | neuer Eintrag im Reinigungsverlauf | „MOVA E40 Ultra: Reinigung fertig – 42 m² in 38 min.“ |
 | Fehler | `binary_sensor.<P>_problem` wird an mit Typ Fehler oder Warnung | „Festgefahren“ |
+| Ungeplante Pause | der Sauger pausiert 5 Minuten, ohne dass in den 60 Sekunden davor Pause oder Stopp aus Home Assistant kam | „Pausiert seit 5 Minuten, ohne Befehl aus Home Assistant. …“ |
 | Wartung fällig | ein Verschleißteil fällt von über 5 % auf 5 % oder weniger | „Filter: noch 5 %.“ |
 | Station | Frischwasser fast leer oder fehlt, Schmutzwasser voll, Reinigungsmittel fast leer, Staubbeutel fehlt oder prüfen | „Frischwasser fast leer“ |
 | Geplanter Lauf | gestartet, übersprungen oder verpasst | „Küche, Bad: Der Roboter war beschäftigt …“ |
 | Roboter nicht erreichbar (aus) | Sauger 10 Minuten nicht verfügbar | |
 
 Jede Meldung kommt einmal beim Übergang und erst wieder, wenn der Zustand zwischendurch behoben war. In der Companion-App ersetzt eine neue Meldung zum gleichen Thema die alte.
+
+Zur ungeplanten Pause:
+
+- Als gewollt gilt eine Pause aus der Karte, der Seitenleiste oder einer Automation. Eine Pause am Roboter selbst oder in der MOVA-App erkennt Home Assistant nicht als gewollt, sie wird nach 5 Minuten gemeldet.
+- Fällt die Verbindung während der Pause aus, läuft die Zeit weiter. Die Meldung kommt dann, wenn der Sauger wieder erreichbar ist und noch pausiert.
+- Pausiert er wegen eines Fehlers, der schon gemeldet ist, kommt keine zweite Meldung.
+- Eine Pause, die beim Start von Home Assistant schon besteht, wird nicht gemeldet.
+- Beim Update auf 1.4 wird das Ereignis eingeschaltet, wenn „Fehler“ gewählt ist. Abwählen geht über das Zahnrad.
 
 ## Aktionen
 
@@ -358,4 +367,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.3.3: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

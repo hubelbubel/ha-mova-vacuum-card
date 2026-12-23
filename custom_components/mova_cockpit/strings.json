@@ -52,7 +52,7 @@
         },
         "data_description": {
           "ziele": "Notification services, e.g. notify.mobile_app_your_phone (Companion app). Empty: no notifications.",
-          "ereignisse": "Maintenance at 5 % remaining. Unreachable: after 10 minutes without connection."
+          "ereignisse": "Unplanned pause: after 5 minutes, if nobody paused it in Home Assistant. Maintenance at 5 % remaining. Unreachable: after 10 minutes without connection."
         }
       }
     }
@@ -131,6 +131,12 @@
     "meldung_fehler": {
       "message": "{problem}"
     },
+    "meldung_pause_titel": {
+      "message": "{name}: Cleaning stalled"
+    },
+    "meldung_pause": {
+      "message": "Paused for {minuten} minutes without a command from Home Assistant. Tap “Resume” to continue."
+    },
     "meldung_wartung_titel": {
       "message": "{name}: Maintenance due"
     },
@@ -202,6 +208,7 @@
       "options": {
         "fertig": "Cleaning finished or aborted",
         "fehler": "Error (stuck, brush blocked …)",
+        "pause": "Unplanned pause",
         "wartung": "Maintenance due",
         "station": "Station: clean water, dirty water, detergent, dust bag",
         "plan": "Scheduled run started or skipped",

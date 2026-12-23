@@ -21,8 +21,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 
-from . import archiv, planer
-from .const import ALT_DOMAIN, ALT_PANEL, DOMAIN, VORGAENGER, VORGAENGER_PANEL
+from . import archiv, planer, regeln
+from .const import ALT_DOMAIN, ALT_PANEL, CONF_EREIGNISSE, DOMAIN, VORGAENGER, VORGAENGER_PANEL
 from .roboter import roboter_finden
 
 _LOGGER = logging.getLogger(__name__)
@@ -49,7 +49,7 @@ def vorgaenger_optionen(hass: HomeAssistant) -> dict[str, Any]:
     """Benachrichtigungen aus „MOVA“, falls dort welche eingestellt sind."""
     for entry in hass.config_entries.async_entries(VORGAENGER):
         if entry.options:
-            return dict(entry.options)
+            return regeln.mit_pause(entry.options, CONF_EREIGNISSE)
     return {}
 
 

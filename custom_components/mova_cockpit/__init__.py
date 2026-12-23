@@ -25,8 +25,9 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.typing import ConfigType
 
+from . import regeln
 from .archiv import Archiv
-from .const import CONF_URL, DOMAIN, JS_FILE, JS_URL, VERSION
+from .const import CONF_EREIGNISSE, CONF_URL, DOMAIN, JS_FILE, JS_URL, VERSION
 from .dienste import async_dienste_anmelden
 from .geraet import DEMO, AddonApi
 from .planer import Planer
@@ -50,6 +51,15 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     add_extra_js_url(hass, url)
     async_dienste_anmelden(hass)
     await async_seitenleiste_anmelden(hass, url)
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: MovaConfigEntry) -> bool:
+    """1.2: Ereignis „ungeplante Pause“ in die gespeicherte Auswahl aufnehmen."""
+    if entry.version == 1 and entry.minor_version < 2:
+        hass.config_entries.async_update_entry(
+            entry, options=regeln.mit_pause(entry.options, CONF_EREIGNISSE), minor_version=2
+        )
     return True
 
 

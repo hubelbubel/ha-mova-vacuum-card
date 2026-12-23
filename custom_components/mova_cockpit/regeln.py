@@ -140,8 +140,26 @@ def name_ok(name: Any) -> str:
 
 # Meldungen
 
-EREIGNISSE: tuple[str, ...] = ("fertig", "fehler", "wartung", "station", "plan", "offline")
-STANDARD_EREIGNISSE: tuple[str, ...] = ("fertig", "fehler", "wartung", "station", "plan")
+EREIGNISSE: tuple[str, ...] = (
+    "fertig",
+    "fehler",
+    "pause",
+    "wartung",
+    "station",
+    "plan",
+    "offline",
+)
+STANDARD_EREIGNISSE: tuple[str, ...] = ("fertig", "fehler", "pause", "wartung", "station", "plan")
+
+
+def mit_pause(optionen: Mapping[str, Any], schluessel: str) -> dict[str, Any]:
+    """Optionen von vor 1.4: Wer Fehler gemeldet haben will, bekommt auch ungeplante Pausen."""
+    out = dict(optionen)
+    gewaehlt = list(out.get(schluessel, []))
+    if "fehler" in gewaehlt and "pause" not in gewaehlt:
+        out[schluessel] = [e for e in EREIGNISSE if e in gewaehlt or e == "pause"]
+    return out
+
 
 # Wie in frontend/src/maintenance.ts: Teil und Sensor mit den verbleibenden Prozent.
 TEILE: tuple[tuple[str, str], ...] = (

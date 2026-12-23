@@ -119,8 +119,8 @@ OPTIONS: dict[str, Any] = {
                     "Notification services, e.g. notify.mobile_app_your_phone (Companion app). Empty: no notifications.",
                 ),
                 "ereignisse": (
-                    "Wartung ab 5 % Restlaufzeit. Nicht erreichbar: nach 10 Minuten ohne Verbindung.",
-                    "Maintenance at 5 % remaining. Unreachable: after 10 minutes without connection.",
+                    "Ungeplante Pause: nach 5 Minuten, wenn niemand in Home Assistant pausiert hat. Wartung ab 5 % Restlaufzeit. Nicht erreichbar: nach 10 Minuten ohne Verbindung.",
+                    "Unplanned pause: after 5 minutes, if nobody paused it in Home Assistant. Maintenance at 5 % remaining. Unreachable: after 10 minutes without connection.",
                 ),
             },
         }
@@ -130,6 +130,7 @@ SELECTOR: dict[str, dict[str, T]] = {
     "ereignisse": {
         "fertig": ("Reinigung fertig oder abgebrochen", "Cleaning finished or aborted"),
         "fehler": ("Fehler (festgefahren, Bürste blockiert …)", "Error (stuck, brush blocked …)"),
+        "pause": ("Ungeplante Pause", "Unplanned pause"),
         "wartung": ("Wartung fällig", "Maintenance due"),
         "station": (
             "Station: Frischwasser, Schmutzwasser, Reinigungsmittel, Staubbeutel",
@@ -341,6 +342,11 @@ EXCEPTIONS: dict[str, T] = {
     ),
     "meldung_fehler_titel": ("{name}: Problem", "{name}: Problem"),
     "meldung_fehler": ("{problem}", "{problem}"),
+    "meldung_pause_titel": ("{name}: Reinigung steht", "{name}: Cleaning stalled"),
+    "meldung_pause": (
+        "Pausiert seit {minuten} Minuten, ohne Befehl aus Home Assistant. Zum Weiterfahren „Fortsetzen“ antippen.",
+        "Paused for {minuten} minutes without a command from Home Assistant. Tap “Resume” to continue.",
+    ),
     "meldung_wartung_titel": ("{name}: Wartung fällig", "{name}: Maintenance due"),
     "meldung_wartung": ("{teil}: noch {prozent} %.", "{teil}: {prozent} % left."),
     "meldung_station_titel": ("{name}: Station", "{name}: Station"),

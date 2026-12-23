@@ -52,7 +52,7 @@
         },
         "data_description": {
           "ziele": "Benachrichtigungsdienste, etwa notify.mobile_app_dein_handy (Companion-App). Leer: keine Meldungen.",
-          "ereignisse": "Wartung ab 5 % Restlaufzeit. Nicht erreichbar: nach 10 Minuten ohne Verbindung."
+          "ereignisse": "Ungeplante Pause: nach 5 Minuten, wenn niemand in Home Assistant pausiert hat. Wartung ab 5 % Restlaufzeit. Nicht erreichbar: nach 10 Minuten ohne Verbindung."
         }
       }
     }
@@ -131,6 +131,12 @@
     "meldung_fehler": {
       "message": "{problem}"
     },
+    "meldung_pause_titel": {
+      "message": "{name}: Reinigung steht"
+    },
+    "meldung_pause": {
+      "message": "Pausiert seit {minuten} Minuten, ohne Befehl aus Home Assistant. Zum Weiterfahren „Fortsetzen“ antippen."
+    },
     "meldung_wartung_titel": {
       "message": "{name}: Wartung fällig"
     },
@@ -202,6 +208,7 @@
       "options": {
         "fertig": "Reinigung fertig oder abgebrochen",
         "fehler": "Fehler (festgefahren, Bürste blockiert …)",
+        "pause": "Ungeplante Pause",
         "wartung": "Wartung fällig",
         "station": "Station: Frischwasser, Schmutzwasser, Reinigungsmittel, Staubbeutel",
         "plan": "Geplanter Lauf gestartet oder übersprungen",

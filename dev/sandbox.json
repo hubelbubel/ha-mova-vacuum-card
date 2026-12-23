@@ -37,6 +37,7 @@
         "ereignisse": [
           "fertig",
           "fehler",
+          "pause",
           "wartung",
           "station",
           "plan"

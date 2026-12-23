@@ -10,11 +10,20 @@ from datetime import datetime, timedelta
 import logging
 from typing import Any
 
-from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.components.vacuum import DOMAIN as VACUUM, SERVICE_PAUSE, SERVICE_STOP
+from homeassistant.const import (
+    ENTITY_MATCH_ALL,
+    EVENT_CALL_SERVICE,
+    STATE_PAUSED,
+    STATE_UNAVAILABLE,
+    STATE_UNKNOWN,
+)
 from homeassistant.core import CALLBACK_TYPE, Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later, async_track_state_change_event
+from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
 from homeassistant.helpers.translation import async_get_translations
+from homeassistant.util import dt as dt_util
 
 from . import regeln
 from .const import CONF_EREIGNISSE, CONF_ZIELE, DOMAIN
@@ -23,6 +32,10 @@ from .planer import Planer
 _LOGGER = logging.getLogger(__name__)
 
 OFFLINE_NACH = timedelta(minutes=10)
+PAUSE_NACH = timedelta(minutes=5)
+"""So lange darf der Sauger ungeplant pausieren, bevor eine Meldung kommt."""
+PAUSE_BEFEHL = timedelta(seconds=60)
+"""Beginnt die Pause so kurz nach einem Pause-Befehl aus Home Assistant, ist sie gewollt."""
 UNBEKANNT = (None, STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 # Station: welcher Sensor zu welchem Thema gehört (gleiches Thema ersetzt die Meldung am Handy).
@@ -60,6 +73,20 @@ class Waechter:
         self._weg: list[CALLBACK_TYPE] = []
         self._offline: CALLBACK_TYPE | None = None
         self._letzter_start = 0.0
+        self._bekannt: str | None = None  # letzter Zustand des Saugers außer „nicht verfügbar“
+        self._pause_seit: datetime | None = None
+        self._pause_offen = False  # Pause ist ungeplant und noch nicht gemeldet
+        self._pause_timer: CALLBACK_TYPE | None = None
+        self._pause_befehl: datetime | None = None
+
+    @property
+    def pause_stand(self) -> dict[str, Any]:
+        """Für die Diagnose: laufende Pause, ob ihre Meldung noch aussteht, letzter Befehl."""
+        return {
+            "seit": self._pause_seit.isoformat() if self._pause_seit else None,
+            "meldung_offen": self._pause_offen,
+            "letzter_befehl": self._pause_befehl.isoformat() if self._pause_befehl else None,
+        }
 
     @property
     def aktiv(self) -> bool:
@@ -89,7 +116,12 @@ class Waechter:
             state = self.hass.states.get(verlauf)
             lauf = regeln.letzter_lauf(state.attributes) if state else None
             self._letzter_start = lauf.start if lauf else 0.0
+        if (state := self.hass.states.get(p.vacuum)) and state.state not in UNBEKANNT:
+            self._bekannt = state.state
+            if state.state == STATE_PAUSED:
+                self._pause_seit = state.last_changed
         self._weg.append(async_track_state_change_event(self.hass, list(ids), self._geaendert))
+        self._weg.append(self.hass.bus.async_listen(EVENT_CALL_SERVICE, self._befehl))
 
     @callback
     def async_stop(self) -> None:
@@ -99,6 +131,7 @@ class Waechter:
         if self._offline:
             self._offline()
             self._offline = None
+        self._pause_abbrechen()
 
     @callback
     def _geaendert(self, event: Event[EventStateChangedData]) -> None:
@@ -109,6 +142,7 @@ class Waechter:
         a = alt.state if alt else None
         if art == "sauger":
             self._sauger(a, neu.state)
+            self._pause(neu.state)
         elif art == "problem":
             if (
                 a == "off"
@@ -164,6 +198,79 @@ class Waechter:
         elif neu != STATE_UNAVAILABLE and self._offline:
             self._offline()
             self._offline = None
+
+    @callback
+    def _befehl(self, event: Event[Any]) -> None:
+        """Pause oder Stopp aus Home Assistant (Karte, App, Automation) für diesen Sauger."""
+        if event.data.get("domain") != VACUUM or event.data.get("service") not in (
+            SERVICE_PAUSE,
+            SERVICE_STOP,
+        ):
+            return
+        ziel = TargetSelection(event.data.get("service_data") or {})
+        gemeint = async_extract_referenced_entity_ids(self.hass, ziel)
+        sauger = gemeint.referenced | gemeint.indirectly_referenced
+        if ENTITY_MATCH_ALL not in ziel.entity_ids and self.planer.vacuum not in sauger:
+            return
+        self._pause_befehl = dt_util.utcnow()
+        if self._pause_seit:
+            # Wer jetzt noch auf Pause drückt, weiß Bescheid.
+            self._pause_abbrechen()
+
+    def _pause(self, neu: str) -> None:
+        """Ungeplante Pause: Der Sauger pausiert, ohne dass Home Assistant es befohlen hat.
+
+        Eine Unterbrechung der Verbindung beendet die Pause nicht; ist ihre Zeit dabei
+        abgelaufen, kommt die Meldung, sobald der Sauger wieder da ist und noch pausiert.
+        """
+        if neu in UNBEKANNT:
+            return
+        vorher, self._bekannt = self._bekannt, neu
+        if neu != STATE_PAUSED:
+            self._pause_abbrechen()
+            self._pause_seit = None
+            return
+        jetzt = dt_util.utcnow()
+        if self._pause_seit is None:
+            self._pause_seit = jetzt
+            befohlen = self._pause_befehl and jetzt - self._pause_befehl <= PAUSE_BEFEHL
+            # Ohne früheren Zustand (Start von Home Assistant) ist offen, wer pausiert hat.
+            if befohlen or vorher is None:
+                return
+            self._pause_offen = True
+            self._pause_timer = async_call_later(self.hass, PAUSE_NACH, self._pause_vorbei)
+        elif self._pause_offen and self._pause_timer is None:
+            self._pause_melden()
+
+    @callback
+    def _pause_vorbei(self, _: datetime) -> None:
+        self._pause_timer = None
+        state = self.hass.states.get(self.planer.vacuum)
+        if state and state.state == STATE_PAUSED:
+            self._pause_melden()
+
+    def _pause_melden(self) -> None:
+        self._pause_offen = False
+        problem = self.hass.states.get(
+            next((e for e, art in self._ids.items() if art == "problem"), "")
+        )
+        if (
+            "fehler" in self.ereignisse
+            and problem
+            and problem.state == "on"
+            and problem.attributes.get("type") in ("error", "warning")
+        ):
+            return  # schon als Fehler gemeldet
+        seit = self._pause_seit or dt_util.utcnow()
+        minuten = int((dt_util.utcnow() - seit).total_seconds() // 60)
+        self._senden("pause", "pause", "pause", {"minuten": str(minuten)})
+
+    @callback
+    def _pause_abbrechen(self) -> None:
+        self._pause_offen = False
+        if self._pause_timer:
+            self._pause_timer()
+            self._pause_timer = None
 
     async def async_plan(self, art: str, plan: dict[str, Any]) -> None:
         """Meldung zu einem geplanten Lauf (gestartet, übersprungen, verpasst)."""

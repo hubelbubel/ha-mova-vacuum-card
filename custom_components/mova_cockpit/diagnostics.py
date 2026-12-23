@@ -60,6 +60,7 @@ def _roboter(hass: HomeAssistant, r: Roboter) -> dict[str, Any]:
     return {
         **asdict(r.info),
         "karten_raeume": sorted(karten_raeume(hass, r)),
+        "pause": r.waechter.pause_stand,
         "favoriten": r.planer.favoriten,
         "plaene": r.planer.plaene,
         "archiv": {
