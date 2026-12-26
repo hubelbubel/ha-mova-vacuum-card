@@ -34,7 +34,11 @@ async def async_setup_entry(
 
 
 class _PlanerSensor(SensorEntity):
-    """Sensor am Gerät des Roboters (das Gerät gehört dem Add-on, nicht dieser Integration)."""
+    """Sensor am Gerät des Roboters (das Gerät gehört dem Add-on, nicht dieser Integration).
+
+    Die Attribute bekommen Kopien der Listen: Home Assistant vergleicht alten und neuen Zustand und
+    schickt dem Browser nur Unterschiede. In derselben, später geänderten Liste fände es keine.
+    """
 
     _attr_has_entity_name = True
     _attr_should_poll = False
@@ -66,7 +70,7 @@ class Favoriten(_PlanerSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"sauger": self._planer.vacuum, "favoriten": self._planer.favoriten}
+        return {"sauger": self._planer.vacuum, "favoriten": list(self._planer.favoriten)}
 
 
 class NaechsterLauf(_PlanerSensor):
@@ -83,4 +87,4 @@ class NaechsterLauf(_PlanerSensor):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"sauger": self._planer.vacuum, "plaene": self._planer.plaene}
+        return {"sauger": self._planer.vacuum, "plaene": list(self._planer.plaene)}

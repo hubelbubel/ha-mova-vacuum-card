@@ -7,8 +7,9 @@ from typing import Any
 from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import (
@@ -94,6 +95,29 @@ async def test_favorit_speichern_starten_loeschen(
     assert hass.states.get(FAVORITEN).state == "0"
     with pytest.raises(ServiceValidationError):
         await _rufen(hass, "starten", favorit=favorit["id"])
+
+
+async def test_aenderungen_kommen_im_browser_an(
+    hass: HomeAssistant, loaded: MockConfigEntry, dienste: dict[str, list[ServiceCall]]
+) -> None:
+    """Home Assistant schickt dem Browser nur Attribute, die sich vom alten Zustand unterscheiden."""
+    laengen: list[tuple[str, int, int]] = []
+
+    @callback
+    def mitschreiben(event: Event[EventStateChangedData]) -> None:
+        alt, neu = event.data["old_state"], event.data["new_state"]
+        assert alt and neu
+        key = "favoriten" if neu.entity_id == FAVORITEN else "plaene"
+        laengen.append((key, len(alt.attributes[key]), len(neu.attributes[key])))
+
+    async_track_state_change_event(hass, [FAVORITEN, NAECHSTER], mitschreiben)
+    antwort = await _rufen(hass, "favorit_speichern", name="Alles", ziel="alles")
+    await _rufen(hass, "favorit_loeschen", favorit=antwort["favorit"])
+    zeit = dt_util.utcnow() + timedelta(hours=1)
+    plan = await _rufen(hass, "planen", zeitpunkt=zeit.isoformat(), ziel="alles")
+    await _rufen(hass, "plan_loeschen", plan=plan["plan"])
+    await hass.async_block_till_done()
+    assert laengen == [("favoriten", 0, 1), ("favoriten", 1, 0), ("plaene", 0, 1), ("plaene", 1, 0)]
 
 
 async def test_beschaeftigt(

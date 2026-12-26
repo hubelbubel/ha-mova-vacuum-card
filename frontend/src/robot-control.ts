@@ -307,7 +307,12 @@ export class MovaControl extends LitElement {
 
   /** Dialoge für Favoriten und Planen. */
   private _dialogs(hass: Hass, planner: Planner | undefined) {
-    return html`<dialog @close=${() => (this._dialog = undefined)} @click=${this._backdrop}>
+    return html`<dialog
+      aria-labelledby="dlg-title"
+      style="color-scheme: ${hass.themes?.darkMode ? "dark" : "light"}"
+      @close=${() => (this._dialog = undefined)}
+      @click=${this._backdrop}
+    >
       ${this._jobDialog(hass, planner)}
     </dialog>`;
   }
@@ -752,7 +757,11 @@ export class MovaControl extends LitElement {
     super.updated(changed);
     this._paint();
     const dialog = this._dialogEl;
-    if (dialog && this._dialog && !dialog.open) dialog.showModal();
+    if (dialog && this._dialog && !dialog.open) {
+      dialog.showModal();
+      // Sonst bekommt der Knopf „Schließen“ den Fokus und damit einen goldenen Ring.
+      dialog.querySelector("h2")?.focus();
+    }
     else if (dialog && !this._dialog && dialog.open) dialog.close();
   }
 

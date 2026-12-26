@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.4.1 – 26.12.2026
+
+- Behoben: Ein gelöschter Favorit verschwindet sofort, ohne dass du die Oberfläche neu laden musst. Dasselbe gilt für neue und ersetzte Favoriten und für geplante Läufe.
+- Die Pop-ups für Favoriten und Planen passen jetzt zum übrigen Design: auf dem Handy als Blatt am unteren Rand, auf dem Tablet als Karte in der Mitte.
+
 ## 1.4.0 – 23.12.2026
 
 - Neue Benachrichtigung „Ungeplante Pause“: Pausiert ein Roboter 5 Minuten, ohne dass du in Home Assistant auf Pause gedrückt hast, bekommst du eine Meldung. Das gilt auch, wenn er selbst keinen Fehler meldet, etwa nach dem Moppwaschen.

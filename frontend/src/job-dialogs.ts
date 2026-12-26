@@ -6,8 +6,8 @@ import { jobSettings, jobTarget, localInput, parseLocal, tomorrowAt, type Favori
 
 function head(hass: Hass, icon: string, title: string, close: () => void) {
   return html`<div class="dlg-head">
-    <ha-icon icon=${icon}></ha-icon>
-    <h2>${title}</h2>
+    <span class="dlg-icon"><ha-icon icon=${icon}></ha-icon></span>
+    <h2 id="dlg-title" tabindex="-1">${title}</h2>
     <button class="icon small" aria-label=${t(hass, "close")} title=${t(hass, "close")} @click=${close}>
       <ha-icon icon="mdi:close"></ha-icon>
     </button>
@@ -138,9 +138,105 @@ export function saveDialog(d: SaveDialog) {
 }
 
 export const jobStyles = css`
+  /* Handy: Blatt am unteren Rand; ab 600 px Breite: Karte in der Mitte. */
+  dialog {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88vh;
+    max-height: 88dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: none;
+    border-radius: var(--ds-radius-l, 24px) var(--ds-radius-l, 24px) 0 0;
+    background: var(--card-background-color, #fff);
+    color: var(--primary-text-color);
+    box-shadow: var(--ds-shadow, 0 8px 24px rgba(0, 0, 0, 0.35));
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  dialog[open] {
+    animation: dlg-in 0.25s var(--ds-ease, ease);
+  }
+  dialog::backdrop {
+    background: rgba(0, 0, 0, 0.5);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  @keyframes dlg-in {
+    from {
+      transform: translateY(40px);
+      opacity: 0;
+    }
+  }
+  @media (min-width: 600px) {
+    dialog {
+      width: 440px;
+      margin: auto;
+      border-radius: var(--ds-radius-l, 24px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    dialog[open] {
+      animation: none;
+    }
+  }
+  .dlg-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 20px 12px;
+    background: var(--card-background-color, #fff);
+  }
+  .dlg-icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ds-gold-soft, color-mix(in srgb, var(--mvc-accent) 16%, transparent));
+    color: var(--ds-gold-text, var(--mvc-accent));
+  }
+  .dlg-icon ha-icon {
+    --mdc-icon-size: 22px;
+  }
+  .dlg-head h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    outline: none;
+  }
+  .dlg-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 4px 20px 20px;
+  }
+  .dlg-body button.primary,
+  .dlg-body button.secondary {
+    flex: 1 1 0;
+    justify-content: center;
+    min-height: 48px;
+  }
+  .dlg-body > button.primary {
+    flex: none;
+  }
+  .dlg-body .chip {
+    min-height: 40px;
+    padding: 0 14px;
+  }
   .job-box {
-    padding: 12px 14px;
-    border-radius: 12px;
+    padding: 14px 16px;
+    border-radius: var(--ds-radius-m, 16px);
     background: var(--mvc-surface);
   }
   .job-target {
@@ -159,14 +255,19 @@ export const jobStyles = css`
     color: var(--secondary-text-color);
   }
   .field input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    -webkit-appearance: none;
+    appearance: none;
     font: inherit;
     font-size: 1rem;
     color: var(--primary-text-color);
     padding: 10px 12px;
     border-radius: 12px;
     border: 1px solid var(--divider-color, rgba(127, 127, 127, 0.3));
-    background: var(--card-background-color, #fff);
-    color-scheme: light dark;
+    background: var(--mvc-surface);
   }
   .field input:focus {
     outline: 2px solid var(--mvc-accent);
@@ -175,7 +276,7 @@ export const jobStyles = css`
   .quick {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
   }
   .field-error {
     font-size: 0.85rem;
@@ -194,10 +295,13 @@ export const jobStyles = css`
     cursor: default;
   }
   button.text.delete {
-    align-self: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: -4px;
     color: var(--secondary-text-color);
   }
   button.text.delete.danger {
+    background: color-mix(in srgb, var(--error-color, #db4437) 14%, transparent);
     color: var(--error-color, #db4437);
   }
 `;
