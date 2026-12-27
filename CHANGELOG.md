@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.4.2 – 27.12.2026
+
+- Behoben: In der iPhone-App verschwand der Kopf mit Titel und Menüknopf beim Scrollen hinter der Statusleiste. Er bleibt jetzt darunter stehen.
+
 ## 1.4.1 – 26.12.2026
 
 - Behoben: Ein gelöschter Favorit verschwindet sofort, ohne dass du die Oberfläche neu laden musst. Dasselbe gilt für neue und ersetzte Favoriten und für geplante Läufe.

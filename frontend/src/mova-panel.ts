@@ -796,15 +796,19 @@ export class MovaPanel extends LitElement {
       --mdc-icon-size: 20px;
       flex: none;
     }
+    /* Home Assistant rückt das Panel um die Statusleiste des Handys ein (--oben). Der Kopf reicht bis unter sie,
+       sonst schöbe er sich beim Scrollen hinter Uhr und Notch. */
     .toolbar {
+      --oben: var(--safe-area-inset-top, 0px);
       position: sticky;
       top: 0;
       z-index: 2;
       display: flex;
       align-items: center;
       gap: 8px;
-      height: var(--header-height, 56px);
-      padding: 0 12px;
+      height: calc(var(--header-height, 56px) + var(--oben));
+      margin-top: calc(-1 * var(--oben));
+      padding: var(--oben) 12px 0;
       box-sizing: border-box;
       background: var(--ds-glass);
       -webkit-backdrop-filter: var(--ds-blur);
