@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.5.1 – 29.12.2026
+
+- Behoben: Räume ohne eigenen Namen heißen jetzt auch in der Steuerung, in den Einstellungen und in der Statistik deutsch, zum Beispiel „Wohnzimmer“ statt „Living Room“.
+- Behoben: Bei früheren Fahrten konnte fälschlich stehen, dass sie zu einer anderen Karte gehören. Die Spur wurde dann nicht gezeichnet.
+- Dazu gehört MOVA Local (Fork) 0.4.1 mit weiteren Korrekturen an der Fahrspur.
+
 ## 1.5.0 – 29.12.2026
 
 - Neuer Reiter „Karte“ mit Karteneditor für jeden Roboter: Sperrzonen, Wischverbote, virtuelle Wände, Schwellen, Rampen, Vorhänge, niedrige Stellen, Teppiche und Möbel antippen, verschieben, in der Größe ändern, kopieren und löschen, mit Rückgängig und Wiederholen.

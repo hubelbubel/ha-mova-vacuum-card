@@ -7,7 +7,7 @@
 import { css, html, nothing, svg, type ReactiveController, type ReactiveControllerHost } from "lit";
 import type { Archive } from "./consumables";
 import type { Hass } from "./hass";
-import { lang } from "./i18n";
+import { lang, roomText } from "./i18n";
 import {
   METRICS,
   PERIODS,
@@ -387,7 +387,7 @@ function roomsSection(i: InsightsInput) {
           const stale = s.last === undefined || daysAgo(s.last, now) >= ROOM_STALE_DAYS;
           return html`<div class="ins-meter" data-room=${s.id}>
             <div class="ins-meter-head">
-              <span class="ins-meter-name">${s.name}</span>
+              <span class="ins-meter-name">${roomText(hass, s.name)}</span>
               <span class="ins-meter-value" title=${pt(hass, "ins_rooms_count_title")}>${pt(hass, "ins_times", { count: s.recent })}</span>
             </div>
             <div class="ins-meter-track"><div class="ins-meter-fill" style="width:${(s.recent / max) * 100}%"></div></div>

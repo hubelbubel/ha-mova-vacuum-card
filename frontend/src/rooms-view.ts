@@ -4,6 +4,7 @@
  */
 import { css, html, nothing } from "lit";
 import type { Hass } from "./hass";
+import { roomText } from "./i18n";
 import { pt } from "./panel-i18n";
 import {
   ROOM_FIELDS,
@@ -91,10 +92,10 @@ function roomRow(h: RoomsHost, room: Room, index: number, count: number, editabl
       <button
         class="room-main"
         aria-expanded=${open}
-        aria-label=${pt(h.hass, "room_edit", { room: room.name })}
+        aria-label=${pt(h.hass, "room_edit", { room: roomText(h.hass, room.name) })}
         @click=${() => h.openRoom(open ? undefined : room.id)}
       >
-        <span class="name">${room.name}</span>
+        <span class="name">${roomText(h.hass, room.name)}</span>
         <span class="help">${roomSummary(h.hass, room)}</span>
       </button>
       <button

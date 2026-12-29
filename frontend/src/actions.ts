@@ -105,8 +105,11 @@ export function gotoAction(point: { x: number; y: number }): Primary {
 }
 
 /** Räume für die Auswahl: alphabetisch nach dem angezeigten Namen (Ziffern als Zahlen). */
-export function roomsByName<T extends { name?: string; custom_name?: string; room_id: number }>(rooms: readonly T[]): T[] {
-  const label = (r: T) => r.custom_name || r.name || "";
+export function roomsByName<T extends { name?: string; custom_name?: string; room_id: number }>(
+  rooms: readonly T[],
+  text: (name: string) => string = (name) => name,
+): T[] {
+  const label = (r: T) => text(r.custom_name || r.name || "");
   return [...rooms].sort(
     (a, b) => label(a).localeCompare(label(b), "de", { numeric: true, sensitivity: "base" }) || a.room_id - b.room_id,
   );

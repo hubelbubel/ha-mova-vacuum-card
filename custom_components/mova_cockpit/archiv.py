@@ -112,9 +112,15 @@ class Archiv:
 
     @callback
     def spur_merken(self, start: float, spur: Fahrspur) -> None:
-        """Genaue Spur zu einem Lauf; sie ersetzt die gesammelten Punkte."""
-        self.wege[_schluessel(start)] = {
-            "karte": spur.karte,
+        """Genaue Spur zu einem Lauf; sie ersetzt die gesammelten Punkte.
+
+        Die Karte bleibt die der gesammelten Punkte: MOVA Local 0.4.0 nannte bei der Spur einen
+        Sitzungszähler des Roboters statt der Karte.
+        """
+        schluessel = _schluessel(start)
+        self.wege[schluessel] = {
+            "karte": self.wege.get(schluessel, {}).get("karte") or spur.karte,
+            "karte_gilt": True,
             "punkte": [],
             "spur": regeln.spur_ausduennen(spur.teile),
         }
@@ -140,7 +146,11 @@ class Archiv:
         self.raumnamen = dict(daten.get("raumnamen", {}))
         self._raeume = set(daten.get("offene_raeume", []))
         wege = await self._wege_store.async_load() or {}
-        self.wege = dict(wege.get("wege", {}))
+        self.wege = {
+            # Bis 1.5.0 stand bei der genauen Spur ein Sitzungszähler statt der Karte.
+            k: {**w, "karte": None} if w.get("spur") and not w.get("karte_gilt") else w
+            for k, w in wege.get("wege", {}).items()
+        }
         offen = wege.get("offen") or {}
         self.weg = list(offen.get("punkte", []))
         self.weg_karte = offen.get("karte")

@@ -732,7 +732,9 @@ export class MovaMapEditor extends LitElement {
   }
 
   private get _otherMap(): boolean {
-    return !!this._path && this._from !== "live" && this._path.map_id !== null && this._path.map_id !== this._m!.map_id;
+    // Der Roboter vergibt beim Ändern einer Karte neue Nummern: Eine unbekannte Nummer sagt nichts.
+    const id = this._path?.map_id;
+    return this._from !== "live" && id !== this._m!.map_id && !!this._m!.maps?.some((x) => x.map_id === id);
   }
 
   // Bausteine

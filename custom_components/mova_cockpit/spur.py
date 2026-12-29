@@ -61,7 +61,7 @@ async def async_fahrweg(
         return weg
     if start is not None:
         archiv.spur_merken(start, spur)
-    return {**weg, "karte": spur.karte, "spur": spur.teile}
+    return {**weg, "karte": weg["karte"] or spur.karte, "spur": spur.teile}
 
 
 async def async_spur_sichern(hass: HomeAssistant, daten: MovaDaten, did: str, start: float) -> None:

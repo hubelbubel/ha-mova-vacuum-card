@@ -569,6 +569,21 @@ export function lang(hass: Hass | undefined): Lang {
   return l.startsWith("de") ? "de" : "en";
 }
 
+/** Namen, die das Add-on Räumen ohne eigenen Namen gibt (`mapimg.py` ROOM_TYPE_NAMES), zu Deutsch. */
+export const ROOM_NAMES_DE: Record<string, string> = {
+  Room: "Raum", "Living Room": "Wohnzimmer", "Primary Bedroom": "Hauptschlafzimmer", Study: "Arbeitszimmer", Kitchen: "Küche",
+  "Dining Hall": "Esszimmer", Bathroom: "Bad", Balcony: "Balkon", Corridor: "Flur", "Utility Room": "Hauswirtschaftsraum",
+  Closet: "Abstellraum", "Meeting Room": "Besprechungsraum", Office: "Büro", "Fitness Area": "Fitnessraum",
+  "Recreation Area": "Freizeitraum", "Secondary Bedroom": "Schlafzimmer",
+};
+
+/** Raumname zum Anzeigen: Namen des Herstellers auf Deutsch, eigene Namen unverändert. */
+export function roomText(hass: Hass | undefined, name: string): string {
+  const [, kind, number] = /^(.*?)( \d+)?$/.exec(name) ?? [];
+  const known = kind !== undefined && Object.prototype.hasOwnProperty.call(ROOM_NAMES_DE, kind) ? ROOM_NAMES_DE[kind] : undefined;
+  return lang(hass) === "de" && known ? known + (number ?? "") : name;
+}
+
 export function t(hass: Hass | undefined, key: UiKey, vars: Record<string, string | number> = {}): string {
   let text: string = UI[lang(hass)][key] ?? UI.de[key];
   for (const [k, v] of Object.entries(vars)) text = text.replace(`{${k}}`, String(v));

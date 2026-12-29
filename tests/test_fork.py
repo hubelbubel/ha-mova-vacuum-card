@@ -181,9 +181,9 @@ async def test_genaue_spur_der_laufenden_und_einer_frueheren_fahrt(
     aioclient_mock: AiohttpClientMocker,
 ) -> None:
     archiv = zwei.runtime_data.roboter[DID].archiv
-    archiv.weg = [0, 0, 100, 100]
+    archiv.weg, archiv.weg_karte = [0, 0, 100, 100], "7"
     aioclient_mock.get(f"{URL}/api/robots", json=ROBOTER)
-    aioclient_mock.get(f"{URL}/api/map/path?robot=mova_e40_ultra", json=SPUR)
+    aioclient_mock.get(f"{URL}/api/map/path?robot=mova_e40_ultra", json={**SPUR, "map_id": 1})
     r = (await _ws(hass_ws_client, hass, type="mova_cockpit/fahrweg", sauger=VACUUM))["result"]
     teile = [
         {"art": "saugen", "punkte": [0, 0, 1000, 0, 1000, 500]},
@@ -195,9 +195,12 @@ async def test_genaue_spur_der_laufenden_und_einer_frueheren_fahrt(
     archiv.laeufe = [{"start": 1000.0}, {"start": 9000.0}]
     verlauf = [{"n": 0, "time": 9900, "path": True}, {"n": 1, "time": 4000, "path": True}]
     aioclient_mock.get(f"{URL}/api/gallery", json={"history_maps": verlauf})
-    aioclient_mock.get(f"{URL}/api/map/path?history=1&robot=mova_e40_ultra", json=SPUR)
+    aioclient_mock.get(
+        f"{URL}/api/map/path?history=1&robot=mova_e40_ultra", json={**SPUR, "map_id": 1}
+    )
     frage = {"type": "mova_cockpit/fahrweg", "sauger": VACUUM, "start": 1000.0}
     assert (await _ws(hass_ws_client, hass, **frage))["result"]["spur"] == teile
+    assert archiv.wege["1000"]["karte"] == "7"  # nicht der Sitzungszähler aus 0.4.0
     # Danach liegt sie im Archiv und das Add-on wird nicht mehr gefragt.
     aioclient_mock.clear_requests()
     assert (await _ws(hass_ws_client, hass, **frage))["result"]["spur"] == teile

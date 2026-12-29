@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Hass } from "../src/hass";
+import { ROOM_NAMES_DE, roomText } from "../src/i18n";
 import {
   currentSettings,
   defaultPlanTime,
@@ -12,9 +13,23 @@ import {
   suggestName,
   whenLabel,
 } from "../src/jobs";
+import { ROOM_TYPES } from "../src/map-edit";
 
 const hass = (states: Record<string, any> = {}): Hass =>
   ({ states, language: "de", callService: async () => undefined }) as unknown as Hass;
+
+describe("Raumnamen", () => {
+  it("Namen des Herstellers auf Deutsch, eigene bleiben", () => {
+    const de = ["Living Room", "Corridor 2", "Room 4", "Werkstatt", "Living Room Nord", "constructor"].map((n) => roomText(hass(), n));
+    expect(de).toEqual(["Wohnzimmer", "Flur 2", "Raum 4", "Werkstatt", "Living Room Nord", "constructor"]);
+    expect(roomText({ language: "en" } as unknown as Hass, "Living Room")).toBe("Living Room");
+    expect(jobTarget(hass(), { ziel: "raeume", raeume: [1], raumnamen: ["Kitchen"], wiederholungen: 1 } as any)).toBe("Küche");
+  });
+
+  it("dieselben Wörter wie auf der Karte", () => {
+    expect(Object.values(ROOM_NAMES_DE).slice(1)).toEqual(Object.values(ROOM_TYPES).map(([de]) => de));
+  });
+});
 
 describe("Auftrag aus der Auswahl", () => {
   const names = (id: number) => ({ 1: "Küche", 4: "Flur" })[id];

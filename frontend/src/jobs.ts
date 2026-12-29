@@ -7,7 +7,7 @@ import type { Target } from "./actions";
 import { normZone } from "./actions";
 import type { Hass } from "./hass";
 import { UNAVAILABLE } from "./hass";
-import { optionLabel, t } from "./i18n";
+import { optionLabel, roomText, t } from "./i18n";
 
 export const DOMAIN = "mova_cockpit";
 
@@ -116,7 +116,7 @@ export function jobFrom(
 export function jobTarget(hass: Hass | undefined, job: Job): string {
   switch (job.ziel) {
     case "raeume": {
-      if (job.raumnamen?.length) return job.raumnamen.join(", ");
+      if (job.raumnamen?.length) return job.raumnamen.map((name) => roomText(hass, name)).join(", ");
       const n = job.raeume?.length ?? 0;
       return n === 1 ? t(hass, "job_room") : t(hass, "job_rooms", { count: n });
     }

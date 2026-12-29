@@ -41,7 +41,7 @@ import {
   type Planner,
 } from "./jobs";
 import { UNAVAILABLE, numberOf, stateOf, type Hass } from "./hass";
-import { optionLabel, stateLabel, t, type UiKey } from "./i18n";
+import { optionLabel, roomText, stateLabel, t, type UiKey } from "./i18n";
 import {
   MAP_DARK,
   MAP_LIGHT,
@@ -324,7 +324,7 @@ export class MovaControl extends LitElement {
 
   /** Auftrag aus der aktuellen Auswahl und den Einstellungen des Roboters. */
   private _currentJob(map: MapInfo | undefined): Job | undefined {
-    const names = new Map((map?.rooms ?? []).map((r) => [r.room_id, r.custom_name || r.name]));
+    const names = new Map((map?.rooms ?? []).map((r) => [r.room_id, roomText(this.hass, r.custom_name || r.name)]));
     const repeats = this._target === "rooms" && !this._selected.length ? 1 : this._repeats;
     return jobFrom(this._currentTarget(), repeats, (id) => names.get(id), currentSettings((k) => this._state(k)));
   }
@@ -585,7 +585,7 @@ export class MovaControl extends LitElement {
       ${map.rooms.map((room) => {
         const p = apply(map.toImage, { x: room.x, y: room.y });
         const order = selected.indexOf(room.room_id);
-        const name = room.custom_name || room.name;
+        const name = roomText(this.hass, room.custom_name || room.name);
         return svg`<g class="label ${order >= 0 ? "chosen" : ""}">
           <text x=${p.x} y=${p.y} font-size=${10 * scale}>${name}</text>
           ${
@@ -830,7 +830,7 @@ export class MovaControl extends LitElement {
       >
         <ha-icon icon="mdi:home-outline"></ha-icon>${t(hass, "scope_all")}
       </button>
-      ${roomsByName(map.rooms).map((room) => {
+      ${roomsByName(map.rooms, (name) => roomText(this.hass, name)).map((room) => {
         const on = selected.includes(room.room_id);
         const isDone = done.includes(room.room_id);
         return html`<button
@@ -839,7 +839,7 @@ export class MovaControl extends LitElement {
           ?disabled=${running}
           @click=${() => (this._selected = toggleRoom(this._selected, room.room_id))}
         >
-          ${isDone ? html`<ha-icon icon="mdi:check"></ha-icon>` : nothing}${room.custom_name || room.name}
+          ${isDone ? html`<ha-icon icon="mdi:check"></ha-icon>` : nothing}${roomText(this.hass, room.custom_name || room.name)}
         </button>`;
       })}
     </div>`;
@@ -863,7 +863,7 @@ export class MovaControl extends LitElement {
       <div class="bar"><div style="width: ${Math.min(100, Math.max(0, progress ?? 0))}%"></div></div>
       ${room || (skip && stateOf(hass, skip) !== undefined && vacuumState === "cleaning")
         ? html`<div class="progress-line small">
-            <span>${room ? t(hass, "now_in", { room }) : ""}</span>
+            <span>${room ? t(hass, "now_in", { room: roomText(hass, room) }) : ""}</span>
             ${skip && stateOf(hass, skip) !== undefined && vacuumState === "cleaning"
               ? html`<button class="text" @click=${() => this._press("skip_current_area")}>
                   <ha-icon icon="mdi:skip-next"></ha-icon>${t(hass, "skip")}
