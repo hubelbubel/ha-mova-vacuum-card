@@ -4,9 +4,13 @@ Das Add-on beantwortet seine API nur für Loopback, HA Core und den Ingress-Prox
 Home Assistant heraus sind also erlaubt, Aufrufe aus dem Browser nicht. Mit der Adresse „demo“
 liefert die Bibliothek für den Status Beispielwerte (Tests), Räume gibt es dann nicht.
 
-Raumeinstellungen und Reihenfolge (Add-on `rooms.py`, ab 0.3.13): Die API spricht bei mehreren
-Robotern (`extra_robots`) nur für den ersten. Nach einer Änderung lädt der Roboter seine Karte
-neu hoch; bis dahin liefert GET die gesendeten Werte und nennt die Art unter `pending`.
+Der Fork `hubelbubel/ha-mova-local` (ab 0.4.0) nennt seine Roboter unter GET /api/robots und
+beantwortet jede Adresse mit `?robot=<Präfix>` für genau diesen (hier `fuer(praefix)`). Das
+ursprüngliche Add-on kennt das nicht: Dort spricht die API nur für den ersten Roboter.
+
+Raumeinstellungen und Reihenfolge (Add-on `rooms.py`, ab 0.3.13): Nach einer Änderung
+lädt der Roboter seine Karte neu hoch; bis dahin liefert GET die gesendeten Werte und nennt
+die Art unter `pending`.
 """
 
 from __future__ import annotations
@@ -18,6 +22,8 @@ import aiohttp
 
 DEMO = "demo"
 TIMEOUT = aiohttp.ClientTimeout(total=10)
+TIMEOUT_KARTE = aiohttp.ClientTimeout(total=90)
+"""Änderungen der Karte: Der Roboter antwortet langsam, vor einem Umbau sichert das Add-on."""
 
 
 class AddonFehler(Exception):
@@ -79,6 +85,48 @@ class RaumDaten:
     raeume: list[Raum]
 
 
+@dataclass(frozen=True)
+class ApiRoboter:
+    """Ein Roboter aus GET /api/robots (nur im Fork)."""
+
+    praefix: str
+    """Wert für `?robot=`, zugleich der Anfang seiner Entitätsnamen beim Anlegen."""
+    name: str
+
+
+@dataclass(frozen=True)
+class Antwort:
+    """Antwort des Add-ons unverändert, für den Karteneditor."""
+
+    status: int
+    daten: Any
+
+
+@dataclass(frozen=True)
+class Fahrspur:
+    """Genaue Spur der laufenden oder letzten Fahrt (GET /api/map/path)."""
+
+    karte: str | None
+    teile: list[dict[str, Any]]
+    """[{"art": "saugen" | "wischen" | "beides", "punkte": [x0, y0, x1, y1, …]}] in mm."""
+
+
+SPUR_ARTEN = {"sweep": "saugen", "mop": "wischen", "sweep_and_mop": "beides"}
+
+
+def fahrspur(data: Any) -> Fahrspur | None:
+    """Liest die Antwort von GET /api/map/path; None, wenn es keine Spur gibt."""
+    if not isinstance(data, dict) or not data.get("available"):
+        return None
+    teile = []
+    for teil in data.get("segments") or []:
+        punkte = [round(v) for punkt in teil["points"] for v in punkt[:2]]
+        if len(punkte) >= 4:
+            teile.append({"art": SPUR_ARTEN.get(teil["type"], "saugen"), "punkte": punkte})
+    karte = data.get("map_id")
+    return Fahrspur(None if karte is None else str(karte), teile) if teile else None
+
+
 def _zahl(wert: Any) -> int | None:
     return wert if type(wert) is int else None
 
@@ -116,9 +164,20 @@ def raum_daten(data: Any) -> RaumDaten:
 class AddonApi:
     """Zugriff auf eine Instanz des Add-ons."""
 
-    def __init__(self, url: str, session: aiohttp.ClientSession | None) -> None:
+    def __init__(
+        self, url: str, session: aiohttp.ClientSession | None, praefix: str | None = None
+    ) -> None:
         self.url = url.rstrip("/")
         self._session = session
+        self.praefix = praefix
+        """Roboter, für den diese Instanz spricht; None: der erste des Add-ons."""
+
+    def fuer(self, praefix: str | None) -> AddonApi:
+        """Dieselbe API, aber für einen bestimmten Roboter."""
+        return AddonApi(self.url, self._session, praefix)
+
+    def _params(self, **mehr: str) -> dict[str, str]:
+        return {**mehr, **({"robot": self.praefix} if self.praefix else {})}
 
     @property
     def demo(self) -> bool:
@@ -128,7 +187,9 @@ class AddonApi:
         if self._session is None:
             raise AddonFehler("keine HTTP-Sitzung")
         try:
-            async with self._session.get(self.url + path, timeout=TIMEOUT) as resp:
+            async with self._session.get(
+                self.url + path, params=self._params(), timeout=TIMEOUT
+            ) as resp:
                 if resp.status == 403:
                     raise AddonFehler("Zugriff verweigert (nur HA Core und Loopback erlaubt)")
                 resp.raise_for_status()
@@ -140,7 +201,9 @@ class AddonApi:
         if self._session is None or self.demo:
             raise AddonFehler("keine HTTP-Sitzung")
         try:
-            async with self._session.post(self.url + path, json=body, timeout=TIMEOUT) as resp:
+            async with self._session.post(
+                self.url + path, params=self._params(), json=body, timeout=TIMEOUT
+            ) as resp:
                 if resp.status == 403:
                     raise AddonFehler("Zugriff verweigert (nur HA Core und Loopback erlaubt)")
                 try:
@@ -159,8 +222,63 @@ class AddonApi:
         except TimeoutError as err:
             raise AddonFehler("keine Antwort") from err
 
+    async def async_roh(
+        self,
+        methode: str,
+        path: str,
+        body: dict[str, Any] | None = None,
+        **parameter: str,
+    ) -> Antwort:
+        """Eine Anfrage, deren Antwort samt Status unverändert zurückkommt."""
+        if self._session is None or self.demo:
+            raise AddonFehler("keine HTTP-Sitzung")
+        try:
+            async with self._session.request(
+                methode,
+                self.url + path,
+                params=self._params(**parameter),
+                json=body,
+                timeout=TIMEOUT if body is None else TIMEOUT_KARTE,
+            ) as resp:
+                try:
+                    daten = await resp.json(content_type=None)
+                except ValueError:
+                    daten = None
+                return Antwort(resp.status, daten)
+        except aiohttp.ClientError as err:
+            raise AddonFehler(f"{type(err).__name__}: {err}") from err
+        except TimeoutError as err:
+            raise AddonFehler("keine Antwort") from err
+
+    async def async_roboter(self) -> list[ApiRoboter] | None:
+        """Alle Roboter; None beim ursprünglichen Add-on, das die Adresse nicht kennt."""
+        if self.demo:
+            return None
+        antwort = await self.fuer(None).async_roh("GET", "/api/robots")
+        if antwort.status in (403, 404):
+            return None
+        liste = antwort.daten.get("robots") if isinstance(antwort.daten, dict) else None
+        if antwort.status != 200 or not isinstance(liste, list):
+            raise AddonFehler("unerwartete Antwort auf /api/robots")
+        return [ApiRoboter(str(r["robot"]), str(r.get("name") or r["robot"])) for r in liste]
+
+    async def async_fahrspur(self, verlauf: int | None = None) -> Fahrspur | None:
+        """Spur der laufenden oder letzten Fahrt, mit `verlauf` die einer früheren."""
+        parameter = {} if verlauf is None else {"history": str(verlauf)}
+        antwort = await self.async_roh("GET", "/api/map/path", None, **parameter)
+        try:
+            return fahrspur(antwort.daten) if antwort.status == 200 else None
+        except (KeyError, TypeError, ValueError) as err:
+            raise AddonFehler("unerwartete Antwort auf /api/map/path") from err
+
+    async def async_verlauf(self) -> list[tuple[int, float]]:
+        """(Nummer, Zeit) der früheren Fahrten, deren Spur der Roboter noch hat."""
+        antwort = await self.async_roh("GET", "/api/gallery")
+        liste = antwort.daten.get("history_maps") if isinstance(antwort.daten, dict) else None
+        return [(h["n"], float(h["time"])) for h in liste or [] if h.get("path") and h.get("time")]
+
     async def async_raeume(self) -> RaumDaten:
-        """Räume mit Einstellungen und Reihenfolge des ersten Roboters."""
+        """Räume mit Einstellungen und Reihenfolge des Roboters."""
         if self.demo:
             raise AddonFehler("Räume gibt es nicht mit der Adresse demo")
         return raum_daten(await self._get("/api/rooms"))

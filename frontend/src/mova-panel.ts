@@ -1,9 +1,10 @@
 /**
- * Seitenleiste „MOVA Cockpit“, Ersatz für die App: Steuerung (derselbe Baustein wie die Karte), Pflege
+ * Seitenleiste „MOVA Cockpit“, Ersatz für die App: Steuerung (derselbe Baustein wie die Karte), Karte
+ * (`mova-map-editor`), Pflege
  * (Station und Verbrauchsteile mit Zeichnung und Schätzung), Geräteeinstellungen (Räume, auch
  * „Nicht stören“) und Statistik.
  *
- * Adresse: /mova-cockpit?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik
+ * Adresse: /mova-cockpit?sauger=vacuum.x&tab=steuerung|karte|pflege|einstellungen|statistik
  */
 import { LitElement, css, html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -25,6 +26,7 @@ import { tokens, haBridge } from "./design";
 import { bauform, leuchte } from "./header";
 import { illustration } from "./illustrations";
 import { DOMAIN } from "./jobs";
+import type { MovaMapEditor } from "./map-editor";
 import { METRICS, STAT_SENSORS, allRuns } from "./insights";
 import { InsightsState, insightsSections, insightsStyles, type InsightRobot } from "./insights-view";
 import { PARTS, stationProblem } from "./maintenance";
@@ -46,8 +48,9 @@ import { runs } from "./stats";
 import { recentRuns, statsStyles, statsTiles } from "./stats-view";
 import { VERSION } from "./version";
 
-const TABS: readonly [Tab, string, "tab_control" | "tab_care" | "tab_settings" | "tab_stats"][] = [
+const TABS: readonly [Tab, string, "tab_control" | "tab_map" | "tab_care" | "tab_settings" | "tab_stats"][] = [
   ["steuerung", "mdi:robot-vacuum", "tab_control"],
+  ["karte", "mdi:floor-plan", "tab_map"],
   ["pflege", "mdi:wrench-outline", "tab_care"],
   ["einstellungen", "mdi:tune-variant", "tab_settings"],
   ["statistik", "mdi:chart-bar", "tab_stats"],
@@ -127,7 +130,14 @@ export class MovaPanel extends LitElement {
     if (vacuum) this._vacuum = vacuum;
   }
 
+  /** Wechselt Roboter und Reiter; ungespeicherte Änderungen auf der Karte erst nach Rückfrage. */
   private _choose(vacuum: string | undefined, tab: Tab): void {
+    const editor = this.renderRoot.querySelector<MovaMapEditor>("mova-map-editor");
+    if (editor && (vacuum !== this._vacuum || tab !== this._tab)) editor.leave(() => this._go(vacuum, tab));
+    else this._go(vacuum, tab);
+  }
+
+  private _go(vacuum: string | undefined, tab: Tab): void {
     if (vacuum !== this._vacuum) {
       this._roomOpen = undefined;
       this._insights.selected = undefined;
@@ -343,11 +353,19 @@ export class MovaPanel extends LitElement {
               </div>
               ${robot.configured ? nothing : html`<div class="note"><ha-icon icon="mdi:information-outline"></ha-icon>${pt(hass, "not_configured")}</div>`}
               ${this._tab === "steuerung" ? this._controlTab(hass, robot) : nothing}
+              ${this._tab === "karte"
+                ? html`<mova-map-editor
+                    .hass=${hass}
+                    .vacuum=${robot.vacuum}
+                    ?narrow=${this.narrow}
+                    @raeume-einstellen=${() => this._choose(robot.vacuum, "einstellungen")}
+                  ></mova-map-editor>`
+                : nothing}
               ${this._tab === "pflege" ? this._partsTab(hass, robot) : nothing}
               ${this._tab === "einstellungen" ? this._settingsTab(hass, robot) : nothing}
               ${this._tab === "statistik" ? this._statsTab(hass, robot) : nothing}`
           : html`<div class="empty"><ha-icon icon="mdi:robot-vacuum-off"></ha-icon><p>${pt(hass, "no_robot")}</p></div>`}
-        <div class="version">MOVA Cockpit ${VERSION}</div>
+        ${this._tab === "karte" ? nothing : html`<div class="version">MOVA Cockpit ${VERSION}</div>`}
       </div>
     `;
   }

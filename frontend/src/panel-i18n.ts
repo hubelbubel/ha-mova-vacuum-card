@@ -7,6 +7,7 @@ const UI = {
   de: {
     menu: "Menü",
     tab_control: "Steuerung",
+    tab_map: "Karte",
     tab_care: "Pflege",
     tab_settings: "Einstellungen",
     tab_stats: "Statistik",
@@ -142,6 +143,7 @@ const UI = {
   en: {
     menu: "Menu",
     tab_control: "Control",
+    tab_map: "Map",
     tab_care: "Care",
     tab_settings: "Settings",
     tab_stats: "Statistics",

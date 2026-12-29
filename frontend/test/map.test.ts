@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { affineFrom, apply, mergeTrack, trackFrom, trackPath, type TrackReply } from "../src/map";
+import { affineFrom, apply, mergeTrack, trackD, trackEnds, trackFrom, trackPath, type TrackReply } from "../src/map";
 
 // Kalibrierung wie das Add-on: Punkte (0,0), (1000,0), (0,1000), Bild gespiegelt (y nach unten).
 const left = -2000, top = -1500, grid = 50, height = 120, S = 4;
@@ -102,5 +102,22 @@ describe("Fahrweg", () => {
     expect(mergeTrack(first, reply([5, 5], 1, 2), 2)).toBeUndefined();
     expect(mergeTrack(first, reply([], 1), 2)).toBeUndefined();
     expect(trackFrom(undefined)).toBe(0);
+  });
+});
+
+describe("genaue Spur", () => {
+  const t = affineFrom([
+    { vacuum: { x: 0, y: 0 }, map: { x: 0, y: 100 } },
+    { vacuum: { x: 1000, y: 0 }, map: { x: 100, y: 100 } },
+    { vacuum: { x: 0, y: 1000 }, map: { x: 0, y: 0 } },
+  ])!;
+  it("zeichnet jedes Stück für sich und das letzte bis zum Roboter", () => {
+    const track = mergeTrack(undefined, {
+      karte: "7", punkte: [1, 1], anzahl: 9, fassung: 1, aktiv: true,
+      spur: [{ art: "saugen", punkte: [0, 0, 1000, 0] }, { art: "wischen", punkte: [0, 500, 500, 500] }],
+    }, 3)!;
+    expect(trackFrom(track)).toBe(0);
+    expect(trackD(track, t, { x: 500, y: 0 })).toBe("M0.0 100.0 L100.0 100.0 M0.0 50.0 L50.0 50.0 L50.0 100.0");
+    expect(trackEnds(track)).toEqual([{ x: 0, y: 0 }, { x: 500, y: 500 }]);
   });
 });

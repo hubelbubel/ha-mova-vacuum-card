@@ -8,6 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.mova_cockpit.const import CONF_URL, DOMAIN
 
@@ -53,6 +54,11 @@ def sauger(hass: HomeAssistant) -> str:
     vacuum = roboter_anlegen(hass, DID, "MOVA E40 Ultra", "mova_e40_ultra")
     assert vacuum == VACUUM
     return vacuum
+
+
+def altes_addon(aioclient_mock: AiohttpClientMocker) -> None:
+    """Das ursprüngliche Add-on: kennt /api/robots nicht."""
+    aioclient_mock.get(f"{URL}/api/robots", status=404, json={"error": "not found"})
 
 
 @pytest.fixture

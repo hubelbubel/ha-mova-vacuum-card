@@ -178,3 +178,20 @@ export function robotList(hass: Hass): RobotEntry[] {
     ...others.sort(byName).map((vacuum) => ({ vacuum, name: name(vacuum), configured: false })),
   ];
 }
+
+/** Routen, die E40 und E30 nur in diesen Reinigungsarten fahren (Vergleich mit der App des Herstellers). */
+const MOP_ROUTES = new Set(["intensive", "deep"]);
+const MOP_ROUTE_MODES = new Set(["mopping", "mopping_after_sweeping"]);
+
+/**
+ * Routen zur Auswahl. Das Add-on nennt immer alle; „Intensiv“ und „Tief“ lehnt es beim E40 und E30 außerhalb von
+ * „Wischen“ und „Erst saugen, dann wischen“ ab. Der V50 kann sie immer. Die gerade gesetzte Route bleibt sichtbar.
+ */
+export function routeOptions(hass: Hass, vacuum: string, entityId: string, mode: string | undefined): string[] {
+  const entity = hass.states[entityId];
+  const all = (entity?.attributes.options as string[] | undefined) ?? [];
+  const device = hass.entities?.[vacuum]?.device_id;
+  const model = (device && hass.devices?.[device]?.model) || "";
+  if (/r2582|v50/i.test(`${model} ${vacuum}`) || (mode && MOP_ROUTE_MODES.has(mode))) return all;
+  return all.filter((o) => !MOP_ROUTES.has(o) || o === entity?.state);
+}

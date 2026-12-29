@@ -5,10 +5,11 @@ Veröffentlicht über MQTT-Discovery dieselben Entitäten wie das Add-on (`disco
 Namen und Themen wie in dessen discovery.py), mit erfundener Wohnung als Kartenbild, und
 reagiert auf Befehle: Start lässt den Roboter durch die Räume fahren, Station wäscht und
 trocknet, Auswahlen ändern ihren Wert. Dazu eine Attrappe der HTTP-API (GET /api/state, Räume mit
-Einstellungen und Reihenfolge unter /api/rooms wie `rooms.py` des Add-ons), die wie das Add-on ab
-0.3.13 nur für den ersten Roboter spricht.
+Einstellungen und Reihenfolge unter /api/rooms wie `rooms.py` des Add-ons, die Karte in
+`karten_api.py`). Sie antwortet wie der Fork `ha-mova-local` ab 0.4.0 mit `?robot=` für beide
+Roboter, mit `--alt` wie das ursprüngliche Add-on nur für den ersten und ohne Karte.
 
-Aufruf (im Hauptordner, in der .venv):  python dev/simulator.py
+Aufruf (im Hauptordner, in der .venv):  python dev/simulator.py [--alt]
 Broker: 127.0.0.1:1883 ohne Anmeldung. API: 127.0.0.1:8099 für beide Roboter.
 """
 
@@ -30,6 +31,7 @@ from amqtt.broker import Broker
 import paho.mqtt.client as mqtt
 
 sys.path.insert(0, str(Path(__file__).parent))
+import karten_api
 import kartenbild as kb
 import langzeit
 
@@ -999,8 +1001,44 @@ class Sim:
 API_PORT = 8099
 
 
-async def api(r: Roboter) -> web.AppRunner:
-    """Die API des Add-ons; sie spricht für den ersten Roboter."""
+async def api(roboter: list[Roboter], *, alt: bool = False) -> web.AppRunner:
+    """Die API des Add-ons für alle Roboter; `alt`: wie das ursprüngliche, nur für den ersten."""
+    karten = {r.p: karten_api.KartenApi(r.wohnung, r.name.split()[1]) for r in roboter}
+
+    def wer(request: web.Request) -> Roboter:
+        praefix = None if alt else request.query.get("robot")
+        r = roboter[0] if praefix is None else next((r for r in roboter if r.p == praefix), None)
+        if r is None:
+            raise web.HTTPNotFound(text='{"ok": false, "error": "no robot of this name"}')
+        return r
+
+    async def robots(_: web.Request) -> web.Response:
+        return web.json_response(
+            {
+                "robots": [
+                    {"robot": r.p, "name": r.name, "model": r.name, "main": n == 0, "online": True}
+                    for n, r in enumerate(roboter)
+                ]
+            }
+        )
+
+    async def karte(request: web.Request) -> web.Response:
+        r = wer(request)
+        ka = karten[r.p]
+        if request.method == "POST":
+            antwort = ka.aendern(request.path, await request.json())
+        elif request.path == "/api/map":
+            antwort = 200, ka.karte(r.pose)
+        else:
+            antwort = ka.lesen(request.path, dict(request.query))
+        if antwort is None:
+            return nein(404, "not found")
+        log.info("%s: %s %s = %s", r.name, request.method, request.path, antwort[0])
+        return web.json_response(
+            antwort[1],
+            status=antwort[0],
+            dumps=lambda d: json.dumps(d, default=str),
+        )
 
     async def state(_: web.Request) -> web.Response:
         return web.json_response(
@@ -1015,7 +1053,8 @@ async def api(r: Roboter) -> web.AppRunner:
 
     stufe = {5: 1, 16: 2, 27: 3}
 
-    async def rooms(_: web.Request) -> web.Response:
+    async def rooms(request: web.Request) -> web.Response:
+        r = wer(request)
         out = []
         for x in r.wohnung.raeume:
             saug, wasser, mal, art = r.raum_werte[x.room_id]
@@ -1051,6 +1090,7 @@ async def api(r: Roboter) -> web.AppRunner:
         return web.json_response({"ok": False, "error": fehler}, status=status)
 
     async def settings(request: web.Request) -> web.Response:
+        r = wer(request)
         body = await request.json()
         werte = r.raum_werte.get(body.get("room"))
         if werte is None:
@@ -1069,6 +1109,7 @@ async def api(r: Roboter) -> web.AppRunner:
         return web.json_response({"ok": True, "sent": {"customeClean": [[body["room"], *werte]]}})
 
     async def order(request: web.Request) -> web.Response:
+        r = wer(request)
         ids = (await request.json()).get("order") or []
         if any(i not in r.raum_werte for i in ids):
             return nein(404, "unknown room")
@@ -1076,7 +1117,8 @@ async def api(r: Roboter) -> web.AppRunner:
         log.info("%s: Reihenfolge %s", r.name, r.reihenfolge)
         return web.json_response({"ok": True, "sent": {"cleanOrder": r.reihenfolge}})
 
-    async def clear(_: web.Request) -> web.Response:
+    async def clear(request: web.Request) -> web.Response:
+        r = wer(request)
         r.reihenfolge = sorted(r.raum_werte)
         return web.json_response({"ok": True, "sent": {"cleanOrder": []}})
 
@@ -1086,6 +1128,13 @@ async def api(r: Roboter) -> web.AppRunner:
     app.router.add_post("/api/rooms/settings", settings)
     app.router.add_post("/api/rooms/order", order)
     app.router.add_post("/api/rooms/order/clear", clear)
+    if not alt:
+        app.router.add_get("/api/robots", robots)
+        for pfad in ("/api/map", "/api/map/{x}", "/api/gallery", "/api/mapvault"):
+            app.router.add_get(pfad, karte)
+        for pfad in ("/api/mapedit/{x:.+}", "/api/mapvault/backup", "/api/map/request"):
+            app.router.add_post(pfad, karte)
+        app.router.add_get("/api/mapedit/edits", karte)
     runner = web.AppRunner(app)
     await runner.setup()
     await web.TCPSite(runner, "127.0.0.1", API_PORT).start()
@@ -1105,7 +1154,7 @@ async def main() -> None:
         }
     )
     await broker.start()
-    runners = [await api(ROBOTER[0])]
+    runners = [await api(list(ROBOTER), alt="--alt" in sys.argv)]
     sim = Sim()
     sim.client.connect("127.0.0.1", 1883)
     sim.client.loop_start()

@@ -11,6 +11,7 @@
  */
 import { MovaCardEditor } from "./editor";
 import { MovaCard } from "./mova-card";
+import { MovaMapEditor } from "./map-editor";
 import { MovaPanel } from "./mova-panel";
 import { MovaControl } from "./robot-control";
 import { MovaRunMap } from "./run-map";
@@ -19,6 +20,7 @@ import { VERSION } from "./version";
 const ELEMENTS: [string, CustomElementConstructor][] = [
   ["mova-control", MovaControl],
   ["mova-run-map", MovaRunMap],
+  ["mova-map-editor", MovaMapEditor],
   ["mova-card", MovaCard],
   ["mova-card-editor", MovaCardEditor],
   ["mova-panel", MovaPanel],

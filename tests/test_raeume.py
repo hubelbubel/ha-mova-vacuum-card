@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.typing import WebSocketGenerator
 
 from custom_components.mova_cockpit.const import CONF_URL, DOMAIN
 
-from .conftest import URL, VACUUM, roboter_anlegen
+from .conftest import URL, VACUUM, altes_addon, roboter_anlegen
 
 E30 = "vacuum.mova_e30_ultra"
 
@@ -59,7 +59,8 @@ def _karte(hass: HomeAssistant, objekt: str, raeume: dict[int, str]) -> None:
 async def zwei(
     hass: HomeAssistant, sauger: str, aioclient_mock: AiohttpClientMocker
 ) -> MockConfigEntry:
-    """Beide Roboter mit Karte, Eintrag mit echter Adresse."""
+    """Beide Roboter mit Karte am ursprünglichen Add-on, Eintrag mit echter Adresse."""
+    altes_addon(aioclient_mock)
     roboter_anlegen(hass, "2002", "MOVA E30 Ultra", "mova_e30_ultra")
     _karte(hass, "mova_e40_ultra", {1: "Wohnzimmer", 2: "Küche", 3: "Flur"})
     _karte(hass, "mova_e30_ultra", {1: "Wohnzimmer", 2: "Bad"})
@@ -150,6 +151,7 @@ async def test_ohne_add_on_und_ohne_karte(
     assert result["grund"] == "keine_verbindung"
 
     aioclient_mock.clear_requests()
+    altes_addon(aioclient_mock)
     aioclient_mock.get(f"{URL}/api/rooms", json={**ANTWORT, "map": False, "rooms": []})
     result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
     assert result["grund"] == "keine_karte"
@@ -242,6 +244,7 @@ async def test_ein_roboter_ohne_karte_zuordnen(
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    altes_addon(aioclient_mock)
     aioclient_mock.get(f"{URL}/api/rooms", json=ANTWORT)
     result = (await _ws(hass_ws_client, hass, type="mova_cockpit/raeume", sauger=VACUUM))["result"]
     assert result["verfuegbar"] is True

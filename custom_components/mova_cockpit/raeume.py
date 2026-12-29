@@ -1,6 +1,7 @@
 """Raumeinstellungen und Reihenfolge für die Seitenleiste, über die HTTP-API des Add-ons.
 
-Die API spricht bei mehreren Robotern nur für den ersten, sagt aber nicht, welcher das ist. Die
+Der Fork des Add-ons (ab 0.4.0) antwortet für jeden Roboter (`zuordnung.py`). Beim ursprünglichen
+Add-on spricht die API nur für den ersten, sagt aber nicht, welcher das ist. Dort gilt: Die
 Integration erkennt ihn an den Räumen: Die Räume aus GET /api/rooms (Nummer und Name) müssen in der
 Karte (`camera.<P>_map`, Attribut `rooms`) genau eines Roboters stehen. Mit nur einem Roboter ist
 es dieser. Nennt die API die Räume nur „Room 1“, „Room 2“ (an der Anlage so gesehen), entscheidet
@@ -16,13 +17,13 @@ import re
 from typing import Any
 
 from homeassistant.components import websocket_api
-from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant, callback
 import probatio as vol
 
 from .const import DOMAIN
-from .geraet import AddonAbgelehnt, AddonFehler, RaumDaten
-from .roboter import MovaConfigEntry, MovaDaten, Roboter
+from .geraet import AddonAbgelehnt, AddonApi, AddonFehler, RaumDaten
+from .roboter import MovaDaten, Roboter
+from .zuordnung import async_api_fuer, finden
 
 _LOGGER = logging.getLogger(__name__)
 _OHNE_NAMEN = re.compile(r"Room \d+")
@@ -101,18 +102,6 @@ async def api_roboter(hass: HomeAssistant, daten: MovaDaten, raum_daten: RaumDat
     return daten.api_did
 
 
-def _eintrag(hass: HomeAssistant, vacuum: str) -> tuple[MovaDaten, str] | None:
-    entries: list[MovaConfigEntry] = hass.config_entries.async_entries(DOMAIN)
-    for entry in entries:
-        if entry.state is not ConfigEntryState.LOADED:
-            continue
-        daten = entry.runtime_data
-        for did, r in daten.roboter.items():
-            if r.info.vacuum == vacuum:
-                return daten, did
-    return None
-
-
 def _antwort(raum_daten: RaumDaten) -> dict[str, Any]:
     return {"verfuegbar": True, **asdict(raum_daten)}
 
@@ -123,25 +112,33 @@ def _nicht(grund: str, **mehr: Any) -> dict[str, Any]:
 
 async def _laden(
     hass: HomeAssistant, vacuum: str
-) -> tuple[MovaDaten | None, RaumDaten | None, dict[str, Any] | None]:
+) -> tuple[AddonApi | None, RaumDaten | None, dict[str, Any] | None]:
     """Räume des Saugers; sonst eine Antwort mit Grund (nicht verfügbar)."""
-    gefunden = _eintrag(hass, vacuum)
+    gefunden = finden(hass, vacuum)
     if gefunden is None:
         return None, None, _nicht("unbekannt")
     daten, did = gefunden
+    api: AddonApi | None = daten.api
     try:
-        raum_daten = await daten.api.async_raeume()
+        neu, eigene = await async_api_fuer(hass, daten, did)
+        if neu:
+            api = eigene
+        if api is None:
+            return None, None, _nicht("unklar")
+        raum_daten = await api.async_raeume()
     except AddonFehler as err:
         _LOGGER.debug("Räume nicht lesbar: %s", err)
-        return daten, None, _nicht("keine_verbindung")
+        return None, None, _nicht("keine_verbindung")
     if not raum_daten.karte:
-        return daten, None, _nicht("keine_karte")
+        return None, None, _nicht("keine_karte")
+    if neu:
+        return api, mit_kartennamen(hass, daten.roboter[did], raum_daten), None
     fuer = await api_roboter(hass, daten, raum_daten)
     if fuer is None:
-        return daten, None, _nicht("unklar")
+        return None, None, _nicht("unklar")
     if fuer != did:
-        return daten, None, _nicht("anderer_roboter", roboter=daten.roboter[fuer].info.name)
-    return daten, mit_kartennamen(hass, daten.roboter[did], raum_daten), None
+        return None, None, _nicht("anderer_roboter", roboter=daten.roboter[fuer].info.name)
+    return api, mit_kartennamen(hass, daten.roboter[did], raum_daten), None
 
 
 @websocket_api.websocket_command(
@@ -162,13 +159,13 @@ async def _aendern(
     msg: dict[str, Any],
     aenderung: Any,
 ) -> None:
-    daten, raum_daten, nicht = await _laden(hass, msg["sauger"])
-    if nicht is not None or daten is None or raum_daten is None:
+    api, raum_daten, nicht = await _laden(hass, msg["sauger"])
+    if nicht is not None or api is None or raum_daten is None:
         grund = nicht["grund"] if nicht else "unbekannt"
         connection.send_error(msg["id"], grund, grund)
         return
     try:
-        await aenderung(daten.api)
+        await aenderung(api)
     except AddonAbgelehnt as err:
         _LOGGER.warning("Add-on hat die Änderung abgelehnt: %s", err)
         code = "raumweise_aus" if err.raumweise_aus else "abgelehnt"
@@ -178,11 +175,12 @@ async def _aendern(
         connection.send_error(msg["id"], "keine_verbindung", str(err))
         return
     try:
-        neu = await daten.api.async_raeume()
+        neu = await api.async_raeume()
     except AddonFehler:
         neu = raum_daten
-    if (roboter := daten.nach_sauger(msg["sauger"])) is not None:
-        neu = mit_kartennamen(hass, roboter, neu)
+    if (gefunden := finden(hass, msg["sauger"])) is not None:
+        daten, did = gefunden
+        neu = mit_kartennamen(hass, daten.roboter[did], neu)
     connection.send_result(msg["id"], _antwort(neu))
 
 

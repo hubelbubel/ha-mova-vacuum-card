@@ -13,6 +13,7 @@ from .const import ALT_DOMAIN, CONF_ZIELE, VERSION
 from .diagnose import async_diagnose, geraete_entitaeten
 from .raeume import api_roboter, karten_raeume
 from .roboter import MovaConfigEntry, Roboter
+from .zuordnung import zuordnen
 
 
 async def async_get_config_entry_diagnostics(
@@ -22,6 +23,13 @@ async def async_get_config_entry_diagnostics(
 
     async def raeume() -> dict[str, Any]:
         daten = entry.runtime_data
+        if (api := await daten.api.async_roboter()) is not None:
+            wer = zuordnen(hass, daten.roboter, api)
+            je: dict[str, Any] = {}
+            for kennung, r in daten.roboter.items():
+                if praefix := wer.get(kennung):
+                    je[r.info.name] = asdict(await daten.api.fuer(praefix).async_raeume())
+            return {"api_roboter": [asdict(a) for a in api], "je_roboter": je}
         raum_daten = await daten.api.async_raeume()
         did = await api_roboter(hass, daten, raum_daten)
         return {**asdict(raum_daten), "fuer": daten.roboter[did].info.name if did else None}
@@ -69,7 +77,11 @@ def _roboter(hass: HomeAssistant, r: Roboter) -> dict[str, Any]:
             "wechsel": archiv.wechsel,
             "raumnamen": archiv.raumnamen,
             "fahrwege": {
-                start: {"karte": w.get("karte"), "punkte": len(w["punkte"]) // 2}
+                start: {
+                    "karte": w.get("karte"),
+                    "punkte": len(w["punkte"]) // 2,
+                    "genau": "spur" in w,
+                }
                 for start, w in archiv.wege.items()
             },
             "laufender_weg": {

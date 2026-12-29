@@ -61,6 +61,12 @@ const hass = {
       const a = cfg.daten.archiv[msg.sauger];
       if (a) return a;
     }
+    if (msg.type.startsWith("mova_cockpit/karte_")) {
+      // Beantwortet screenshot.py mit der Attrappe aus karten_api.py.
+      const r = await (await fetch("/karte-ws", { method: "POST", body: JSON.stringify(msg) })).json();
+      if (r.code) throw r;
+      return r;
+    }
     if (msg.type === "recorder/statistics_during_period") {
       const alle = cfg.daten.statistik?.[msg.period] ?? {};
       return Object.fromEntries(msg.statistic_ids.filter((id) => alle[id]).map((id) => [id, alle[id]]));

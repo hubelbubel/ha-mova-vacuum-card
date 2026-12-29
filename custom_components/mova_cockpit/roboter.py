@@ -52,7 +52,11 @@ class MovaDaten:
     roboter: dict[str, Roboter] = field(default_factory=dict)
     """Nach `did`."""
     api_did: str | None = None
-    """Roboter, für den die Add-on-API spricht (erkannt in `raeume.py`)."""
+    """Roboter, für den die API des ursprünglichen Add-ons spricht (erkannt in `raeume.py`)."""
+    zuordnung: dict[str, str] | None = None
+    """`did` → Präfix für `?robot=`; None beim ursprünglichen Add-on (siehe `zuordnung.py`)."""
+    zuordnung_bis: float = 0.0
+    """Bis dahin (`monotonic`) gilt `zuordnung`, dann wird neu gefragt."""
 
     def nach_sauger(self, vacuum: str) -> Roboter | None:
         return next((r for r in self.roboter.values() if r.info.vacuum == vacuum), None)

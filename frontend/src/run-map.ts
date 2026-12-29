@@ -1,8 +1,8 @@
 /**
  * Karte einer vergangenen Reinigung mit ihrem Fahrweg (Statistik, „Letzte Reinigungen“).
  *
- * Den Weg hat die Integration während der Reinigung aus der Position des Roboters gesammelt
- * (`mova_cockpit/fahrweg` mit `start`). Gezeichnet wird er über das aktuelle Kartenbild; gehört er
+ * Der Weg kommt über `mova_cockpit/fahrweg` mit `start`: die genaue Spur des Roboters, wenn das Add-on sie
+ * herausgibt, sonst die während der Reinigung gesammelten Positionen. Gezeichnet wird er über das aktuelle Kartenbild; gehört er
  * zu einer anderen Karte (Etage), steht nur ein Hinweis da.
  */
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
@@ -18,7 +18,8 @@ import {
   apply,
   mergeTrack,
   parseColour,
-  trackPath,
+  trackD,
+  trackEnds,
   type CalibrationPoint,
   type Palette,
   type Track,
@@ -82,7 +83,7 @@ export class MovaRunMap extends LitElement {
     if (!hass) return nothing;
     const track = this._track;
     if (track === undefined) return html`<p class="note">${t(hass, "track_loading")}</p>`;
-    if (track === null || track.points.length < 4) return html`<p class="note">${t(hass, "track_none")}</p>`;
+    if (track === null || !trackEnds(track)) return html`<p class="note">${t(hass, "track_none")}</p>`;
     const cam = this._camera();
     if (!cam) return html`<p class="note">${t(hass, "no_map")}</p>`;
     if (track.map !== null && track.map !== cam.mapId) return html`<p class="note">${t(hass, "track_other_map")}</p>`;
@@ -93,18 +94,16 @@ export class MovaRunMap extends LitElement {
     const p = this._painter;
     if (!p.ready) return html`<p class="note">${t(hass, "track_loading")}</p>`;
     const scale = Math.max(p.width, p.height) / 360;
-    const pts = track.points;
-    const first = apply(cam.toImage, { x: pts[0], y: pts[1] });
-    const last = apply(cam.toImage, { x: pts[pts.length - 2], y: pts[pts.length - 1] });
+    const [first, last] = trackEnds(track)!.map((p) => apply(cam.toImage, p));
     return html`<div class="map" style="aspect-ratio: ${p.width} / ${p.height}">
         <canvas></canvas>
         <svg class="overlay" viewBox="0 0 ${p.width} ${p.height}" preserveAspectRatio="xMidYMid meet">
-          ${svg`<path class="track" d=${trackPath(pts, cam.toImage)} stroke-width=${1.4 * scale}></path>
+          ${svg`<path class="track" d=${trackD(track, cam.toImage)} stroke-width=${1.4 * scale}></path>
             <circle class="start" cx=${first.x} cy=${first.y} r=${4 * scale}></circle>
             <circle class="end" cx=${last.x} cy=${last.y} r=${4 * scale}></circle>`}
         </svg>
       </div>
-      <p class="note">${t(hass, "track_note")}</p>`;
+      <p class="note">${t(hass, track.parts ? "track_exact" : "track_note")}</p>`;
   }
 
   protected updated(): void {

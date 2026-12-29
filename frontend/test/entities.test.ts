@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { candidates, resolve } from "../src/entities";
+import { candidates, resolve, routeOptions } from "../src/entities";
 import type { Hass } from "../src/hass";
 
 const st = (id: string, state = "on") => ({ entity_id: id, state, attributes: {} });
@@ -37,5 +37,23 @@ describe("Entitäten finden", () => {
 
   it("schlägt zuerst Sauger mit Kartenkamera vor", () => {
     expect(candidates(hass(["vacuum.fremd", "vacuum.mova_e40_ultra", "camera.mova_e40_ultra_map"]))[0]).toBe("vacuum.mova_e40_ultra");
+  });
+});
+
+describe("Routen je Reinigungsart", () => {
+  const mit = (state: string, model = "mova.vacuum.r9504a") => {
+    const h = hass(["vacuum.x"], { "vacuum.x": { entity_id: "vacuum.x", device_id: "d" } });
+    h.devices = { d: { id: "d", model } };
+    h.states["select.r"] = { entity_id: "select.r", state, attributes: { options: ["quick", "standard", "intensive", "deep"] } };
+    return h;
+  };
+  it("zeigt Intensiv und Tief beim E40 nur in den Wischarten", () => {
+    expect(routeOptions(mit("standard"), "vacuum.x", "select.r", "sweeping_and_mopping")).toEqual(["quick", "standard"]);
+    expect(routeOptions(mit("standard"), "vacuum.x", "select.r", "mopping")).toHaveLength(4);
+    expect(routeOptions(mit("standard"), "vacuum.x", "select.r", "mopping_after_sweeping")).toHaveLength(4);
+  });
+  it("lässt die gesetzte Route stehen und beim V50 alle", () => {
+    expect(routeOptions(mit("deep"), "vacuum.x", "select.r", "sweeping")).toEqual(["quick", "standard", "deep"]);
+    expect(routeOptions(mit("standard", "mova.vacuum.r2582a"), "vacuum.x", "select.r", "sweeping")).toHaveLength(4);
   });
 });

@@ -1,9 +1,9 @@
-/** Adresse der Seitenleiste „MOVA Cockpit“: /mova-cockpit?sauger=vacuum.x&tab=steuerung|pflege|einstellungen|statistik */
+/** Adresse der Seitenleiste „MOVA Cockpit“: /mova-cockpit?sauger=vacuum.x&tab=steuerung|karte|pflege|einstellungen|statistik */
 
 export const PANEL_PATH = "/mova-cockpit";
 
-export type Tab = "steuerung" | "pflege" | "einstellungen" | "statistik";
-export const TAB_KEYS: readonly Tab[] = ["steuerung", "pflege", "einstellungen", "statistik"];
+export type Tab = "steuerung" | "karte" | "pflege" | "einstellungen" | "statistik";
+export const TAB_KEYS: readonly Tab[] = ["steuerung", "karte", "pflege", "einstellungen", "statistik"];
 
 /** Reiter aus der Adresse; alte Namen (bis 0.6) führen zum neuen Reiter. */
 export function tabFrom(value: string | null | undefined): Tab | undefined {

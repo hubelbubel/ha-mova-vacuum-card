@@ -16,6 +16,7 @@ import functools
 import http.server
 import json
 from pathlib import Path
+import re
 import shutil
 import sys
 import threading
@@ -23,6 +24,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "dev"))
+import karten_api  # noqa: E402
 import kartenbild as kb  # noqa: E402
 import langzeit  # noqa: E402
 import simulator as sim  # noqa: E402
@@ -143,37 +145,31 @@ def daten() -> dict[str, Any]:
             "filter_cleaning": [(jetzt - timedelta(days=tage[1])).isoformat()],
             "mop_pad": [(jetzt - timedelta(days=tage[1] + 3)).isoformat()],
         }
-    # Raumeinstellungen: Die API des Add-ons spricht für den ersten Roboter.
-    erster = sim.ROBOTER[0]
+    # Raumeinstellungen: Der Fork des Add-ons antwortet für jeden Roboter.
     stufe = {5: 1, 16: 2, 27: 3}
     raeume: dict[str, Any] = {
-        f"vacuum.{erster.p}": {
+        f"vacuum.{r.p}": {
             "verfuegbar": True,
             "karte": True,
             "raumweise": False,
-            "reihenfolge": erster.reihenfolge,
+            "reihenfolge": r.reihenfolge,
             "ausstehend": [],
             "raeume": [
                 {
                     "id": x.room_id,
                     "name": x.name,
-                    "reihenfolge": erster.reihenfolge.index(x.room_id) + 1,
-                    "saugkraft": erster.raum_werte[x.room_id][0],
-                    "wasser": stufe.get(erster.raum_werte[x.room_id][1]),
-                    "wasser_roh": erster.raum_werte[x.room_id][1],
-                    "durchgaenge": erster.raum_werte[x.room_id][2],
-                    "art": erster.raum_werte[x.room_id][3],
+                    "reihenfolge": r.reihenfolge.index(x.room_id) + 1,
+                    "saugkraft": r.raum_werte[x.room_id][0],
+                    "wasser": stufe.get(r.raum_werte[x.room_id][1]),
+                    "wasser_roh": r.raum_werte[x.room_id][1],
+                    "durchgaenge": r.raum_werte[x.room_id][2],
+                    "art": r.raum_werte[x.room_id][3],
                 }
-                for x in erster.wohnung.raeume
+                for x in r.wohnung.raeume
             ],
         }
+        for r in sim.ROBOTER
     }
-    for r in sim.ROBOTER[1:]:
-        raeume[f"vacuum.{r.p}"] = {
-            "verfuegbar": False,
-            "grund": "anderer_roboter",
-            "roboter": erster.name,
-        }
     statistik = langzeit.perioden_antworten(jetzt.timestamp())
     return {
         "states": states,
@@ -198,6 +194,23 @@ SHOTS: list[tuple[str, tuple[int, int], str, str, bool, str | None, list[str]]] 
     ("vorschau-handy-steuerung", HANDY, E40, "steuerung", False, None, []),
     ("vorschau-tablet-steuerung", TABLET, E40, "steuerung", False, None, []),
     ("vorschau-tablet-steuerung-quer", (1180, 820), E40, "steuerung", False, None, []),
+    ("vorschau-handy-karte", HANDY, E40, "karte", True, None, []),
+    (
+        "vorschau-handy-karte-bearbeiten",
+        HANDY,
+        E40,
+        "karte",
+        True,
+        None,
+        [
+            "[data-key='modus'] button:nth-child(2)",
+            ".panel .btn.gold",
+            "[data-kind='no_mop']",
+        ],
+    ),
+    ("vorschau-handy-karte-e30", HANDY, E30, "karte", False, None, []),
+    ("vorschau-tablet-karte", TABLET, E40, "karte", True, None, []),
+    ("vorschau-tablet-karte-quer", (1180, 820), E40, "karte", False, None, []),
     ("vorschau-handy-pflege", HANDY, E40, "pflege", False, None, []),
     ("vorschau-handy-pflege-2", HANDY, E40, "pflege", False, ".part[data-part='main_brush']", []),
     (
@@ -297,8 +310,41 @@ SHOTS: list[tuple[str, tuple[int, int], str, str, bool, str | None, list[str]]] 
 ]
 
 
+KARTEN = {f"vacuum.{r.p}": karten_api.KartenApi(r.wohnung, r.name) for r in sim.ROBOTER}
+
+
+def _adressen(name: str) -> dict[str, str]:
+    """LESEN oder AENDERN aus `karte.py`, ohne Home Assistant zu laden."""
+    text = (ROOT / "custom_components" / "mova_cockpit" / "karte.py").read_text()
+    block = text.split(f"{name} = {{", 1)[1].split("\n}", 1)[0]
+    return dict(re.findall(r'"(\w+)": "(/api/[^"]+)"', block))
+
+
+def karte_ws(msg: dict[str, Any]) -> dict[str, Any]:
+    """Wie `mova_cockpit/karte_lesen` und `karte_aendern`, beantwortet von der Attrappe."""
+    karte = KARTEN[msg["sauger"]]
+    if msg["type"].endswith("karte_lesen"):
+        frage = {"history": str(msg["verlauf"])} if "verlauf" in msg else {}
+        antwort = karte.lesen(_adressen("LESEN")[msg["was"]], frage)
+        if msg["was"] == "raeume":
+            antwort = 200, {"map": True, "customized_cleaning": False, "rooms": [], "order": []}
+    else:
+        antwort = karte.aendern(_adressen("AENDERN")[msg["was"]], msg["daten"])
+    status, daten = antwort or (404, {"ok": False, "error": "not found"})
+    return {"status": status, "daten": daten}
+
+
 class _Leise(http.server.SimpleHTTPRequestHandler):
     """Liefert den Hauptordner und unter /karte/<did>.png das Kartenbild des Simulators."""
+
+    def do_POST(self) -> None:
+        laenge = int(self.headers.get("Content-Length", 0))
+        antwort = json.dumps(karte_ws(json.loads(self.rfile.read(laenge)))).encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(antwort)))
+        self.end_headers()
+        self.wfile.write(antwort)
 
     def do_GET(self) -> None:
         if self.path.startswith("/karte/"):

@@ -357,3 +357,25 @@ def weg_anhaengen(punkte: list[int], punkt: tuple[int, int]) -> int:
         behalten.append(paare[-1])
     punkte[:] = [v for paar in behalten for v in paar]
     return 2
+
+
+def spur_ausduennen(teile: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Genaue Spur zum Aufheben: Punkte näher als `WEG_ABSTAND_MM` am letzten fallen weg.
+
+    Sind es danach mehr als `WEG_MAX_PUNKTE`, wächst der Abstand. Anfang und Ende bleiben.
+    """
+    abstand = WEG_ABSTAND_MM
+    while True:
+        out = [{**teil, "punkte": _mit_abstand(teil["punkte"], abstand)} for teil in teile]
+        if sum(len(t["punkte"]) for t in out) <= 2 * WEG_MAX_PUNKTE or abstand > 2000:
+            return out
+        abstand *= 2
+
+
+def _mit_abstand(punkte: list[int], abstand: int) -> list[int]:
+    out = punkte[:2]
+    for i in range(2, len(punkte), 2):
+        dx, dy = punkte[i] - out[-2], punkte[i + 1] - out[-1]
+        if dx * dx + dy * dy >= abstand * abstand or i == len(punkte) - 2:
+            out.extend(punkte[i : i + 2])
+    return out

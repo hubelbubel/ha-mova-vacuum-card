@@ -23,7 +23,7 @@ import {
   type Target,
   type Zone,
 } from "./actions";
-import { GROUPS, REQUIRED, resolve, type Group, type Key, type Robot } from "./entities";
+import { GROUPS, REQUIRED, resolve, routeOptions, type Group, type Key, type Robot } from "./entities";
 import { favoriteDialog, jobStyles, planDialog, saveDialog } from "./job-dialogs";
 import {
   DOMAIN,
@@ -51,7 +51,7 @@ import {
   mix,
   parseColour,
   trackFrom,
-  trackPath,
+  trackD,
   type Affine,
   type CalibrationPoint,
   type Palette,
@@ -138,6 +138,7 @@ export class MovaControl extends LitElement {
   @state() private _track?: Track;
   private _trackPose = "";
   private _trackBusy = false;
+  private _trackLoaded = 0;
   /** Ohne Integration MOVA Cockpit für diesen Sauger gibt es keinen Fahrweg. */
   private _trackMissing = false;
   private _trackPathKey = "";
@@ -173,6 +174,9 @@ export class MovaControl extends LitElement {
     const mapId = this._resolved(hass).ids.map;
     const pose = JSON.stringify(mapId ? hass.states[mapId]?.attributes.vacuum_position : null);
     if (pose === this._trackPose || this._trackBusy) return;
+    // Die genaue Spur kommt immer ganz: seltener holen, dazwischen reicht der Strich bis zum Roboter.
+    if (this._track?.parts && Date.now() - this._trackLoaded < 6000) return;
+    this._trackLoaded = Date.now();
     this._trackPose = pose;
     void this._loadTrack();
   }
@@ -200,11 +204,10 @@ export class MovaControl extends LitElement {
     const track = this._track;
     if (!track || !this._taskRunning()) return "";
     if (track.map !== null && track.map !== String(map.attrs.map_id ?? "")) return "";
-    const key = `${map.key}|${track.version}|${track.points.length}|${pose?.x},${pose?.y}`;
+    const key = `${map.key}|${track.version}|${track.points.length}|${track.parts ? this._trackLoaded : ""}|${pose?.x},${pose?.y}`;
     if (key !== this._trackPathKey) {
       this._trackPathKey = key;
-      const points = pose ? [...track.points, pose.x, pose.y] : track.points;
-      this._trackPathD = trackPath(points, map.toImage);
+      this._trackPathD = trackD(track, map.toImage, pose);
     }
     return this._trackPathD;
   }
@@ -876,12 +879,12 @@ export class MovaControl extends LitElement {
     hass: Hass,
     title: UiKey,
     key: Key,
-    opts: { extra?: { value: string; label: string; on: boolean }; onPick?: (v: string) => void } = {},
+    opts: { extra?: { value: string; label: string; on: boolean }; onPick?: (v: string) => void; options?: string[] } = {},
   ) {
     const id = this._id(key);
     const entity = id ? hass.states[id] : undefined;
     if (!entity) return nothing;
-    const options = (entity.attributes.options as string[] | undefined) ?? [];
+    const options = opts.options ?? (entity.attributes.options as string[] | undefined) ?? [];
     const locked = UNAVAILABLE.has(entity.state);
     const extraOn = opts.extra?.on ?? false;
     const pick = opts.onPick ?? ((v: string) => this._select(key, v));
@@ -966,7 +969,7 @@ export class MovaControl extends LitElement {
           })}
           ${sweepingOnly ? nothing : this._segmented(hass, "water", "mop_pad_humidity")}
           ${this._id("cleaning_route")
-            ? this._segmented(hass, "route", "cleaning_route")
+            ? this._segmented(hass, "route", "cleaning_route", { options: routeOptions(hass, this.vacuum, this._id("cleaning_route")!, mode?.state) })
             : sweepingOnly
             ? nothing
             : this._segmented(hass, "mopping_type", "mopping_type")}`}

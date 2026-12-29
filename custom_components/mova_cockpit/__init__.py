@@ -8,6 +8,7 @@ einer Datei, die die Integration selbst im Frontend lädt.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,7 @@ from .planer import Planer
 from .reparatur import async_alte_eintraege_melden
 from .roboter import MovaConfigEntry, MovaDaten, Roboter, alter_eintrag, roboter_finden
 from .seitenleiste import async_seitenleiste_anmelden
+from .spur import async_spur_sichern
 from .waechter import Waechter
 
 PLATFORMS: list[Platform] = [Platform.SENSOR]
@@ -75,6 +77,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MovaConfigEntry) -> bool
         archiv = Archiv(hass, info.did, planer, alt)
         await archiv.async_laden()
         daten.roboter[info.did] = Roboter(info, planer, waechter, archiv)
+        archiv.bei_lauf = _spur_sichern(hass, entry, info.did)
         entry.async_on_unload(planer.async_entladen)
         entry.async_on_unload(waechter.async_stop)
         entry.async_on_unload(archiv.async_stop)
@@ -83,6 +86,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: MovaConfigEntry) -> bool
     async_alte_eintraege_melden(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     return True
+
+
+def _spur_sichern(hass: HomeAssistant, entry: MovaConfigEntry, did: str) -> Callable[[float], None]:
+    """Holt nach einer Reinigung ihre genaue Spur, ohne das Archiv aufzuhalten."""
+
+    @callback
+    def holen(start: float) -> None:
+        entry.async_create_background_task(
+            hass, async_spur_sichern(hass, entry.runtime_data, did, start), f"{DOMAIN} Spur"
+        )
+
+    return holen
 
 
 def _roboter_beobachten(hass: HomeAssistant, entry: MovaConfigEntry) -> None:

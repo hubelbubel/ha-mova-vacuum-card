@@ -420,6 +420,48 @@
       ]
     },
     {
+      "name": "handy-seitenleiste-karte",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=karte",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true
+    },
+    {
+      "name": "handy-seitenleiste-karte-bearbeiten",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=karte",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true,
+      "click": [
+        "mova-panel [data-key='modus'] button:nth-child(2)",
+        "mova-panel mova-map-editor .panel .btn.gold",
+        "mova-panel [data-kind='no_mop']",
+        "mova-panel .savebar .btn.gold"
+      ],
+      "wait_ms": 3000
+    },
+    {
+      "name": "handy-seitenleiste-karte-e30",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e30_ultra&tab=karte",
+      "size": [
+        390,
+        844
+      ]
+    },
+    {
+      "name": "tablet-seitenleiste-karte",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=karte",
+      "size": [
+        820,
+        1180
+      ],
+      "dark": true
+    },
+    {
       "name": "handy-seitenleiste-raeume",
       "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=einstellungen",
       "size": [

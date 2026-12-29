@@ -6,14 +6,17 @@ Räume an, die die Karte während der Reinigung als erledigt gemeldet hat. Wird 
 zurückgesetzt, merkt sie sich das Datum. Die Seitenleiste liest alles über
 `mova_cockpit/archiv`.
 
-Das Add-on gibt den Fahrweg des Roboters nicht heraus, nur seine Position (`vacuum_position` der
-Kartenkamera, etwa alle 2 s neu). Während einer Reinigung sammelt das Archiv diese Positionen und
-hängt sie wie die Räume an den Lauf, der danach im Verlauf erscheint. Die Wege liegen in einem
-eigenen Speicher (`mova_cockpit.<did>.wege`, die letzten `MAX_WEGE`), damit das Archiv klein bleibt.
+Das ursprüngliche Add-on gibt den Fahrweg des Roboters nicht heraus, nur seine Position
+(`vacuum_position` der Kartenkamera, etwa alle 2 s neu). Während einer Reinigung sammelt
+das Archiv diese Positionen und hängt sie wie die Räume an den Lauf, der danach im Verlauf
+erscheint. Die Wege liegen in einem eigenen Speicher (`mova_cockpit.<did>.wege`, die letzten
+`MAX_WEGE`), damit das Archiv klein bleibt.
+Der Fork ab 0.4.0 kennt die genaue Spur: `spur.py` holt sie nach dem Lauf und legt sie dazu.
 """
 
 from __future__ import annotations
 
+from collections.abc import Callable
 import logging
 from typing import Any
 
@@ -25,6 +28,7 @@ from homeassistant.util import dt as dt_util
 
 from . import regeln
 from .const import ALT_DOMAIN, DOMAIN
+from .geraet import Fahrspur
 from .planer import Planer
 
 _LOGGER = logging.getLogger(__name__)
@@ -62,6 +66,8 @@ class Archiv:
         self._weg_seit = 0.0
         self._weg_warten = False
         """Nach einem übernommenen Lauf: erst wieder sammeln, wenn der Sauger nicht mehr fährt."""
+        self.bei_lauf: Callable[[float], None] | None = None
+        """Wird mit dem Start aufgerufen, wenn eine eben beendete Reinigung im Verlauf steht."""
         self._alt = alt
         self.laeufe: list[dict[str, Any]] = []
         self.wechsel: dict[str, list[str]] = {}
@@ -84,22 +90,40 @@ class Archiv:
 
     def fahrweg(self, start: float | None = None, ab: int = 0) -> dict[str, Any] | None:
         """Weg eines Laufs (`start`) oder der laufenden Reinigung, Punkte ab dem Punkt `ab`."""
+        spur = None
         if start is not None:
             weg = self.wege.get(_schluessel(start))
             if weg is None:
                 return None
+            spur = weg.get("spur")
             punkte, karte, aktiv, fassung = weg["punkte"], weg.get("karte"), False, 0
         else:
             punkte, karte, fassung = self.weg, self.weg_karte, self.weg_fassung
             aktiv = bool(punkte) and not self._weg_warten
         ab = max(0, ab)
-        return {
+        antwort = {
             "karte": karte,
             "punkte": punkte[2 * ab :],
             "anzahl": len(punkte) // 2,
             "fassung": fassung,
             "aktiv": aktiv,
         }
+        return {**antwort, "spur": spur} if spur else antwort
+
+    @callback
+    def spur_merken(self, start: float, spur: Fahrspur) -> None:
+        """Genaue Spur zu einem Lauf; sie ersetzt die gesammelten Punkte."""
+        self.wege[_schluessel(start)] = {
+            "karte": spur.karte,
+            "punkte": [],
+            "spur": regeln.spur_ausduennen(spur.teile),
+        }
+        self._wege_kuerzen()
+        self._wege_speichern()
+
+    def _wege_kuerzen(self) -> None:
+        for alt in sorted(self.wege, key=float)[:-MAX_WEGE]:
+            del self.wege[alt]
 
     async def async_laden(self) -> None:
         daten = await self._store.async_load()
@@ -246,8 +270,7 @@ class Archiv:
         """Den gesammelten Weg dem Lauf mit diesem Start geben und neu beginnen."""
         if len(self.weg) >= 4:
             self.wege[_schluessel(start)] = {"karte": self.weg_karte, "punkte": self.weg}
-            for alt in sorted(self.wege, key=float)[:-MAX_WEGE]:
-                del self.wege[alt]
+            self._wege_kuerzen()
         self.weg = []
         self.weg_fassung += 1
         sauger = self.hass.states.get(self.planer.vacuum)
@@ -269,6 +292,8 @@ class Archiv:
             self._warten = True
         if self.weg:
             self._weg_abgeben(neu[-1]["start"])
+            if self.bei_lauf is not None:
+                self.bei_lauf(neu[-1]["start"])
         self.laeufe.extend(neu)
         self.laeufe.sort(key=lambda lauf: lauf["start"])
         del self.laeufe[:-MAX_LAEUFE]

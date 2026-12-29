@@ -217,6 +217,12 @@ export const MAP_DARK = {
   floor: "#2d3238",
 };
 
+/** Ein Stück der genauen Spur (Fork des Add-ons ab 0.4.0): Zwischen den Stücken ist der Roboter anders gefahren. */
+export interface TrackPart {
+  art: "saugen" | "wischen" | "beides";
+  punkte: number[];
+}
+
 /** Antwort von `mova_cockpit/fahrweg`. */
 export interface TrackReply {
   karte: string | null;
@@ -225,6 +231,8 @@ export interface TrackReply {
   anzahl: number;
   fassung: number;
   aktiv: boolean;
+  /** Genaue Spur, immer ganz; fehlt beim ursprünglichen Add-on. */
+  spur?: TrackPart[];
 }
 
 /** Fahrweg, wie ihn die Oberfläche hält. */
@@ -233,6 +241,8 @@ export interface Track {
   version: number;
   map: string | null;
   active: boolean;
+  /** Genaue Spur; dann ist `points` leer. */
+  parts?: TrackPart[];
 }
 
 /** Ab welchem Punkt der laufende Weg nachgeladen wird (0: ganz). */
@@ -245,6 +255,7 @@ export function trackFrom(known: Track | undefined): number {
  * begonnen oder wurde ausgedünnt): dann ganz neu laden.
  */
 export function mergeTrack(known: Track | undefined, reply: TrackReply, from: number): Track | undefined {
+  if (reply.spur) return { points: [], version: reply.fassung, map: reply.karte, active: reply.aktiv, parts: reply.spur };
   const base = from > 0 && known ? known : undefined;
   if (from > 0 && (!base || base.version !== reply.fassung || reply.anzahl < from)) return undefined;
   const points = base ? [...base.points, ...reply.punkte] : [...reply.punkte];
@@ -261,4 +272,23 @@ export function trackPath(points: readonly number[], toImage: Affine): string {
     parts.push(`${i ? "L" : "M"}${p.x.toFixed(1)} ${p.y.toFixed(1)}`);
   }
   return parts.join(" ");
+}
+
+/** SVG-Pfad eines Fahrwegs, bei der genauen Spur mit Lücken; `pose` verlängert ihn bis zum Roboter. */
+export function trackD(track: Track, toImage: Affine, pose?: Point | null): string {
+  const lines = track.parts ? track.parts.map((p) => p.punkte) : [track.points];
+  return lines
+    .map((points, i) => trackPath(pose && i === lines.length - 1 ? [...points, pose.x, pose.y] : points, toImage))
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** Erster und letzter Punkt; undefined, wenn es keinen Weg gibt. */
+export function trackEnds(track: Track): [Point, Point] | undefined {
+  const flat = track.parts ? track.parts.filter((p) => p.punkte.length >= 4).flatMap((p) => p.punkte) : track.points;
+  if (flat.length < 4) return undefined;
+  return [
+    { x: flat[0], y: flat[1] },
+    { x: flat[flat.length - 2], y: flat[flat.length - 1] },
+  ];
 }

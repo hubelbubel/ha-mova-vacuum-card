@@ -28,6 +28,7 @@ export interface Hass {
   entities?: Record<string, HassEntityRegistryDisplayEntry>;
   devices?: Record<string, HassDevice>;
   language?: string;
+  user?: { is_admin?: boolean };
   locale?: { language: string };
   themes?: { darkMode?: boolean };
   /** Seitenleiste immer ausgeblendet: Das Panel zeigt dann selbst den Menüknopf. */
