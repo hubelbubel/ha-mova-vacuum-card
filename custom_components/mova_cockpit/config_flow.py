@@ -1,4 +1,4 @@
-"""Einrichtung: ein Eintrag für das Add-on MOVA Local, Adresse der Add-on-API prüfen.
+"""Einrichtung: ein Eintrag für das Add-on MOVA Hub, Adresse der Add-on-API prüfen.
 
 Die Roboter erkennt die Integration selbst (Geräte `mova_local_<did>` aus MQTT). Das Formular nennt
 die gefundenen; ohne Roboter wird nichts angelegt. Ist der Vorgänger „MOVA“ noch eingerichtet, folgt
@@ -42,7 +42,7 @@ from .geraet import DEMO, AddonApi, AddonFehler
 from .reparatur import async_vorgaenger_ersetzen, vorgaenger_da, vorgaenger_optionen
 from .roboter import roboter_finden
 
-TITLE = "MOVA Local"
+TITLE = "MOVA Hub"
 ADDON_URL = "https://github.com/hubelbubel/ha-mova-local"
 
 
@@ -60,7 +60,7 @@ class MovaConfigFlow(ConfigFlow, domain=DOMAIN):
     """Ein Eintrag für das Add-on, die Roboter darunter erkennt die Integration."""
 
     VERSION = 1
-    MINOR_VERSION = 2
+    MINOR_VERSION = 3
     """2: Ereignis „pause“ (async_migrate_entry)."""
 
     def __init__(self) -> None:

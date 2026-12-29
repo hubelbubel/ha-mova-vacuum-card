@@ -57,11 +57,14 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
 
 
 async def async_migrate_entry(hass: HomeAssistant, entry: MovaConfigEntry) -> bool:
-    """1.2: Ereignis „ungeplante Pause“ in die gespeicherte Auswahl aufnehmen."""
+    """1.2: Ereignis „ungeplante Pause“ in die Auswahl. 1.3: Name des Add-ons, wenn unverändert."""
     if entry.version == 1 and entry.minor_version < 2:
         hass.config_entries.async_update_entry(
             entry, options=regeln.mit_pause(entry.options, CONF_EREIGNISSE), minor_version=2
         )
+    if entry.version == 1 and entry.minor_version < 3:
+        titel = "MOVA Hub" if entry.title == "MOVA Local" else entry.title
+        hass.config_entries.async_update_entry(entry, title=titel, minor_version=3)
     return True
 
 

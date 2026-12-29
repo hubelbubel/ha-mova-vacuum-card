@@ -844,8 +844,8 @@ export class MovaMapEditor extends LitElement {
       altes_addon: [
         this._l("Dafür braucht es das neue Add-on", "This needs the new add-on"),
         this._l(
-          "Karte bearbeiten und die genaue Fahrspur gibt es mit „MOVA Local (Fork)“ ab Version 0.4.0. Alles andere im Cockpit läuft auch mit dem bisherigen Add-on.",
-          "Editing the map and the exact path need “MOVA Local (Fork)” 0.4.0 or later. Everything else works with the add-on you have.",
+          "Karte bearbeiten und die genaue Fahrspur gibt es mit „MOVA Hub“ ab Version 0.4.0. Alles andere im Cockpit läuft auch mit dem bisherigen Add-on.",
+          "Editing the map and the exact path need “MOVA Hub” 0.4.0 or later. Everything else works with the add-on you have.",
         ),
       ],
       unklar: [
@@ -859,7 +859,7 @@ export class MovaMapEditor extends LitElement {
         this._l("Roboter nicht eingerichtet", "Robot not set up"),
         this._l("Die Integration MOVA Cockpit kennt diesen Roboter noch nicht.", "The MOVA Cockpit integration does not know this robot yet."),
       ],
-      keine_verbindung: [this._l("Keine Verbindung", "No connection"), this._l("Das Add-on MOVA Local antwortet nicht.", "The MOVA Local add-on does not answer.")],
+      keine_verbindung: [this._l("Keine Verbindung", "No connection"), this._l("Das Add-on MOVA Hub antwortet nicht.", "The MOVA Hub add-on does not answer.")],
       keine_karte: [
         this._l("Noch keine Karte", "No map yet"),
         this._l(

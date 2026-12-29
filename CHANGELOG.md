@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.2 – 29.12.2026
+
+- Das Add-on „MOVA Local (Fork)“ heißt ab Version 0.4.2 „MOVA Hub“. Texte und Anleitung nennen den neuen Namen, der Eintrag unter „Geräte & Dienste“ wird umbenannt, wenn er noch „MOVA Local“ heißt.
+- An Entitäten, Einstellungen, Favoriten und Archiv ändert sich nichts. Das ursprüngliche Add-on MOVA Local läuft weiter wie bisher.
+
 ## 1.5.1 – 29.12.2026
 
 - Behoben: Räume ohne eigenen Namen heißen jetzt auch in der Steuerung, in den Einstellungen und in der Statistik deutsch, zum Beispiel „Wohnzimmer“ statt „Living Room“.

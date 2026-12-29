@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Home-Assistant-Integration „MOVA Cockpit“ (Domain `mova_cockpit`, per HACS installierbar) für MOVA-Roboter am Add-on MOVA Local: Seitenleiste als App (Steuerung, Karte, Pflege, Einstellungen, Statistik) und Dashboard-Karte (voll/kompakt). Bis 0.6 hieß sie „MOVA Vacuum Card“ (`mova_vacuum_card`), von 0.7 bis 0.9 „MOVA“ (`mova`). Entstanden aus der Vorlage `hubelbubel/ha-integration-vorlage`. Beschreibung für Nutzer: `README.md`, Plan und Phasen: `PLAN.md`.
+Home-Assistant-Integration „MOVA Cockpit“ (Domain `mova_cockpit`, per HACS installierbar) für MOVA-Roboter am Add-on MOVA Hub (bis 0.4.1 „MOVA Local (Fork)“, Kürzel weiter `mova_local`): Seitenleiste als App (Steuerung, Karte, Pflege, Einstellungen, Statistik) und Dashboard-Karte (voll/kompakt). Bis 0.6 hieß sie „MOVA Vacuum Card“ (`mova_vacuum_card`), von 0.7 bis 0.9 „MOVA“ (`mova`). Entstanden aus der Vorlage `hubelbubel/ha-integration-vorlage`. Beschreibung für Nutzer: `README.md`, Plan und Phasen: `PLAN.md`.
 
 ## Aufbau
 

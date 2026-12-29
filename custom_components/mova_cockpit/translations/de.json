@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "MOVA Local verbinden",
-        "description": "Ein Eintrag für das Add-on [MOVA Local (Fork)]({addon_url}) oder das ursprüngliche von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
+        "title": "MOVA Hub verbinden",
+        "description": "Ein Eintrag für das Add-on [MOVA Hub]({addon_url}) oder das ursprüngliche von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
         "data": {
           "url": "Adresse der Add-on-API"
         },
@@ -34,7 +34,7 @@
     },
     "error": {
       "cannot_connect": "Das Add-on antwortet unter dieser Adresse nicht.",
-      "no_robots": "Kein Roboter von MOVA Local gefunden. Läuft das Add-on, und ist MQTT eingerichtet?"
+      "no_robots": "Kein Roboter von MOVA Hub gefunden. Läuft das Add-on, und ist MQTT eingerichtet?"
     },
     "abort": {
       "single_instance_allowed": "MOVA Cockpit ist schon eingerichtet; alle Roboter des Add-ons gehören zu diesem Eintrag.",
@@ -69,7 +69,7 @@
   },
   "exceptions": {
     "sauger_unbekannt": {
-      "message": "{sauger} ist kein Roboter von MOVA Local."
+      "message": "{sauger} ist kein Roboter von MOVA Hub."
     },
     "sauger_beschaeftigt": {
       "message": "Der Roboter ist gerade beschäftigt ({state})."

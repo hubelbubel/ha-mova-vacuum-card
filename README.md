@@ -1,16 +1,16 @@
 # MOVA Cockpit
 
-Integration für MOVA-Saugroboter, die über das Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – die Seitenleiste „MOVA Cockpit“ als App (Steuerung, Karte, Pflege, Einstellungen, Statistik) und eine Dashboard-Karte in zwei Größen.
+Integration für MOVA-Saugroboter, die über das Add-on [MOVA Hub](https://github.com/hubelbubel/ha-mova-local) (Fork von MOVA Local) lokal in Home Assistant laufen. Ziel: alles Wichtige der MOVA-App in Home Assistant – die Seitenleiste „MOVA Cockpit“ als App (Steuerung, Karte, Pflege, Einstellungen, Statistik) und eine Dashboard-Karte in zwei Größen.
 
 > [!TIP]
 > **Ohne MOVA Local gäbe es diese Integration nicht.** Die ganze Arbeit, die MOVA-Roboter ohne Cloud und ohne App mit Home Assistant sprechen zu lassen – Protokoll, Entitäten, Kartenbild, Befehle für Räume, Zonen und Station –, steckt im Add-on [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha) von [JustAnotherPU](https://github.com/JustAnotherPU). Diese Integration ist nur die Oberfläche darauf. Wenn sie dir gefällt, lass dort einen ⭐ da.
 
 > [!WARNING]
-> **Nutzung auf eigene Gefahr.** Privates, inoffizielles Projekt, nicht verbunden mit MOVA, Dreame oder dem Add-on MOVA Local. Für Probleme, Fehlfunktionen oder Schäden an Geräten, Anlagen, Gebäuden oder anderen Dingen, die durch die Nutzung entstehen, wird keine Haftung und keine Verantwortung übernommen. Es gilt die MIT-Lizenz ohne jede Gewährleistung (siehe `LICENSE`).
+> **Nutzung auf eigene Gefahr.** Privates, inoffizielles Projekt, nicht verbunden mit MOVA, Dreame oder den Add-ons MOVA Hub und MOVA Local. Für Probleme, Fehlfunktionen oder Schäden an Geräten, Anlagen, Gebäuden oder anderen Dingen, die durch die Nutzung entstehen, wird keine Haftung und keine Verantwortung übernommen. Es gilt die MIT-Lizenz ohne jede Gewährleistung (siehe `LICENSE`).
 
 ## Was es ist
 
-Ein Eintrag für das Add-on MOVA Local. Die Roboter erkennt die Integration selbst über MQTT, auch solche, die später dazukommen. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on. Die Integration
+Ein Eintrag für das Add-on MOVA Hub. Die Roboter erkennt die Integration selbst über MQTT, auch solche, die später dazukommen. Sie legt keine Sauger-Entitäten an; die kommen vom Add-on. Die Integration
 
 - bringt die Seitenleiste „MOVA Cockpit“ mit (für alle Benutzer),
 - lädt die Dashboard-Karte automatisch im Frontend (keine Ressource von Hand eintragen),
@@ -54,11 +54,11 @@ Roboter und Stationen sind gezeichnete, plastische Bilder nach dem Vorbild des M
 | Was | Wert |
 |---|---|
 | Home Assistant | ab 2026.10, mit MQTT |
-| Add-on | [MOVA Local (Fork)](https://github.com/hubelbubel/ha-mova-local) ab 0.4.0 oder das ursprüngliche [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha), jeweils mit `discovery_set: all`. Was nur mit dem Fork geht, steht in der Tabelle darunter. |
+| Add-on | [MOVA Hub](https://github.com/hubelbubel/ha-mova-local) ab 0.4.0 oder das ursprüngliche [MOVA Local](https://github.com/JustAnotherPU/mova-local-ha), jeweils mit `discovery_set: all`. Was nur mit MOVA Hub geht, steht in der Tabelle darunter. |
 | Mehrere Roboter | ab MOVA Local 0.3.13 in **einem** Add-on über `extra_robots`, jeder mit eigenem `device_name` (z. B. „MOVA E40 Ultra“, „MOVA E30 Ultra“) |
 | Getestet | nur im Sandkasten mit simulierten Robotern (E40 Ultra, E30 Ultra) |
 
-| Funktion | Fork ab 0.4.0 | Ursprüngliches Add-on |
+| Funktion | MOVA Hub ab 0.4.0 | Ursprüngliches Add-on |
 |---|---|---|
 | Steuerung, Pflege, Einstellungen, Statistik, Favoriten, Planen | ja | ja |
 | Karteneditor (Reiter „Karte“) | ja, für jeden Roboter | nein, der Reiter zeigt einen Hinweis |
@@ -114,8 +114,8 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 | Reiter | Inhalt |
 |---|---|
 | Steuerung | Status, Karte der Wohnung mit dem Fahrweg der laufenden Reinigung, Räume, Zonen, Punkt, Reinigungsart, CleanGenius mit Ablauf, Saugkraft, Wasser, Route, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
-| Karte | Karteneditor (siehe unten): ansehen mit Fahrspur, bearbeiten, Räume. Braucht den Fork des Add-ons. |
-| Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen, Absaugen und Waschbrett reinigen (Stationsreinigung, wenn MOVA Local den Knopf „Base Station Cleaning“ anbietet); dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
+| Karte | Karteneditor (siehe unten): ansehen mit Fahrspur, bearbeiten, Räume. Braucht das Add-on MOVA Hub. |
+| Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen, Absaugen und Waschbrett reinigen (Stationsreinigung, wenn MOVA Hub den Knopf „Base Station Cleaning“ anbietet); dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
 | Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius mit Ablauf, Route bzw. Wischart), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
 | Statistik | Summen und Durchschnitt, Verlauf nach Wochen oder Monaten mit Vergleich der Roboter, Räume mit „zuletzt gereinigt“, Wochentag × Uhrzeit, die letzten 20 Reinigungen und der Stand des Archivs (siehe unten). |
 
@@ -129,7 +129,7 @@ Die Zeichnungen sind eigene Skizzen, keine Bilder des Herstellers; sie zeigen di
 
 ### Karteneditor
 
-Braucht das Add-on MOVA Local (Fork) ab 0.4.0. Jeder Roboter hat seine eigene Karte. Ansehen dürfen alle Benutzer, ändern nur Administratoren von Home Assistant.
+Braucht das Add-on MOVA Hub ab 0.4.0. Jeder Roboter hat seine eigene Karte. Ansehen dürfen alle Benutzer, ändern nur Administratoren von Home Assistant.
 
 | Ansicht | Inhalt |
 |---|---|
@@ -205,7 +205,7 @@ Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on 
 
 ### Fahrweg
 
-Mit dem Fork ab 0.4.0 zeigt die Integration die Spur, die der Roboter selbst aufzeichnet: in der Steuerung während der Reinigung, in der Statistik je Lauf und im Reiter „Karte“ mit Farben für Saugen, Wischen und beides. Nach jeder Reinigung merkt sie sich die Spur im Archiv.
+Mit MOVA Hub ab 0.4.0 zeigt die Integration die Spur, die der Roboter selbst aufzeichnet: in der Steuerung während der Reinigung, in der Statistik je Lauf und im Reiter „Karte“ mit Farben für Saugen, Wischen und beides. Nach jeder Reinigung merkt sie sich die Spur im Archiv.
 
 Fehlt die genaue Spur oder läuft das ursprüngliche Add-on, gilt der gesammelte Weg: Dieses Add-on gibt nur seine Position heraus (`vacuum_position` der Kartenkamera, etwa alle 2 Sekunden neu). Die Integration sammelt diese Positionen, solange der Sauger reinigt, pausiert, zurückfährt oder einen Fehler meldet, und gibt den Weg dem Lauf, der danach im Verlauf des Add-ons erscheint. Steuerung und Karte zeigen ihn während der Reinigung als goldene Linie bis zum Roboter, die Statistik je gespeicherter Reinigung.
 
@@ -255,8 +255,8 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Planen: einmaliger Lauf zu Datum und Uhrzeit, Liste der geplanten Läufe | vorhanden |
 | Benachrichtigungen (Integration → Konfigurieren) | vorhanden |
 | Seitenleiste mit Steuerung, Pflege, Einstellungen, Statistik | vorhanden |
-| Raumeinstellungen (Art, Saugkraft, Wasser, Durchgänge) und Reihenfolge, mit dem Fork für alle Roboter | vorhanden |
-| Karteneditor in der Seitenleiste, mit dem Fork | vorhanden, an echten Robotern noch nicht geprüft |
+| Raumeinstellungen (Art, Saugkraft, Wasser, Durchgänge) und Reihenfolge, mit MOVA Hub für alle Roboter | vorhanden |
+| Karteneditor in der Seitenleiste, mit MOVA Hub | vorhanden, an echten Robotern noch nicht geprüft |
 | Statistik nach Wochen, Räumen und Uhrzeit, Vergleich der Roboter | vorhanden |
 
 Der vollständige Plan steht in `PLAN.md`.
@@ -345,7 +345,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 
 - Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
 - Bei eingeschaltetem CleanGenius sind Modus, Saugkraft, Wasser und Route gesperrt (Vorgabe des Add-ons). Dann stellt die Steuerung den Ablauf ein: „Saugen & Wischen“ oder „Erst saugen, dann wischen“.
-- Gründliches Wischen (Route „Intensiv“ und „Gründlich“, in der MOVA-App nur bei „Wischen“ und „Erst saugen, dann wischen“) bietet das ursprüngliche MOVA Local bis 0.3.20 nur beim V50 Ultra an, der Fork ab 0.4.0 auch beim E40 Ultra und E30 Ultra. Die Steuerung zeigt sie nur in diesen beiden Reinigungsarten. CleanGenius „Gründlich“ ist etwas anderes: Dabei wählt der Roboter Saugkraft und Wasser selbst.
+- Gründliches Wischen (Route „Intensiv“ und „Gründlich“, in der MOVA-App nur bei „Wischen“ und „Erst saugen, dann wischen“) bietet das ursprüngliche MOVA Local bis 0.3.20 nur beim V50 Ultra an, MOVA Hub ab 0.4.0 auch beim E40 Ultra und E30 Ultra. Die Steuerung zeigt sie nur in diesen beiden Reinigungsarten. CleanGenius „Gründlich“ ist etwas anderes: Dabei wählt der Roboter Saugkraft und Wasser selbst.
 - Die Karte in Steuerung und Dashboard zeigt nur Räume, Wände und Boden; Sperrzonen und Möbel stehen im Reiter „Karte“. Den Fahrweg zeichnet die Oberfläche darüber (siehe „Fahrweg“).
 
 ## Fehlersuche
@@ -353,15 +353,15 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 | Meldung | Ursache |
 |---|---|
 | „Das Add-on antwortet unter dieser Adresse nicht.“ | Add-on läuft nicht, falscher Port (`web_port`), oder die Adresse ist aus Sicht von Home Assistant nicht erreichbar. |
-| „Kein Roboter von MOVA Local gefunden.“ | MQTT ist nicht eingerichtet, oder das Add-on hat die Roboter noch nicht gemeldet. |
+| „Kein Roboter von MOVA Hub gefunden.“ | MQTT ist nicht eingerichtet, oder das Add-on hat die Roboter noch nicht gemeldet. |
 | Seitenleiste: kein Roboter | Die Roboter sind beim Start von Home Assistant noch nicht da; sie erscheinen von selbst, sobald das Add-on sie meldet. |
 | Karte: „Entität … nicht gefunden“ | Falscher Sauger in der Kartenkonfiguration. |
 | Karte: „Wichtige Entitäten fehlen“ | Add-on läuft mit `discovery_set: extras` statt `all`. |
 | Karte: „Noch keine Karte“ | Der Roboter hat seine gespeicherte Karte noch nicht hochgeladen. |
-| Räume: „Das Add-on MOVA Local antwortet nicht.“ | Adresse der Add-on-API falsch oder Add-on aus. Ändern über „Neu konfigurieren“ am Eintrag. |
+| Räume: „Das Add-on MOVA Hub antwortet nicht.“ | Adresse der Add-on-API falsch oder Add-on aus. Ändern über „Neu konfigurieren“ am Eintrag. |
 | Räume: „Unklar, für welchen Roboter …“ | Die Räume der API passen zu keiner oder zu mehreren Karten, etwa bei zwei Robotern mit gleicher Wohnung und gleicher Firmware. Diagnose herunterladen: Sie enthält `raeume` (aus der API) und je Roboter `karten_raeume`. |
 | Räume: „„Raumweise Einstellungen“ ist am Roboter aus.“ | Schalter oben in „Räume“ einschalten; der Roboter nimmt Werte je Raum nur dann an. |
-| Karte: „Dafür braucht es das neue Add-on“ | Es läuft das ursprüngliche MOVA Local oder der Fork vor 0.4.0. |
+| Karte: „Dafür braucht es das neue Add-on“ | Es läuft das ursprüngliche MOVA Local oder MOVA Hub vor 0.4.0. |
 | Räume: „Der Roboter hat die Änderung abgelehnt: …“ | Der Roboter oder das Add-on hat den Befehl zurückgewiesen; dahinter steht die Antwort des Add-ons (englisch). Später noch einmal versuchen; bleibt es so, Diagnose schicken. |
 
 Die Diagnose-Datei (Einstellungen → Geräte & Dienste → MOVA Cockpit → ⋮ → Diagnose herunterladen) reicht für eine Fehlersuche ohne weitere Angaben:
@@ -399,4 +399,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Local (Fork) ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.5.2: Das Add-on heißt jetzt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

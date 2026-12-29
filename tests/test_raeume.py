@@ -65,7 +65,7 @@ async def zwei(
     _karte(hass, "mova_e40_ultra", {1: "Wohnzimmer", 2: "Küche", 3: "Flur"})
     _karte(hass, "mova_e30_ultra", {1: "Wohnzimmer", 2: "Bad"})
     await hass.config.async_update(language="de")
-    entry = MockConfigEntry(domain=DOMAIN, title="MOVA Local", data={CONF_URL: URL})
+    entry = MockConfigEntry(domain=DOMAIN, title="MOVA Hub", data={CONF_URL: URL})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -240,7 +240,7 @@ async def test_ein_roboter_ohne_karte_zuordnen(
     hass_ws_client: WebSocketGenerator,
 ) -> None:
     """Mit nur einem Roboter spricht die API für ihn, auch ohne Kartenentität."""
-    entry = MockConfigEntry(domain=DOMAIN, title="MOVA Local", data={CONF_URL: URL})
+    entry = MockConfigEntry(domain=DOMAIN, title="MOVA Hub", data={CONF_URL: URL})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

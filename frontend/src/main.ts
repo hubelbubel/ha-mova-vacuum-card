@@ -49,7 +49,7 @@ if (!w.__mova) {
   w.customCards.push({
     type: "mova-card",
     name: "MOVA Cockpit",
-    description: "Steuerung, Karte, Favoriten und Planen für MOVA-Roboter (voll oder kompakt) – auf Basis des Add-ons MOVA Local von JustAnotherPU",
+    description: "Steuerung, Karte, Favoriten und Planen für MOVA-Roboter (voll oder kompakt) – auf Basis des Add-ons MOVA Hub (Fork von MOVA Local, JustAnotherPU)",
     preview: false,
     documentationURL: "https://github.com/hubelbubel/ha-mova-vacuum-card",
   } as { type: string });

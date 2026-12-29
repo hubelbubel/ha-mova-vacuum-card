@@ -41,7 +41,7 @@ async def zwei(
     hass: HomeAssistant, sauger: str, aioclient_mock: AiohttpClientMocker
 ) -> MockConfigEntry:
     roboter_anlegen(hass, "2002", "MOVA E30 Ultra", "mova_e30_ultra")
-    entry = MockConfigEntry(domain=DOMAIN, title="MOVA Local", data={CONF_URL: URL})
+    entry = MockConfigEntry(domain=DOMAIN, title="MOVA Hub", data={CONF_URL: URL})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()

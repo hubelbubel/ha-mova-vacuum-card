@@ -63,7 +63,7 @@ def altes_addon(aioclient_mock: AiohttpClientMocker) -> None:
 
 @pytest.fixture
 def entry() -> MockConfigEntry:
-    return MockConfigEntry(domain=DOMAIN, title="MOVA Local", data={CONF_URL: "demo"})
+    return MockConfigEntry(domain=DOMAIN, title="MOVA Hub", data={CONF_URL: "demo"})
 
 
 @pytest.fixture

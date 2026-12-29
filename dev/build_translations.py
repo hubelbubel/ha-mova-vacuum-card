@@ -28,12 +28,12 @@ FIELDS: dict[str, dict[str, T]] = {
 CONFIG: dict[str, Any] = {
     "step": {
         "user": {
-            "title": ("MOVA Local verbinden", "Connect MOVA Local"),
+            "title": ("MOVA Hub verbinden", "Connect MOVA Hub"),
             "description": (
-                "Ein Eintrag für das Add-on [MOVA Local (Fork)]({addon_url}) oder das ursprüngliche von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\n"
+                "Ein Eintrag für das Add-on [MOVA Hub]({addon_url}) oder das ursprüngliche von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\n"
                 "Gefunden: **{roboter}**\n\n"
                 "Danach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
-                "One entry for the [MOVA Local (fork)]({addon_url}) add-on or the original by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\n"
+                "One entry for the [MOVA Hub]({addon_url}) add-on or the original by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\n"
                 "Found: **{roboter}**\n\n"
                 "Afterwards there is the “MOVA Cockpit” sidebar; add the card to a dashboard yourself.",
             ),
@@ -58,8 +58,8 @@ CONFIG: dict[str, Any] = {
             "The add-on does not answer at this address.",
         ),
         "no_robots": (
-            "Kein Roboter von MOVA Local gefunden. Läuft das Add-on, und ist MQTT eingerichtet?",
-            "No MOVA Local robot found. Is the add-on running, and is MQTT set up?",
+            "Kein Roboter von MOVA Hub gefunden. Läuft das Add-on, und ist MQTT eingerichtet?",
+            "No MOVA Hub robot found. Is the add-on running, and is MQTT set up?",
         ),
     },
     "abort": {
@@ -309,8 +309,8 @@ SERVICES: dict[str, tuple[T, T, dict[str, tuple[T, T]]]] = {
 }
 EXCEPTIONS: dict[str, T] = {
     "sauger_unbekannt": (
-        "{sauger} ist kein Roboter von MOVA Local.",
-        "{sauger} is not a MOVA Local robot.",
+        "{sauger} ist kein Roboter von MOVA Hub.",
+        "{sauger} is not a MOVA Hub robot.",
     ),
     "sauger_beschaeftigt": (
         "Der Roboter ist gerade beschäftigt ({state}).",

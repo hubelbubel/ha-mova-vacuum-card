@@ -8,9 +8,11 @@ from homeassistant.config_entries import SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import issue_registry as ir
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
+from custom_components.mova_cockpit import async_migrate_entry
 from custom_components.mova_cockpit.const import CONF_EREIGNISSE, CONF_URL, CONF_ZIELE, DOMAIN
 
 from .conftest import DID, URL, roboter_anlegen
@@ -28,7 +30,7 @@ async def test_einrichten_mit_fehler_und_erneutem_versuch(
     assert result["errors"] == {CONF_URL: "cannot_connect"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_URL: " demo "})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "MOVA Local"
+    assert result["title"] == "MOVA Hub"
     assert result["data"] == {CONF_URL: "demo"}
 
 
@@ -101,3 +103,14 @@ async def test_adresse_aendern(
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "reconfigure_successful"
     assert loaded.data[CONF_URL] == URL
+
+
+@pytest.mark.parametrize(("vorher", "nachher"), [("MOVA Local", "MOVA Hub"), ("Sauger", "Sauger")])
+async def test_eintrag_heisst_nach_dem_update_mova_hub(
+    hass: HomeAssistant, vorher: str, nachher: str
+) -> None:
+    """Nur der unveränderte Name wechselt; einen eigenen Namen des Nutzers lässt der Umstieg stehen."""
+    entry = MockConfigEntry(domain=DOMAIN, title=vorher, data={CONF_URL: "demo"}, minor_version=2)
+    entry.add_to_hass(hass)
+    assert await async_migrate_entry(hass, entry)
+    assert (entry.title, entry.minor_version) == (nachher, 3)
