@@ -347,7 +347,8 @@ export class MovaMapEditor extends LitElement {
 
   /** Das Bedienfeld liegt neben der Karte, nicht darauf (wie in den Stilen). */
   private get _beside(): boolean {
-    return this._size()[0] >= 760;
+    const [w, h] = this._size();
+    return w >= 760 && w >= h;
   }
 
   private _fit(): void {
@@ -357,7 +358,7 @@ export class MovaMapEditor extends LitElement {
     }
     const [w, h] = this._size();
     const turn = this._m!.rotation && this._m!.rotation in TURN ? this._m!.rotation : 0;
-    this._view = fit(this._draw.box, w, h, this._beside ? [70, 390, 24, 24] : [64, 16, Math.min(230, h * 0.4), 16], turn);
+    this._view = fit(this._draw.box, w, h, this._beside ? [70, 390, 24, 70] : [64, 16, Math.min(230, h * 0.4), 16], turn);
     this._least = this._view.k * 0.5;
     this._touched = false;
   }
@@ -1304,7 +1305,7 @@ export class MovaMapEditor extends LitElement {
       background: var(--ds-surface);
       border: 1px solid var(--ds-line);
       box-sizing: border-box;
-      container-type: inline-size;
+      container-type: size;
       --wall: #8f897c;
       --floor: #302e2a;
       --c0: #43525f;
@@ -1410,6 +1411,8 @@ export class MovaMapEditor extends LitElement {
     .choice button { flex: 1 1 auto; min-height: 36px; padding: 0 8px; border-radius: var(--ds-pill); color: var(--ds-text-2); font-weight: 600; font-size: 0.85rem; }
     .choice button[aria-pressed="true"] { background: var(--ds-gold); color: var(--ds-on-gold); }
     .savebar { display: flex; align-items: center; gap: 8px; }
+    .savebar .sub { white-space: nowrap; font-size: 0.85rem; }
+    .savebar .btn { padding: 0 14px; }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .chip { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 15px; border-radius: var(--ds-pill); background: var(--ds-surface-3); font-weight: 550; }
     .chip[aria-pressed="true"] { background: var(--ds-gold-soft); color: var(--ds-gold-text); box-shadow: inset 0 0 0 1.5px var(--ds-gold); }
@@ -1463,7 +1466,8 @@ export class MovaMapEditor extends LitElement {
 
     @media (hover: none) and (max-width: 759px) { .mouse { display: none; } } /* Dort geht es mit zwei Fingern. */
     @media (min-width: 760px) { dialog { margin: auto; max-width: 540px; border-radius: 26px; } }
-    @container (min-width: 760px) { .panel { left: auto; bottom: auto; top: 64px; width: 350px; max-height: calc(100% - 80px); }
+    @container (min-width: 760px) { .panel { left: 50%; right: auto; transform: translateX(-50%); width: 520px; } }
+    @container (min-width: 760px) and (min-aspect-ratio: 1/1) { .panel { left: auto; bottom: auto; right: 10px; top: 64px; transform: none; width: 350px; max-height: calc(100% - 80px); }
       .tools { right: auto; left: 10px; } }
   `;
 }

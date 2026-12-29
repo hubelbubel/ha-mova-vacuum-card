@@ -1,5 +1,15 @@
 # Änderungen
 
+## 1.5.0 – 29.12.2026
+
+- Neuer Reiter „Karte“ mit Karteneditor für jeden Roboter: Sperrzonen, Wischverbote, virtuelle Wände, Schwellen, Rampen, Vorhänge, niedrige Stellen, Teppiche und Möbel antippen, verschieben, in der Größe ändern, kopieren und löschen, mit Rückgängig und Wiederholen.
+- Räume direkt auf der Karte umbenennen, einstellen, ausblenden, teilen und verbinden. Dazu Karte umbenennen, drehen, wechseln, sichern und zurückholen. Gespeicherte Änderungen lassen sich zurücknehmen.
+- Der Fahrweg ist jetzt die genaue Spur des Roboters, getrennt nach Saugen und Wischen, auch für frühere Fahrten.
+- Raumeinstellungen und Reihenfolge gibt es jetzt für alle Roboter, nicht nur für den ersten.
+- Diese Neuerungen brauchen das Add-on „MOVA Local (Fork)“ ab 0.4.0 (https://github.com/hubelbubel/ha-mova-local). Mit dem bisherigen Add-on MOVA Local läuft alles weiter wie vorher.
+- Bearbeiten dürfen nur Administratoren von Home Assistant, ansehen dürfen alle.
+- Die Routen „Intensiv“ und „Gründlich“ (in der MOVA-App „Tief“) erscheinen nur noch bei „Wischen“ und „Erst saugen, dann wischen“, denn nur dort wirken sie.
+
 ## 1.4.2 – 27.12.2026
 
 - Behoben: In der iPhone-App verschwand der Kopf mit Titel und Menüknopf beim Scrollen hinter der Statusleiste. Er bleibt jetzt darunter stehen.

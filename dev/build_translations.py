@@ -30,10 +30,10 @@ CONFIG: dict[str, Any] = {
         "user": {
             "title": ("MOVA Local verbinden", "Connect MOVA Local"),
             "description": (
-                "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\n"
+                "Ein Eintrag für das Add-on [MOVA Local (Fork)]({addon_url}) oder das ursprüngliche von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\n"
                 "Gefunden: **{roboter}**\n\n"
                 "Danach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
-                "One entry for the [MOVA Local]({addon_url}) add-on by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\n"
+                "One entry for the [MOVA Local (fork)]({addon_url}) add-on or the original by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\n"
                 "Found: **{roboter}**\n\n"
                 "Afterwards there is the “MOVA Cockpit” sidebar; add the card to a dashboard yourself.",
             ),

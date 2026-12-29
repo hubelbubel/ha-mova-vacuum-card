@@ -84,7 +84,7 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 ## 3. Grenzen
 
 1. **Wiederholungen je Raum:** `clean_segment` kennt nur einen `repeats`-Wert für alle gewählten Räume.
-2. **Add-on-API:** Raumeinstellungen, Reihenfolge, weitere Nicht-stören-Zeiträume gibt es nur über die HTTP-API des
+2. **Add-on-API (ursprüngliches Add-on; mit dem Fork ab 0.4.0 aufgehoben):** Raumeinstellungen, Reihenfolge, weitere Nicht-stören-Zeiträume gibt es nur über die HTTP-API des
    Add-ons. Sie antwortet nur HA Core, Loopback und Ingress und spricht bei `extra_robots` nur für den ersten
    Roboter. Welcher das ist, sagt sie nicht (`/api/state` ohne DID); die Integration erkennt ihn an den Räumen
    (Nummer und Name aus `/api/rooms` müssen in der Karte genau eines Roboters stehen).
@@ -113,6 +113,7 @@ und Seitenleiste finden die Entitäten selbst über das Gerät des Saugers.
 | 6 ✓ | Statistik: Langzeitstatistik von HA (Fläche, Zeit, Anzahl je Woche und Monat), Auswertung des Archivs, je Raum zuletzt gereinigt, Wochentag × Uhrzeit, beide Roboter im Vergleich | 0.9.0b1 |
 | ✓ | Stabile Version mit allem aus 5 bis 7 | 0.9.0 |
 | ✓ | Umbenennung in „MOVA Cockpit“ (`mova_cockpit`) mit Übernahme aus „MOVA“ | 1.0.0 |
+| ✓ | Karteneditor im Reiter „Karte“, genaue Fahrspur, Räume für alle Roboter; mit dem eigenen Fork des Add-ons | 1.5.0 |
 
 Jeder Schritt ist eine Beta, die du an der Anlage prüfst; danach eine stabile Version.
 

@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "MOVA Local verbinden",
-        "description": "Ein Eintrag für das Add-on [MOVA Local]({addon_url}) von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
+        "description": "Ein Eintrag für das Add-on [MOVA Local (Fork)]({addon_url}) oder das ursprüngliche von JustAnotherPU. Die Roboter erkennt die Integration selbst, auch später hinzukommende.\n\nGefunden: **{roboter}**\n\nDanach gibt es die Seitenleiste „MOVA Cockpit“; die Karte fügst du im Dashboard hinzu.",
         "data": {
           "url": "Adresse der Add-on-API"
         },

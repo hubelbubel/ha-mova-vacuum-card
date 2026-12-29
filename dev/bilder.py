@@ -20,6 +20,7 @@ ZIEL = Path(__file__).resolve().parent.parent / "docs" / "bilder"
 # Aufnahme im Sandkasten → Name im Repo, Breite in Pixeln
 AUSWAHL: dict[str, tuple[str, int]] = {
     "handy-seitenleiste-steuerung": ("steuerung", 390),
+    "handy-seitenleiste-karte": ("karteneditor", 390),
     "handy-seitenleiste-pflege": ("pflege", 390),
     "handy-seitenleiste-raeume": ("raeume", 390),
     "handy-seitenleiste-statistik": ("statistik", 390),

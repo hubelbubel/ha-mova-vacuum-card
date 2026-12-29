@@ -43,7 +43,7 @@ from .reparatur import async_vorgaenger_ersetzen, vorgaenger_da, vorgaenger_opti
 from .roboter import roboter_finden
 
 TITLE = "MOVA Local"
-ADDON_URL = "https://github.com/JustAnotherPU/mova-local-ha"
+ADDON_URL = "https://github.com/hubelbubel/ha-mova-local"
 
 
 def _schema(defaults: Mapping[str, Any]) -> probatio.Schema:

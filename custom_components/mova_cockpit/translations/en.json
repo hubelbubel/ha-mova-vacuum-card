@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect MOVA Local",
-        "description": "One entry for the [MOVA Local]({addon_url}) add-on by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\nFound: **{roboter}**\n\nAfterwards there is the “MOVA Cockpit” sidebar; add the card to a dashboard yourself.",
+        "description": "One entry for the [MOVA Local (fork)]({addon_url}) add-on or the original by JustAnotherPU. The integration finds the robots itself, also ones added later.\n\nFound: **{roboter}**\n\nAfterwards there is the “MOVA Cockpit” sidebar; add the card to a dashboard yourself.",
         "data": {
           "url": "Add-on API address"
         },
