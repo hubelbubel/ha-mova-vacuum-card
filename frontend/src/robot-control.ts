@@ -64,6 +64,7 @@ import { panelPath } from "./panel-route";
 import { heroHeader } from "./header";
 import { baseStyles, headerStyles } from "./styles";
 import type { Pose, Room } from "./types";
+import { hasTidyMap, mapCamera, setTidyWanted, tidyWanted } from "./tidy-map";
 import { VERSION } from "./version";
 
 const DONE: Rgb = [67, 160, 71];
@@ -114,6 +115,8 @@ export class MovaControl extends LitElement {
   @state() private _repeats = 1;
   @state() private _mapVersion = 0;
   @state() private _target: TargetKind = "rooms";
+  /** Aufgeräumte Karte zeigen (Option `map_clean` von MOVA Hub). */
+  @state() private _tidy = tidyWanted();
   @state() private _zones: Zone[] = [];
   @state() private _point?: { x: number; y: number };
   @state() private _dialog?: DialogKind;
@@ -480,7 +483,8 @@ export class MovaControl extends LitElement {
   }
 
   private _mapInfo(hass: Hass, robot: Robot): MapInfo | undefined {
-    const camera = robot.ids.map ? hass.states[robot.ids.map] : undefined;
+    const id = mapCamera(hass, robot, this._tidy);
+    const camera = id ? hass.states[id] : undefined;
     const picture = camera?.attributes.entity_picture as string | undefined;
     if (!camera || !picture || UNAVAILABLE.has(camera.state)) return undefined;
     const attrs = camera.attributes;
@@ -490,7 +494,7 @@ export class MovaControl extends LitElement {
     const rooms = Object.values((attrs.rooms ?? {}) as Record<string, Room>);
     const version = `${attrs.map_id ?? ""}|${attrs.updated_at ?? ""}`;
     const src = `${picture}${picture.includes("?") ? "&" : "?"}v=${encodeURIComponent(version)}`;
-    const key = `${robot.ids.map}|${version}|${JSON.stringify(rooms.map((r) => [r.room_id, r.x, r.y]))}`;
+    const key = `${id}|${version}|${JSON.stringify(rooms.map((r) => [r.room_id, r.x, r.y]))}`;
     return { rooms, toImage, toMm, src, key, attrs };
   }
 
@@ -507,7 +511,25 @@ export class MovaControl extends LitElement {
       <canvas></canvas>
       ${p.ready ? this._overlay(map) : nothing}
     </div>
-    ${this._taskRunning() ? nothing : this._mapTools(hass)}`;
+    ${this._taskRunning() ? nothing : this._mapTools(hass)} ${this._tidyToggle(hass)}`;
+  }
+
+  /** Umschalter „Aufgeräumte Karte“, nur wenn das Add-on sie liefert. */
+  private _tidyToggle(hass: Hass) {
+    if (!this._robot || !hasTidyMap(hass, this._robot)) return nothing;
+    return html`<div class="rooms">
+      <button
+        class="chip tidy ${this._tidy ? "active" : ""}"
+        data-action="tidy-map"
+        aria-pressed=${this._tidy}
+        @click=${() => {
+          this._tidy = !this._tidy;
+          setTidyWanted(this._tidy);
+        }}
+      >
+        <ha-icon icon=${this._tidy ? "mdi:check" : "mdi:auto-fix"}></ha-icon>${t(hass, "map_tidy")}
+      </button>
+    </div>`;
   }
 
   /**
@@ -1256,6 +1278,13 @@ export class MovaControl extends LitElement {
       border-color: var(--mvc-accent);
       color: var(--mvc-on-accent);
       opacity: 1;
+    }
+    /* Nur Anzeige, keine Auswahl: deshalb nicht gefüllt wie die Räume. */
+    .chip.tidy ha-icon {
+      --mdc-icon-size: 18px;
+    }
+    .chip.tidy.active {
+      border-color: var(--mvc-accent);
     }
     .favorites {
       padding-top: 6px;

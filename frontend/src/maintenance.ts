@@ -27,7 +27,8 @@ export const PARTS: readonly (readonly [part: string, left: string, hours: strin
   ["track_cleaning", "track_cleaning_left", "track_cleaning_time_left", "reset_track_cleaning"],
   ["washboard_cleaning", "washboard_cleaning_left", "washboard_cleaning_time_left", "reset_washboard_cleaning"],
   ["filter_cleaning", "filter_cleaning_left", "filter_cleaning_time_left", "reset_filter_cleaning"],
-  ["antiscalant", "antiscalant", "", "reset_antiscalant"],
+  // Stunden erst mit MOVA Hub ab 0.4.7.
+  ["antiscalant", "antiscalant", "scale_inhibitor_time_left", "reset_antiscalant"],
 ];
 
 /** Ab hier gilt ein Teil als fällig (wie im Add-on) bzw. als bald fällig. */

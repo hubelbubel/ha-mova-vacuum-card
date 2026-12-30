@@ -109,6 +109,17 @@
       ]
     },
     {
+      "name": "handy-aufgeraeumt",
+      "path": "/mova-sauger/sauger",
+      "size": [
+        390,
+        844
+      ],
+      "click": [
+        "mova-card [data-action='tidy-map']"
+      ]
+    },
+    {
       "name": "handy-zone",
       "path": "/mova-sauger/sauger",
       "size": [

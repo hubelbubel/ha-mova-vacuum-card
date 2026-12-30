@@ -41,6 +41,7 @@ export const GROUPS = {
   },
   karte: {
     map: ["camera", "map"],
+    map_clean: ["camera", "map_clean"],
   },
   station: {
     self_wash_base_status: ["sensor", "self_wash_base_status"],

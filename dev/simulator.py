@@ -42,6 +42,9 @@ SCHRITT_MM = 450  # je Tick; echt ist der Roboter etwa zehnmal langsamer
 
 log = logging.getLogger("simulator")
 
+# Leere Spalten links im Kartenbild, dort liegt die falsche Fläche der nicht aufgeräumten Karte.
+RAND = 16
+
 SENSORS: dict[str, tuple[str, str | None, str | None, str | None]] = {
     "state": ("State", None, None, None),
     "task_status": ("Task Status", None, None, None),
@@ -78,6 +81,7 @@ SENSORS: dict[str, tuple[str, str | None, str | None, str | None]] = {
     "first_cleaning_date": ("First Cleaning Date", None, "timestamp", None),
     "cleaning_history": ("Cleaning History", None, "timestamp", None),
     "antiscalant": ("Antiscalant", "%", None, "measurement"),
+    "scale_inhibitor_time_left": ("Antiscalant Time Left", "h", "duration", None),
     "second_clean_status": ("Second clean status", None, None, None),
     "schedules": ("Schedules", None, None, None),
     "shortcuts": ("Shortcuts", None, None, None),
@@ -276,6 +280,7 @@ def neuer_roboter(
         "first_cleaning_date": None,
         "cleaning_history": None,
         "antiscalant": 57,
+        "scale_inhibitor_time_left": 86,
         "second_clean_status": "idle",
         "schedules": "2",
         "shortcuts": "1",
@@ -609,6 +614,15 @@ def configs(r: Roboter) -> dict[str, dict[str, Any]]:
             "json_attributes_topic": f"{r.base}/camera/map/attributes",
         },
     )
+    add(  # Option map_clean von MOVA Hub
+        "camera",
+        "map_clean",
+        {
+            "name": "Current Map (cleaned)",
+            "topic": f"{r.base}/camera/map_clean/image",
+            "json_attributes_topic": f"{r.base}/camera/map_clean/attributes",
+        },
+    )
     return out
 
 
@@ -644,7 +658,8 @@ class Sim:
             for topic, cfg in configs(r).items():
                 self.pub(topic, cfg)
             self.pub(f"{r.base}/availability", "online")
-            self.pub(f"{r.base}/camera/map/image", kb.png(r.wohnung))
+            self.pub(f"{r.base}/camera/map/image", kb.png(r.wohnung, RAND, spiegelung=True))
+            self.pub(f"{r.base}/camera/map_clean/image", kb.png(r.wohnung, RAND))
             self.zustand(r)
 
     def verfuegbar(self, r: Roboter, suffix: str, ja: bool) -> None:
@@ -709,7 +724,7 @@ class Sim:
         faellig = [k.removesuffix("_left") for k in ("filter_left",) if r.sensoren[k] <= 5]
         self.pub(f"{r.base}/binary_sensor/maintenance/state", "ON" if faellig else "OFF")
         self.pub(f"{r.base}/binary_sensor/maintenance/attributes", {"items": faellig})
-        for suffix in ("vacuum", "problem", "maintenance", "map"):
+        for suffix in ("vacuum", "problem", "maintenance", "map", "map_clean"):
             self.verfuegbar(r, suffix, True)
         self.pub(
             f"{r.base}/vacuum/state",
@@ -734,21 +749,18 @@ class Sim:
                 "vacuum_state": r.sensoren["state"],
             },
         )
-        self.pub(
-            f"{r.base}/camera/map/attributes",
-            {
-                "rooms": kb.raeume_attribut(r.wohnung),
-                "calibration_points": kb.kalibrierung(r.wohnung),
-                "vacuum_position": r.pose,
-                "charger_position": kb.station_mm(r.wohnung),
-                "completed_segments": r.erledigt if aufgabe else None,
-                "pending_segments": [x for x in r.auftrag if x not in r.erledigt]
-                if aufgabe
-                else None,
-                "updated_at": self.karte_seit,
-                "map_id": 1,
-            },
-        )
+        karte = {
+            "rooms": kb.raeume_attribut(r.wohnung),
+            "calibration_points": kb.kalibrierung(r.wohnung, RAND),
+            "vacuum_position": r.pose,
+            "charger_position": kb.station_mm(r.wohnung),
+            "completed_segments": r.erledigt if aufgabe else None,
+            "pending_segments": [x for x in r.auftrag if x not in r.erledigt] if aufgabe else None,
+            "updated_at": self.karte_seit,
+            "map_id": 1,
+        }
+        for kamera in ("map", "map_clean"):
+            self.pub(f"{r.base}/camera/{kamera}/attributes", karte)
 
     # Befehle
 
@@ -817,6 +829,7 @@ class Sim:
                 r.teile[teil] = (100, TEILE[teil][2])
             if teil == "antiscalant":
                 r.sensoren["antiscalant"] = 100
+                r.sensoren["scale_inhibitor_time_left"] = 150
         elif suffix == "self_clean":
             self.station(r, "washing", 20)
         elif suffix == "manual_drying":

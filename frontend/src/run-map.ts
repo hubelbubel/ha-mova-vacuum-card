@@ -7,6 +7,7 @@
  */
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { mapCamera, tidyWanted } from "./tidy-map";
 import { DOMAIN } from "./jobs";
 import { resolve } from "./entities";
 import { UNAVAILABLE, type Hass } from "./hass";
@@ -64,7 +65,7 @@ export class MovaRunMap extends LitElement {
   private _camera() {
     const hass = this.hass;
     if (!hass) return undefined;
-    const id = resolve(hass, this.vacuum).ids.map;
+    const id = mapCamera(hass, resolve(hass, this.vacuum), tidyWanted());
     const camera = id ? hass.states[id] : undefined;
     const picture = camera?.attributes.entity_picture as string | undefined;
     if (!camera || !picture || UNAVAILABLE.has(camera.state)) return undefined;

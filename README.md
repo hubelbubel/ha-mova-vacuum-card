@@ -245,6 +245,7 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 |---|---|
 | Status, Akku, Fehlermeldung mit „Bestätigen“ | vorhanden |
 | Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
+| Umschalter „Aufgeräumte Karte“ (MOVA Hub ab 0.4.6 mit Option `map_clean`), gemerkt je Gerät | vorhanden, an echten Robotern noch nicht geprüft |
 | Räume auf der Karte oder als Chips wählen (alphabetisch), Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
 | Reinigungsart, CleanGenius (Routine, Gründlich) mit Ablauf, Saugkraft (mit Max), Wasser, Route bzw. Wischart | vorhanden |
 | Fahrweg der laufenden Reinigung auf der Karte, gespeicherte Fahrwege in der Statistik | vorhanden |
@@ -399,4 +400,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.5.2: Das Add-on heißt jetzt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.6.0: Umschalter „Aufgeräumte Karte“ und Restzeit des Entkalkers, an echten Robotern noch nicht geprüft. Seit 1.5.2: Das Add-on heißt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

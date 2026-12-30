@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.6.0 – 30.12.2026
+
+- Neuer Umschalter „Aufgeräumte Karte“ unter der Karte in der Steuerung: zeigt die Wohnung ohne die falschen Flächen, die der Laser hinter Spiegeln und Fenstern sieht. Auch die Karte früherer Reinigungen in der Statistik folgt der Wahl. Er erscheint mit MOVA Hub ab 0.4.6, wenn dort die Option `map_clean` eingeschaltet ist, und gilt je Gerät (Handy, Tablet).
+- Pflege: Der Entkalker zeigt jetzt auch die Restzeit in Stunden und wann er voraussichtlich fällig ist, mit MOVA Hub ab 0.4.7 und wenn der Roboter sie zählt.
+- Der Reiter „Karte“ mit dem Karteneditor zeigt weiter die Karte, die der Roboter gespeichert hat.
+
 ## 1.5.2 – 29.12.2026
 
 - Das Add-on „MOVA Local (Fork)“ heißt ab Version 0.4.2 „MOVA Hub“. Texte und Anleitung nennen den neuen Namen, der Eintrag unter „Geräte & Dienste“ wird umbenannt, wenn er noch „MOVA Local“ heißt.

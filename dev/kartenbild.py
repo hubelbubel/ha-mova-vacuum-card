@@ -134,14 +134,25 @@ def zelle_mm(w: Wohnung, x: float, y: float) -> tuple[int, int]:
     return int(w.left + (x + 0.5) * GRID), int(w.top + (y + 0.5) * GRID)
 
 
-def png(w: Wohnung) -> bytes:
-    grid = raster(w)
+def spiegelflaeche(grid: list[list[int]], rand: int) -> None:
+    """Falsche Fläche, wie sie der Laser hinter einem Fenster sieht: ein Keil im Rand links der Wohnung."""
+    unten = len(grid) // 2
+    for y in range(unten, unten + 2 * rand):
+        for x in range(max(0, rand - 4 - (y - unten) // 2), rand):
+            grid[y][x] = FLOOR
+
+
+def png(w: Wohnung, rand: int = 0, spiegelung: bool = False) -> bytes:
+    """Kartenbild; `rand`: leere Spalten links, mit `spiegelung` steht dort eine falsche Fläche."""
+    grid = [[OUTSIDE] * rand + zeile for zeile in raster(w)]
+    if spiegelung:
+        spiegelflaeche(grid, rand)
     farbe = farben(w)
     zeilen = []
     for bild_y in range(w.hoehe * S):
         y = w.hoehe - 1 - bild_y // S
         zeile = bytearray([0])
-        for x in range(w.breite):
+        for x in range(w.breite + rand):
             v = grid[y][x]
             idx = 0 if v == OUTSIDE else 1 if v == WALL else 2 if v == FLOOR else 3 + farbe[v]
             zeile.extend([idx] * S)
@@ -155,7 +166,7 @@ def png(w: Wohnung) -> bytes:
             + struct.pack(">I", zlib.crc32(typ + daten) & 0xFFFFFFFF)
         )
 
-    ihdr = struct.pack(">IIBBBBB", w.breite * S, w.hoehe * S, 8, 3, 0, 0, 0)
+    ihdr = struct.pack(">IIBBBBB", (w.breite + rand) * S, w.hoehe * S, 8, 3, 0, 0, 0)
     plte = b"".join(bytes(c[:3]) for c in PALETTE)
     trns = bytes(c[3] for c in PALETTE)
     return (
@@ -168,10 +179,10 @@ def png(w: Wohnung) -> bytes:
     )
 
 
-def kalibrierung(w: Wohnung) -> list[dict[str, dict[str, int]]]:
+def kalibrierung(w: Wohnung, rand: int = 0) -> list[dict[str, dict[str, int]]]:
     def bild(vx: int, vy: int) -> dict[str, int]:
         return {
-            "x": int((vx - w.left) / GRID * S),
+            "x": int((vx - w.left) / GRID * S) + rand * S,
             "y": int((w.top + w.hoehe * GRID - vy) / GRID * S),
         }
 
