@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  busy, canAdd, changes, drawing, fit, hit, itemsOf, moved, newItem, outlines, refusal, requests, resized, roomAt, roomName, simplifyLoop, sizeText,
+  ROOM_TYPES, KINDS, busy, canAdd, changes, drawing, fit, hit, itemsOf, moved, newItem, outlines, refusal, requests, resized, roomAt, roomName, simplifyLoop, sizeText,
   toMap, toScreen, turned, unpack, type MapData, type Pt,
 } from "../src/map-edit";
 
@@ -72,6 +72,60 @@ describe("Bearbeiten", () => {
       { route: "carpets", body: { map_id: 7, remove: [1] } },
       { route: "furniture", body: { map_id: 7, move: [{ id: 0, x: 1150, y: 350, angle: 270 }], read: [[0, 5]] } },
     ]);
+  });
+
+  // Gegenstück in `ha-mova-local`, `tests/test_ui_app.py` (SENT und TAIL): Dort nimmt das Add-on genau diese
+  // Anfragen zu dieser Karte an. Beide gemeinsam ändern.
+  it("schickt die Anfragen, wie MOVA Hub sie annimmt", () => {
+    const m = karte({
+      lists: {
+      walls: [{"box": [0, 0, 1000, 0], "raw": [0, 0, 1000, 0]}],
+      no_go: [{"box": [100, 200, 500, 900], "raw": [500, 900, 100, 200, 30]}, {"box": [0, 0, 800, 600], "raw": [0, 0, 800, 600]}],
+      no_mop: [],
+      passable: [],
+      impassable: [],
+      ramps: [],
+      curtains: [],
+      low_lying: [{"box": [0, 0, 400, 300], "raw": [0, 0, 400, 0, 400, 300, 0, 300]}],
+      },
+      carpets: [{"id": 3, "shape": 0, "type": 6, "box": [0, 0, 900, 500], "raw": [0, 0, 900, 500, 3, 0, 6]}, {"id": 4, "shape": 1, "type": 5, "box": [700, 800, 1300, 1200], "raw": [1000, 1000, 300, 200, 4, 1, 5]}] as unknown as MapData["carpets"],
+      furniture: [{"id": 0, "type": 5, "x0": 850, "y0": 650, "x1": 3150, "y1": 1350, "angle": 0, "raw": [0, 5, 1, 2300, 700, 0, 2000, 1000, 0, 0, 0, 0, 1, 1, 1]}, {"id": 1, "type": 2, "x0": -750, "y0": -1000, "x1": 750, "y1": 1000, "angle": 0, "raw": [1, 2, 1, 1500, 2000, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1]}] as unknown as MapData["furniture"],
+    });
+    let i = itemsOf(m);
+    expect(requests(m, i)).toEqual([]);
+    const of = (kind: string, n = 0) => i.filter((x) => x.kind === kind)[n];
+    const put = (x: (typeof i)[number]) => (i = i.map((y) => (y.uid === x.uid ? x : y)));
+    put(moved(of("no_go"), 100, -50)); // um 30 Grad gedreht: behält Form und Winkel
+    put(resized(of("no_go", 1), 2, [1200.4, 900.6]));
+    i = i.filter((x) => x.kind !== "walls");
+    i.push(newItem("no_mop", "a", [1003, 998]), newItem("passable", "b", [0, 0]), newItem("curtains", "c", [0, 0]));
+    put(moved(of("low_lying"), 10, 20));
+    put(moved(of("carpet"), 50, 0));
+    i = i.filter((x) => x !== of("carpet", 1));
+    put(turned(of("furniture")));
+    i = i.filter((x) => x !== of("furniture", 1));
+    i.push(newItem("furniture", "d", [500, 500], 22));
+    expect(changes(m, i)).toBe(12);
+    expect(Object.fromEntries(requests(m, i).map((r) => [r.route, r.body]))).toEqual({
+      zones: { map_id: 7, no_go: [[600, 850, 200, 150, 30], [0, 0, 1200, 901]], no_mop: [[400, 500, 1600, 1500]], walls: [] },
+      thresholds: { map_id: 7, passable: [[-450, 0, 450, 0]] },
+      curtains: { map_id: 7, lines: [[-600, 0, 600, 0]] },
+      low_lying: { map_id: 7, areas: [[10, 20, 410, 20, 410, 320, 10, 320]] },
+      carpets: { map_id: 7, add: [{ shape: "rect", coords: [50, 0, 950, 500], type: 6 }], remove: [3, 4] },
+      furniture: {
+        map_id: 7,
+        add: [{ type: 22, x: 500, y: 500, angle: 0 }],
+        move: [{ id: 0, x: 2000, y: 1000, angle: 270 }],
+        remove: [1],
+        read: m.furniture!.map((f) => f.raw),
+      },
+    });
+  });
+
+  it("kennt dieselben Grenzen und Raumarten wie MOVA Hub", () => {
+    const k = KINDS;
+    expect([k.no_go, k.passable, k.curtains, k.low_lying, k.furniture, k.carpet].map((x) => x.max)).toEqual([50, 20, 10, 20, 30, 20]);
+    expect(Object.keys(ROOM_TYPES).map(Number).sort((a, b) => a - b)).toEqual(Array.from({ length: 15 }, (_, n) => n + 1));
   });
 
   it("bietet nicht an, was der Roboter nicht meldet", () => {

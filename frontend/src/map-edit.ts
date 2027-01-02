@@ -1,8 +1,8 @@
 /**
  * Karteneditor, reine Funktionen ohne DOM und ohne Anfragen (Test: `test/map-edit.test.ts`).
  *
- * Übertragen aus dem Add-on (`ha-mova-local`, `mova_local/ui/app/core.js`); Änderungen dort und hier
- * gemeinsam machen. Koordinaten: Roboter-Millimeter [x, y], y nach oben. Gezeichnet wird in denselben
+ * Was hinausgeht, prüft das Add-on (`ha-mova-local`, `mova_local/mapedit.py`); der Test „wie MOVA Hub sie
+ * annimmt“ hat dort in `tests/test_ui_app.py` ein Gegenstück. Koordinaten: Roboter-Millimeter [x, y], y nach oben. Gezeichnet wird in denselben
  * Einheiten mit umgedrehtem y: (x, -y).
  */
 

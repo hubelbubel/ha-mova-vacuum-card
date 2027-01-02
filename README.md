@@ -65,6 +65,14 @@ Roboter und Stationen sind gezeichnete, plastische Bilder nach dem Vorbild des M
 | Fahrweg | genaue Spur, nach Saugen und Wischen getrennt | aus den Positionen gesammelt |
 | Räume und Reihenfolge | für jeden Roboter | nur für den ersten |
 
+Wer macht was:
+
+| Teil | Aufgabe |
+|---|---|
+| MOVA Hub (Add-on) | Verbindung zu den Robotern ohne Cloud, Roboter hinzufügen und entfernen, Zertifikat, DNS, Prüfungen. Im Alltag nicht nötig; „In Seitenleiste anzeigen“ kann in den Einstellungen des Add-ons aus sein. |
+| MOVA Cockpit (diese Integration) | Bedienung: Steuerung, Karte und Karteneditor, Räume, Favoriten, Planen, Pflege, Statistik, Benachrichtigungen |
+| Seite „Seltene Kartenfunktionen“ im MOVA Hub (englisch) | neu kartieren, Karte löschen, Etagen, Wände verschieben, Kurzbefehle, weitere Ruhezeiten |
+
 Welches Add-on läuft, erkennt die Integration selbst. Einzustellen ist nichts.
 
 ## Installation
