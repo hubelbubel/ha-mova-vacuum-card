@@ -70,6 +70,11 @@ export function averages(list: Run[]): Averages {
   };
 }
 
+/** Gesamtdauer eines Auftrags in Minuten: vom Start (`since`, sonst der des Laufs) bis zum Ende dieses Laufs. */
+export function totalMinutes(run: Pick<Run, "start" | "minutes">, since = run.start): number {
+  return run.minutes > 0 ? (run.start - since) / 60 + run.minutes : 0;
+}
+
 /** Minuten als „3 h 05 min“ bzw. „45 min“. */
 export function duration(minutes: number): string {
   const m = Math.max(0, Math.round(minutes));

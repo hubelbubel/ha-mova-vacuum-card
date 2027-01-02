@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.8.1 – 02.01.2027
+
+- Steuerung und Dashboard-Karte: Hinter der Startzeit der letzten Reinigung steht jetzt die Gesamtdauer. Bei „Erst saugen, dann wischen“ zählt sie vom Start des Saugens bis zum Ende des Wischens, mit der Mopp-Wäsche dazwischen. Was er getan hat, steht in der Legende darüber.
+
 ## 1.8.0 – 02.01.2027
 
 - Steuerung und Dashboard-Karte: Nach „Erst saugen, dann wischen“ liegen Saugweg und Wischweg übereinander auf der Karte, mit Legende. Gewischtes hat ein helles blaues Band in der Breite der Mopps. Auch während der Reinigung sind die Wege nach Saugen und Wischen getrennt.

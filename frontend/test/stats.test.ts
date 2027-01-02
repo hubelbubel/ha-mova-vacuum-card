@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { averages, duration, niceMax, runs, textKey } from "../src/stats";
+import { averages, duration, niceMax, runs, textKey, totalMinutes } from "../src/stats";
 import { kindText, runText } from "../src/stats-view";
 import type { Hass } from "../src/hass";
 
@@ -45,6 +45,10 @@ describe("Formate", () => {
   it("schreibt Dauer und Schlüssel", () => {
     expect(duration(45)).toBe("45 min");
     expect(duration(5230)).toBe("87 h 10 min");
+    const mop = { start: 10_000, minutes: 40 };
+    expect(totalMinutes(mop)).toBe(40);
+    expect(totalMinutes(mop, 10_000 - 50 * 60)).toBe(90); // ab dem Start des Saugens
+    expect(totalMinutes({ start: 10_000, minutes: 0 }, 9000)).toBe(0);
     expect(textKey("Water stain cleaning")).toBe("water_stain_cleaning");
     expect(textKey(3)).toBeUndefined();
   });

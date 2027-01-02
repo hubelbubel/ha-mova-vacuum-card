@@ -16,7 +16,7 @@ Aufruf im Sandkasten (dev/sandbox.json):
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 import json
 from pathlib import Path
@@ -102,6 +102,9 @@ def laeufe(roboter: Any, jetzt: float | None = None, tage: int = TAGE) -> list[L
                 continue
             verfahren = rng.choice(("Default mode", "Default mode", "Cleangenius"))
             out.append(Lauf(start, minuten, round(qm), sorted(raeume), ganz, fertig, verfahren))
+    if len(out) > 1:
+        # Die letzten zwei: „Erst saugen, dann wischen“, dazwischen 6 Minuten Mopp-Wäsche.
+        out[-2] = replace(out[-1], start=out[-1].start - (out[-1].minuten + 6) * 60)
     return out
 
 

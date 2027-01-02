@@ -58,16 +58,15 @@ import {
   type Palette,
   type Rgb,
   type Track,
-  type TrackKind,
   type TrackLine,
   type TrackReply,
 } from "./map";
 import { trackLegend, trackShapes, trackStyles } from "./track-view";
 import { MapPainter } from "./map-painter";
-import { runs } from "./stats";
+import { duration, runs, totalMinutes, type Run } from "./stats";
 import { settingOption } from "./settings-catalog";
 import { WETNESS_PRESETS, wetnessZone } from "./wetness";
-import { kindText, when } from "./stats-view";
+import { when } from "./stats-view";
 import { panelPath } from "./panel-route";
 import { heroHeader } from "./header";
 import { baseStyles, headerStyles } from "./styles";
@@ -118,7 +117,6 @@ interface MapInfo {
 interface LastTrack {
   start: number;
   track: Track;
-  kind?: TrackKind | null;
 }
 /** So oft und in diesem Abstand nach dem letzten Fahrweg fragen; das Add-on braucht nach der Fahrt einen Moment. */
 const LAST_TRIES = 3;
@@ -165,6 +163,7 @@ export class MovaControl extends LitElement {
   /** Letzte Reinigung: ihr Weg steht auf der Karte, solange keine läuft. */
   @state() private _last?: LastTrack;
   private _lastHistory?: unknown;
+  private _lastRun?: Run;
   private _lastStart?: number;
   private _lastTries = 0;
   private _lastAsked = 0;
@@ -227,7 +226,8 @@ export class MovaControl extends LitElement {
     const history = id ? hass.states[id]?.attributes : undefined;
     if (history !== this._lastHistory) {
       this._lastHistory = history;
-      const start = runs(history as Record<string, unknown> | undefined).pop()?.start;
+      this._lastRun = runs(history as Record<string, unknown> | undefined).pop();
+      const start = this._lastRun?.start;
       if (start !== this._lastStart) {
         this._lastStart = start;
         this._last = undefined;
@@ -247,7 +247,7 @@ export class MovaControl extends LitElement {
       const reply = await hass.callWS!<TrackReply>({ type: `${DOMAIN}/fahrweg`, sauger: vacuum, start, auftrag: true });
       const track = mergeTrack(undefined, reply, 0);
       if (track && vacuum === this.vacuum && start === this._lastStart)
-        this._last = { start: reply.seit ?? start, track, kind: reply.art };
+        this._last = { start: reply.seit ?? start, track };
     } catch {
       // Kein Weg: Die Karte bleibt ohne Linie.
     }
@@ -594,7 +594,8 @@ export class MovaControl extends LitElement {
   /** Zu welcher Reinigung der Weg auf der Karte gehört, wenn gerade keine läuft. */
   private _lastCaption(hass: Hass, map: MapInfo) {
     if (this._taskRunning() || !this._last || !this._shownTrack(map)) return nothing;
-    const text = [when(hass, this._last.start), kindText(hass, this._last.kind)].filter(Boolean).join(" · ");
+    const minutes = this._lastRun ? totalMinutes(this._lastRun, this._last.start) : 0;
+    const text = [when(hass, this._last.start), minutes ? duration(minutes) : ""].filter(Boolean).join(" · ");
     return html`<div class="last-run">${t(hass, "track_last")}: ${text}</div>`;
   }
 
