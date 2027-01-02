@@ -229,6 +229,23 @@
       ]
     },
     {
+      "name": "handy-seitenleiste-steuerung-mehr",
+      "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
+      "size": [
+        390,
+        844
+      ],
+      "dark": true,
+      "click": [
+        "mova-control .mode:nth-child(4)",
+        "mova-control [data-zone='wet']",
+        "mova-control [data-fold='wash'] .fold-head",
+        "mova-control [data-fold='more'] .fold-head",
+        "mova-control [data-fold='more'] button.help"
+      ],
+      "scroll": "mova-control [data-key='suction_level']"
+    },
+    {
       "name": "tablet-seitenleiste-steuerung",
       "path": "/mova-cockpit?sauger=vacuum.mova_e40_ultra&tab=steuerung",
       "size": [

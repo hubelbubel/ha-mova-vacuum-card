@@ -8,6 +8,7 @@
  */
 import { LitElement, css, html, nothing, svg, type PropertyValues } from "lit";
 import { property, query, state } from "lit/decorators.js";
+import { live } from "lit/directives/live.js";
 import {
   MAX_ZONES,
   RUNNING,
@@ -62,6 +63,8 @@ import {
 } from "./map";
 import { MapPainter } from "./map-painter";
 import { runs } from "./stats";
+import { settingOption } from "./settings-catalog";
+import { WETNESS_PRESETS, wetnessZone } from "./wetness";
 import { kindText, when } from "./stats-view";
 import { panelPath } from "./panel-route";
 import { heroHeader } from "./header";
@@ -163,6 +166,12 @@ export class MovaControl extends LitElement {
   private _lastStart?: number;
   private _lastTries = 0;
   private _lastAsked = 0;
+  /** Aufgeklappt: „Mehr“ (CleanGenius; undefined: offen, wenn es an ist), Mopp-Wäsche, Hilfe. */
+  @state() private _moreOpen?: boolean;
+  @state() private _washOpen = false;
+  @state() private _helpOpen = false;
+  /** Gezogene Regler, bis der Roboter den Wert bestätigt. */
+  @state() private _draft: Partial<Record<Key, number>> = {};
   private _trackPathKey = "";
   private _trackPathD = "";
 
@@ -179,6 +188,8 @@ export class MovaControl extends LitElement {
       this._track = undefined;
       this._trackPose = "";
       this._trackMissing = false;
+      this._moreOpen = undefined;
+      this._draft = {};
       this._last = undefined;
       this._lastHistory = undefined;
       this._lastStart = undefined;
@@ -970,7 +981,7 @@ export class MovaControl extends LitElement {
     hass: Hass,
     title: UiKey,
     key: Key,
-    opts: { extra?: { value: string; label: string; on: boolean }; onPick?: (v: string) => void; options?: string[] } = {},
+    opts: { extra?: { value: string; label: string; on: boolean }; onPick?: (v: string) => void; options?: string[]; help?: boolean } = {},
   ) {
     const id = this._id(key);
     const entity = id ? hass.states[id] : undefined;
@@ -982,6 +993,17 @@ export class MovaControl extends LitElement {
     return html`<div class="row">
       <div class="row-title">
         ${t(hass, title)}
+        ${opts.help
+          ? html`<button
+              class="help"
+              title=${t(hass, "help")}
+              aria-label=${t(hass, "help")}
+              aria-expanded=${this._helpOpen}
+              @click=${() => (this._helpOpen = !this._helpOpen)}
+            >
+              <ha-icon icon="mdi:information-outline"></ha-icon>
+            </button>`
+          : nothing}
         ${locked && this._taskRunning() ? html`<span class="hint">${t(hass, "locked")}</span>` : nothing}
       </div>
       <div class="segmented ${locked ? "locked" : ""}" role="radiogroup" data-key=${key}>
@@ -994,7 +1016,7 @@ export class MovaControl extends LitElement {
               ?disabled=${locked}
               @click=${() => pick(o)}
             >
-              ${optionLabel(hass, o)}
+              ${settingOption(hass, key, o)}
             </button>`,
         )}
         ${opts.extra
@@ -1045,25 +1067,25 @@ export class MovaControl extends LitElement {
             )}
           </div>`
         : nothing}
-      ${customOn ? nothing : this._segmented(hass, "cleangenius", "cleangenius")}
       ${customOn
         ? html`<div class="note">
             <ha-icon icon="mdi:floor-plan"></ha-icon><span>${t(hass, "customized_active")}</span>
             <button class="note-link" data-action="room-settings" @click=${this._openRooms}>${t(hass, "room_settings")}</button>
           </div>`
         : geniusOn
-        ? html`${this._segmented(hass, "cleangenius_mode", "cleangenius_mode")}
-            <div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
+        ? html`<div class="note"><ha-icon icon="mdi:creation"></ha-icon>${t(hass, "cleangenius_active")}</div>`
         : html`${this._segmented(hass, "suction", "suction_level", {
             extra: maxId ? { value: "max", label: t(hass, "max"), on: maxOn } : undefined,
             onPick: (v) => this._suction(v),
           })}
-          ${sweepingOnly ? nothing : this._segmented(hass, "water", "mop_pad_humidity")}
+          ${sweepingOnly ? nothing : this._water(hass)}
           ${this._id("cleaning_route")
             ? this._segmented(hass, "route", "cleaning_route", { options: routeOptions(hass, this.vacuum, this._id("cleaning_route")!, mode?.state) })
             : sweepingOnly
             ? nothing
             : this._segmented(hass, "mopping_type", "mopping_type")}`}
+      ${sweepingOnly && !geniusOn && !customOn ? nothing : this._mopWash(hass)}
+      ${customOn ? nothing : this._more(hass, geniusOn)}
       ${this._showRepeats()
         ? html`<div class="row">
             <div class="row-title">${t(hass, "repeats")}</div>
@@ -1079,6 +1101,118 @@ export class MovaControl extends LitElement {
                 </button>`,
               )}
             </div>
+          </div>`
+        : nothing}
+    </div>`;
+  }
+
+  /** Regler mit Entwurf: Beim Ziehen zählt der eigene Wert, bis der Roboter ihn bestätigt. */
+  private _slider(hass: Hass, key: Key, label: string, text: (v: number) => string) {
+    const id = this._id(key);
+    const entity = id ? hass.states[id] : undefined;
+    const current = numberOf(hass, id);
+    if (!id || !entity || current === undefined) return nothing;
+    const a = entity.attributes;
+    const value = this._draft[key] ?? current;
+    return html`<input
+      type="range"
+      data-key=${key}
+      aria-label=${label}
+      aria-valuetext=${text(value)}
+      min=${Number(a.min ?? 0)}
+      max=${Number(a.max ?? 100)}
+      step=${Number(a.step ?? 1)}
+      .value=${live(String(value))}
+      @input=${(e: Event) => (this._draft = { ...this._draft, [key]: Number((e.target as HTMLInputElement).value) })}
+      @change=${(e: Event) => void this._setNumber(key, Number((e.target as HTMLInputElement).value))}
+    />`;
+  }
+
+  private async _setNumber(key: Key, value: number): Promise<void> {
+    const id = this._id(key);
+    if (!id) return;
+    this._draft = { ...this._draft, [key]: value };
+    const ok = await this._call("number", "set_value", { entity_id: id, value });
+    // Der Roboter bestätigt nach etwa einer Sekunde; danach gilt wieder, was er meldet.
+    window.setTimeout(
+      () => {
+        if (this._draft[key] === value) this._draft = { ...this._draft, [key]: undefined };
+      },
+      ok ? 4000 : 0,
+    );
+  }
+
+  /** Wassermenge: Regler 1 bis 32 mit den Bereichen der App; ohne Feinstufe (oder gesperrt) die drei Stufen. */
+  private _water(hass: Hass) {
+    const current = numberOf(hass, this._id("wetness_level"));
+    if (current === undefined) return this._segmented(hass, "water", "mop_pad_humidity");
+    const value = this._draft.wetness_level ?? current;
+    const zone = wetnessZone(value);
+    return html`<div class="row">
+      <div class="row-title">${t(hass, "water")}<span class="row-value">${value}</span></div>
+      <div class="range">${this._slider(hass, "wetness_level", t(hass, "water"), (v) => `${optionLabel(hass, wetnessZone(v))}, ${v}`)}</div>
+      <div class="zones">
+        ${WETNESS_PRESETS.map(
+          ([z, preset]) => html`<button
+            class=${z === zone ? "on" : ""}
+            aria-pressed=${z === zone}
+            data-zone=${z}
+            @click=${() => void this._setNumber("wetness_level", preset)}
+          >
+            ${optionLabel(hass, z)}
+          </button>`,
+        )}
+      </div>
+    </div>`;
+  }
+
+  /** Wann der Roboter beim Wischen die Mopps wäscht: nach Fläche, Zeit, Raum oder von selbst. */
+  private _mopWash(hass: Hass) {
+    const frequency = this._state("self_clean_frequency");
+    if (frequency === undefined || UNAVAILABLE.has(frequency)) return nothing;
+    const off = this._state("self_clean_enabled") === "off";
+    const key: Key | undefined = frequency === "by_area" ? "self_clean_area" : frequency === "by_time" ? "self_clean_time" : undefined;
+    const unit = key === "self_clean_time" ? "min" : "m²";
+    const text = (v: number) => t(hass, "mop_wash_every", { value: `${v} ${unit}` });
+    const current = key ? (this._draft[key] ?? numberOf(hass, this._id(key))) : undefined;
+    const value = off ? t(hass, "mop_wash_off") : current !== undefined ? text(current) : settingOption(hass, "self_clean_frequency", frequency);
+    return html`<div class="fold" data-fold="wash">
+      <button class="fold-head" aria-expanded=${this._washOpen} @click=${() => (this._washOpen = !this._washOpen)}>
+        <span>${t(hass, "mop_wash")}</span><span class="fold-value">${value}</span>
+        <ha-icon icon=${this._washOpen ? "mdi:chevron-up" : "mdi:chevron-down"}></ha-icon>
+      </button>
+      ${this._washOpen
+        ? html`<div class="fold-body">
+            <div class="help-text">${t(hass, off ? "mop_wash_off_help" : "mop_wash_help")}</div>
+            ${off
+              ? nothing
+              : html`${this._segmented(hass, "mop_wash_when", "self_clean_frequency")}
+                  ${key && current !== undefined
+                    ? html`<div class="range">
+                        ${this._slider(hass, key, t(hass, "mop_wash"), text)}<span class="range-value">${current} ${unit}</span>
+                      </div>`
+                    : nothing}`}
+          </div>`
+        : nothing}
+    </div>`;
+  }
+
+  /** „Mehr“: CleanGenius mit Ablauf und Erklärung. Offen, solange es an ist. */
+  private _more(hass: Hass, geniusOn: boolean) {
+    const genius = this._state("cleangenius");
+    if (genius === undefined) return nothing;
+    const open = this._moreOpen ?? geniusOn;
+    return html`<div class="fold" data-fold="more">
+      <button class="fold-head" aria-expanded=${open} @click=${() => (this._moreOpen = !open)}>
+        <span>${t(hass, "more")}</span>
+        <span class="fold-value">${geniusOn && !UNAVAILABLE.has(genius) ? `${t(hass, "cleangenius")}: ${optionLabel(hass, genius)}` : ""}</span>
+        <ha-icon icon=${open ? "mdi:chevron-up" : "mdi:chevron-down"}></ha-icon>
+      </button>
+      ${open
+        ? html`<div class="fold-body">
+            ${this._segmented(hass, "cleangenius", "cleangenius", { help: true })}
+            ${this._helpOpen ? html`<div class="help-text" id="genius-help">${t(hass, "cleangenius_help")}</div>` : nothing}
+            ${geniusOn ? this._segmented(hass, "cleangenius_mode", "cleangenius_mode") : nothing}
           </div>`
         : nothing}
     </div>`;
@@ -1520,12 +1654,90 @@ export class MovaControl extends LitElement {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* „Tiefenreinigung“ braucht mehr Platz als die anderen Stufen. */
+    .segmented[data-key="cleaning_route"] button {
+      flex: 1 1 auto;
+    }
     .segmented button.on {
       background: var(--card-background-color, #fff);
       color: var(--ds-gold-text, var(--mvc-accent));
       font-weight: 600;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
       opacity: 1;
+    }
+    .row-value {
+      margin-left: auto;
+      color: var(--ds-gold-text, var(--mvc-accent));
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .range {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .range input {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      margin: 0;
+      accent-color: var(--mvc-accent);
+      touch-action: pan-y;
+    }
+    .range-value {
+      min-width: 52px;
+      text-align: right;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .zones {
+      display: flex;
+      justify-content: space-between;
+    }
+    .zones button {
+      padding: 6px 2px;
+      font-size: 0.85rem;
+      color: var(--secondary-text-color);
+    }
+    .zones button.on {
+      color: var(--ds-gold-text, var(--mvc-accent));
+      font-weight: 600;
+    }
+    .fold-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background: var(--mvc-surface);
+      font-size: 0.85rem;
+      font-weight: 500;
+      text-align: left;
+    }
+    .fold-value {
+      margin-left: auto;
+      color: var(--ds-gold-text, var(--mvc-accent));
+    }
+    .fold-body {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px 0 0;
+    }
+    .help-text {
+      font-size: 0.85rem;
+      line-height: 1.45;
+      color: var(--secondary-text-color);
+    }
+    button.help {
+      display: inline-flex;
+      align-self: center;
+      margin: -12px -8px;
+      padding: 12px 8px;
+      --mdc-icon-size: 18px;
+      color: var(--ds-gold-text, var(--mvc-accent));
     }
     .segmented.locked button.on {
       color: inherit;

@@ -326,7 +326,7 @@
         },
         "einstellungen": {
           "name": "Settings",
-          "description": "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot."
+          "description": "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity, wetness_level (1–32). Without: as currently set on the robot."
         }
       }
     },
@@ -382,7 +382,7 @@
         },
         "einstellungen": {
           "name": "Settings",
-          "description": "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot."
+          "description": "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity, wetness_level (1–32). Without: as currently set on the robot."
         }
       }
     },
@@ -428,7 +428,7 @@
         },
         "einstellungen": {
           "name": "Settings",
-          "description": "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity. Without: as currently set on the robot."
+          "description": "Set before starting: cleangenius, cleangenius_mode, cleaning_mode, cleaning_route, max_suction_power, suction_level, mop_pad_humidity, wetness_level (1–32). Without: as currently set on the robot."
         }
       }
     },

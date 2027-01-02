@@ -1,3 +1,4 @@
+import { wetnessZone } from "../src/wetness";
 import { describe, expect, it } from "vitest";
 import type { Hass } from "../src/hass";
 import { ROOM_NAMES_DE, roomText } from "../src/i18n";
@@ -115,7 +116,17 @@ describe("Einstellungen von jetzt", () => {
     ).toBe("CleanGenius Gründlich · Erst saugen, dann wischen");
     expect(
       jobSettings(hass(), { ...job, einstellungen: { cleaning_mode: "mopping", cleaning_route: "deep", mop_pad_humidity: "wet" } }),
-    ).toBe("Wischen · Nass · Gründlich");
+    ).toBe("Wischen · Nass · Tiefenreinigung");
+    expect(
+      jobSettings(hass(), { ...job, einstellungen: { cleaning_mode: "mopping", wetness_level: "18" } }),
+    ).toBe("Wischen · Feucht (18)");
+  });
+
+  it("nimmt die genaue Wassermenge statt der groben Stufe", () => {
+    const werte = { cleaning_mode: "mopping", mop_pad_humidity: "moist", wetness_level: "18" };
+    expect(currentSettings(from(werte))).toEqual({ cleaning_mode: "mopping", wetness_level: "18" });
+    expect(currentSettings(from({ ...werte, wetness_level: "unavailable" }))).toEqual({ cleaning_mode: "mopping", mop_pad_humidity: "moist" });
+    expect([5, 6, 26, 27].map(wetnessZone)).toEqual(["slightly_dry", "moist", "moist", "wet"]);
   });
 
   it("CleanGenius wählt selbst; Nicht verfügbares fehlt", () => {

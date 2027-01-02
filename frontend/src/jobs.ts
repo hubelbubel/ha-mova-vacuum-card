@@ -3,6 +3,8 @@
  * Gespeichert und ausgeführt wird in der Integration (Aktionen `mova_cockpit.*`); die Karte
  * liest Favoriten und Pläne aus den Attributen ihrer Sensoren. Ohne Lit, damit testbar.
  */
+import { settingOption } from "./settings-catalog";
+import { wetnessZone } from "./wetness";
 import type { Target } from "./actions";
 import { normZone } from "./actions";
 import type { Hass } from "./hass";
@@ -60,7 +62,8 @@ export type SettingKey =
   | "cleaning_route"
   | "max_suction_power"
   | "suction_level"
-  | "mop_pad_humidity";
+  | "mop_pad_humidity"
+  | "wetness_level";
 
 /**
  * Aktuelle Einstellungen des Roboters für einen Auftrag. Nur verfügbare Entitäten; bei Max kein
@@ -81,7 +84,10 @@ export function currentSettings(get: (key: SettingKey) => string | undefined): R
   else {
     put("cleaning_route");
     if (out.max_suction_power !== "on") put("suction_level");
-    if (out.cleaning_mode !== "sweeping") put("mop_pad_humidity");
+    if (out.cleaning_mode !== "sweeping") {
+      put("wetness_level");
+      if (out.wetness_level === undefined) put("mop_pad_humidity");
+    }
   }
   return out;
 }
@@ -142,8 +148,11 @@ export function jobSettings(hass: Hass | undefined, job: Job): string {
   } else {
     if (e.max_suction_power === "on") parts.push(t(hass, "max"));
     else if (e.suction_level) parts.push(optionLabel(hass, e.suction_level));
-    if (e.mop_pad_humidity && e.cleaning_mode !== "sweeping") parts.push(optionLabel(hass, e.mop_pad_humidity));
-    if (e.cleaning_route && e.cleaning_route !== "standard") parts.push(optionLabel(hass, e.cleaning_route));
+    if (e.wetness_level && e.cleaning_mode !== "sweeping") {
+      const level = Number(e.wetness_level);
+      parts.push(`${optionLabel(hass, wetnessZone(level))} (${level})`);
+    } else if (e.mop_pad_humidity && e.cleaning_mode !== "sweeping") parts.push(optionLabel(hass, e.mop_pad_humidity));
+    if (e.cleaning_route && e.cleaning_route !== "standard") parts.push(settingOption(hass, "cleaning_route", e.cleaning_route));
   }
   if (job.wiederholungen > 1) parts.push(`×${job.wiederholungen}`);
   return parts.join(" · ");

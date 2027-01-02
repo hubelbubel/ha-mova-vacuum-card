@@ -108,7 +108,7 @@ SELECTS: dict[str, tuple[str, list[str]]] = {
     ),
     "suction_level": ("Suction Level", ["quiet", "standard", "strong", "turbo"]),
     "mop_pad_humidity": ("Mop Pad Humidity", ["slightly_dry", "moist", "wet"]),
-    "cleaning_route": ("Route", ["quick", "standard"]),
+    "cleaning_route": ("Route", ["quick", "standard", "intensive", "deep"]),
     "mop_temperature": ("Mop Temperature", ["normal", "warm"]),
     "cleangenius_mode": ("CleanGenius Mode", ["vacuum_and_mop", "mop_after_vacuum"]),
     "auto_empty_mode": (
@@ -703,7 +703,12 @@ class Sim:
             self.verfuegbar(r, "detergent_a", True)
         for suffix, value in r.zahlen.items():
             self.pub(f"{r.base}/number/{suffix}/state", value)
-            self.verfuegbar(r, suffix, True)
+            wasser_gesperrt = suffix == "wetness_level" and (
+                genius
+                or r.schalter.get("customized_cleaning", False)
+                or r.auswahl["cleaning_mode"] == "sweeping"
+            )
+            self.verfuegbar(r, suffix, not wasser_gesperrt)
         for suffix, text in r.texte.items():
             self.pub(f"{r.base}/text/{suffix}/state", text)
             self.verfuegbar(r, suffix, True)

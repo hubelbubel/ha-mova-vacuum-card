@@ -113,7 +113,7 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 
 | Reiter | Inhalt |
 |---|---|
-| Steuerung | Status, Karte der Wohnung mit dem Fahrweg der laufenden, sonst der letzten Reinigung, Räume, Zonen, Punkt, Reinigungsart, CleanGenius mit Ablauf, Saugkraft, Wasser, Route, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
+| Steuerung | Status, Karte der Wohnung mit dem Fahrweg der laufenden, sonst der letzten Reinigung, Räume, Zonen, Punkt, Reinigungsart, Saugkraft, Wasser, Route, Mopps waschen, unter „Mehr“ CleanGenius mit Ablauf, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
 | Karte | Karteneditor (siehe unten): ansehen mit Fahrspur, bearbeiten, Räume. Braucht das Add-on MOVA Hub. |
 | Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen, Absaugen und Waschbrett reinigen (Stationsreinigung, wenn MOVA Hub den Knopf „Base Station Cleaning“ anbietet); dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
 | Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius mit Ablauf, Route bzw. Wischart), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
@@ -250,6 +250,8 @@ Die Karte findet die übrigen Entitäten selbst: Das Add-on benennt sie `<domain
 | Karte mit Räumen, Roboter und Station, in eigenen Farben (hell und dunkel) | vorhanden |
 | Umschalter „Aufgeräumte Karte“ (MOVA Hub ab 0.4.6 mit Option `map_clean`), gemerkt je Gerät | vorhanden, an echten Robotern noch nicht geprüft |
 | Räume auf der Karte oder als Chips wählen (alphabetisch), Durchgänge ×1 bis ×3 (ein Wert für alle Räume) | vorhanden |
+| Wassermenge als Regler, 1 bis 32 (bis 5 „Leicht feucht“, 6 bis 26 „Feucht“, ab 27 „Nass“; Antippen setzt 5, 16 oder 27) | vorhanden |
+| Mopps waschen nach Fläche (10 bis 35 m²), Zeit (10 bis 50 min), Raum oder intelligent | vorhanden |
 | Reinigungsart, CleanGenius (Routine, Gründlich) mit Ablauf, Saugkraft (mit Max), Wasser, Route bzw. Wischart | vorhanden |
 | Fahrweg der laufenden Reinigung auf der Karte, gespeicherte Fahrwege in der Statistik | vorhanden |
 | Alles reinigen / Räume reinigen, Pause, Fortsetzen, Stopp, Zur Station, Finden | vorhanden |
@@ -349,7 +351,7 @@ Je Roboter, am Gerät des Roboters (das das Add-on anlegt):
 
 - Mit dem Add-on kann ein Auftrag für mehrere Räume nur eine gemeinsame Zahl an Durchgängen haben.
 - Bei eingeschaltetem CleanGenius sind Modus, Saugkraft, Wasser und Route gesperrt (Vorgabe des Add-ons). Dann stellt die Steuerung den Ablauf ein: „Saugen & Wischen“ oder „Erst saugen, dann wischen“.
-- Gründliches Wischen (Route „Intensiv“ und „Gründlich“, in der MOVA-App nur bei „Wischen“ und „Erst saugen, dann wischen“) bietet das ursprüngliche MOVA Local bis 0.3.20 nur beim V50 Ultra an, MOVA Hub ab 0.4.0 auch beim E40 Ultra und E30 Ultra. Die Steuerung zeigt sie nur in diesen beiden Reinigungsarten. CleanGenius „Gründlich“ ist etwas anderes: Dabei wählt der Roboter Saugkraft und Wasser selbst.
+- Gründliches Wischen (Route „Intensiv“ und „Tiefenreinigung“, in der MOVA-App nur bei „Wischen“ und „Erst saugen, dann wischen“) bietet das ursprüngliche MOVA Local bis 0.3.20 nur beim V50 Ultra an, MOVA Hub ab 0.4.0 auch beim E40 Ultra und E30 Ultra. Die Steuerung zeigt sie nur in diesen beiden Reinigungsarten. CleanGenius „Gründlich“ ist etwas anderes: Dabei wählt der Roboter Saugkraft und Wasser selbst.
 - Die Karte in Steuerung und Dashboard zeigt nur Räume, Wände und Boden; Sperrzonen und Möbel stehen im Reiter „Karte“. Den Fahrweg zeichnet die Oberfläche darüber (siehe „Fahrweg“).
 
 ## Fehlersuche
@@ -403,4 +405,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.6.1: Fahrweg auch für den zweiten Lauf bei „Erst saugen, dann wischen“, letzter Weg in der Steuerung, „Gesaugt“/„Gewischt“ im Verlauf, an echten Robotern noch nicht geprüft. Seit 1.6.0: Umschalter „Aufgeräumte Karte“ und Restzeit des Entkalkers, an echten Robotern noch nicht geprüft. Seit 1.5.2: Das Add-on heißt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.7.0: Wasserregler, „Mopps waschen“ und CleanGenius unter „Mehr“ in der Steuerung, Fahrweg auch für den zweiten Lauf bei „Erst saugen, dann wischen“, letzter Weg in der Steuerung, „Gesaugt“/„Gewischt“ im Verlauf, an echten Robotern noch nicht geprüft. Seit 1.6.0: Umschalter „Aufgeräumte Karte“ und Restzeit des Entkalkers, an echten Robotern noch nicht geprüft. Seit 1.5.2: Das Add-on heißt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

@@ -269,8 +269,9 @@ class Planer:
         """Setzt die Einstellungen des Auftrags; True, wenn sich etwas geändert hat."""
         geaendert = False
         for key, domain in regeln.EINSTELLUNGEN:
-            wert = einstellungen.get(key)
-            entity_id = self.entitaet(domain, key) if wert is not None else None
+            if (wert := einstellungen.get(key)) is None:
+                continue
+            entity_id = self.entitaet(domain, key)
             state = self.hass.states.get(entity_id) if entity_id else None
             if state is None or state.state in ("unavailable", "unknown") or state.state == wert:
                 continue
@@ -279,6 +280,15 @@ class Planer:
                     dienst = "turn_on" if wert == "on" else "turn_off"
                     await self.hass.services.async_call(
                         "switch", dienst, {"entity_id": entity_id}, blocking=True
+                    )
+                elif domain == "number":
+                    if float(state.state) == float(wert):
+                        continue
+                    await self.hass.services.async_call(
+                        "number",
+                        "set_value",
+                        {"entity_id": entity_id, "value": float(wert)},
+                        blocking=True,
                     )
                 elif wert in (state.attributes.get("options") or []):
                     await self.hass.services.async_call(

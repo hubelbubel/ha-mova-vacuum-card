@@ -165,7 +165,7 @@ const SETTING_OPTIONS: Record<"de" | "en", Record<string, string>> = {
   de: {
     "cleaning_route.quick": "Schnell",
     "cleaning_route.intensive": "Intensiv",
-    "cleaning_route.deep": "Tief",
+    "cleaning_route.deep": "Tiefenreinigung",
     "mopping_type.daily": "Täglich",
     "mopping_type.accurate": "Genau",
     "mopping_type.deep": "Tief",
@@ -203,7 +203,7 @@ const SETTING_OPTIONS: Record<"de" | "en", Record<string, string>> = {
   en: {
     "cleaning_route.quick": "Quick",
     "cleaning_route.intensive": "Intensive",
-    "cleaning_route.deep": "Deep",
+    "cleaning_route.deep": "Deep cleaning",
     "mopping_type.daily": "Daily",
     "mopping_type.accurate": "Accurate",
     "mopping_type.deep": "Deep",
@@ -249,6 +249,7 @@ export const IN_CARD = new Set([
   "cleaning_mode",
   "suction_level",
   "mop_pad_humidity",
+  "wetness_level",
   "cleangenius",
   "cleangenius_mode",
   "cleaning_route",

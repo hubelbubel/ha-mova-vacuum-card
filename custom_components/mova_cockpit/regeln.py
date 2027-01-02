@@ -32,8 +32,10 @@ EINSTELLUNGEN: tuple[tuple[str, str], ...] = (
     ("max_suction_power", "switch"),
     ("suction_level", "select"),
     ("mop_pad_humidity", "select"),
+    ("wetness_level", "number"),
 )
 EINSTELLUNG_DOMAIN = dict(EINSTELLUNGEN)
+WASSER_MAX = 32
 
 # Zustände des Saugers, in denen ein neuer Auftrag nicht startet.
 BESCHAEFTIGT = frozenset({"cleaning", "paused", "unavailable", "unknown"})
@@ -102,6 +104,12 @@ def auftrag(daten: Mapping[str, Any]) -> dict[str, Any]:
         for k, v in (daten.get("einstellungen") or {}).items()
         if k in EINSTELLUNG_DOMAIN and v not in (None, "")
     }
+    if "wetness_level" in einstellungen:
+        # Feinstufe 1 bis 32; sie schließt die grobe Stufe ein.
+        einstellungen["wetness_level"] = str(
+            min(WASSER_MAX, max(1, round(float(einstellungen["wetness_level"]))))
+        )
+        einstellungen.pop("mop_pad_humidity", None)
     if einstellungen:
         out["einstellungen"] = einstellungen
     return out

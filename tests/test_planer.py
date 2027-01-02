@@ -97,6 +97,18 @@ async def test_favorit_speichern_starten_loeschen(
         await _rufen(hass, "starten", favorit=favorit["id"])
 
 
+async def test_start_setzt_die_wassermenge(
+    hass: HomeAssistant, loaded: MockConfigEntry, dienste: dict[str, list[ServiceCall]]
+) -> None:
+    gesetzt = async_mock_service(hass, "number", "set_value")
+    entity_id = "number.mova_e40_ultra_wetness_level"
+    hass.states.async_set(entity_id, "16.0")
+    await _rufen(hass, "starten", ziel="alles", einstellungen={"wetness_level": "16"})
+    assert not gesetzt
+    await _rufen(hass, "starten", ziel="alles", einstellungen={"wetness_level": "18"})
+    assert [c.data for c in gesetzt] == [{"entity_id": entity_id, "value": 18.0}]
+
+
 async def test_aenderungen_kommen_im_browser_an(
     hass: HomeAssistant, loaded: MockConfigEntry, dienste: dict[str, list[ServiceCall]]
 ) -> None:

@@ -99,3 +99,14 @@ def test_letzter_lauf() -> None:
     )
     assert lauf == regeln.Lauf(start=200.0, minuten=12, flaeche=9, fertig=False)
     assert regeln.letzter_lauf({}) is None
+
+
+def test_wassermenge_im_auftrag() -> None:
+    def wasser(wert: str) -> dict[str, str]:
+        einstellungen = {"mop_pad_humidity": "moist", "wetness_level": wert}
+        return regeln.auftrag({"einstellungen": einstellungen})["einstellungen"]
+
+    assert wasser("18.0") == {"wetness_level": "18"}
+    assert wasser("99") == {"wetness_level": "32"}
+    with pytest.raises(ValueError):
+        wasser("nass")

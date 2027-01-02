@@ -1,7 +1,11 @@
 # Änderungen
 
-## 1.6.1 – 02.01.2027
+## 1.7.0 – 02.01.2027
 
+- Steuerung, Wasser: Regler von 1 bis 32 wie in der MOVA-App, mit den Bereichen „Leicht feucht“, „Feucht“ und „Nass“ zum Antippen. Favoriten und geplante Läufe merken sich den genauen Wert.
+- Steuerung, neue Zeile „Mopps waschen“: nach wie viel m² der Roboter zur Station fährt und die Mopps wäscht (10 bis 35 m²), wahlweise nach Zeit, Raum oder intelligent.
+- CleanGenius steht jetzt unter „Mehr“, mit einem „i“ und einer kurzen Erklärung. Ist es an, bleibt „Mehr“ offen.
+- Die Route „Gründlich“ heißt „Tiefenreinigung“ wie in der MOVA-App.
 - Behoben: Bei „Erst saugen, dann wischen“ fehlte der zweiten Reinigung der Fahrweg. Fehlt er einer früheren Reinigung, holt die Statistik ihn beim Antippen nach, solange MOVA Hub ihn noch kennt.
 - Steuerung und Karte zeigen jetzt auch nach der Fahrt den Weg der letzten Reinigung, darunter steht, welche es war.
 - Letzte Reinigungen: Neben der Uhrzeit steht „Gesaugt“, „Gewischt“ oder „Gesaugt und gewischt“, wenn es die genaue Spur gibt (MOVA Hub ab 0.4.0). Das Wegsymbol entfällt.
