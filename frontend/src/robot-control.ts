@@ -57,9 +57,12 @@ import {
   type Palette,
   type Rgb,
   type Track,
+  type TrackKind,
   type TrackReply,
 } from "./map";
 import { MapPainter } from "./map-painter";
+import { runs } from "./stats";
+import { kindText, when } from "./stats-view";
 import { panelPath } from "./panel-route";
 import { heroHeader } from "./header";
 import { baseStyles, headerStyles } from "./styles";
@@ -106,6 +109,16 @@ interface MapInfo {
   attrs: Record<string, any>;
 }
 
+/** Fahrweg der letzten fertigen Reinigung. */
+interface LastTrack {
+  start: number;
+  track: Track;
+  kind?: TrackKind | null;
+}
+/** So oft und in diesem Abstand nach dem letzten Fahrweg fragen; das Add-on braucht nach der Fahrt einen Moment. */
+const LAST_TRIES = 3;
+const LAST_RETRY_MS = 20_000;
+
 export class MovaControl extends LitElement {
   @property({ attribute: false }) hass?: Hass;
   /** Sauger-Entität des Add-ons, etwa vacuum.mova_e40_ultra. */
@@ -144,6 +157,12 @@ export class MovaControl extends LitElement {
   private _trackLoaded = 0;
   /** Ohne Integration MOVA Cockpit für diesen Sauger gibt es keinen Fahrweg. */
   private _trackMissing = false;
+  /** Letzte Reinigung: ihr Weg steht auf der Karte, solange keine läuft. */
+  @state() private _last?: LastTrack;
+  private _lastHistory?: unknown;
+  private _lastStart?: number;
+  private _lastTries = 0;
+  private _lastAsked = 0;
   private _trackPathKey = "";
   private _trackPathD = "";
 
@@ -160,6 +179,9 @@ export class MovaControl extends LitElement {
       this._track = undefined;
       this._trackPose = "";
       this._trackMissing = false;
+      this._last = undefined;
+      this._lastHistory = undefined;
+      this._lastStart = undefined;
     }
     if (changed.has("hass")) this._watchTrack();
   }
@@ -167,10 +189,11 @@ export class MovaControl extends LitElement {
   /** Läuft eine Reinigung, den Fahrweg nachladen, sobald sich die Position ändert. */
   private _watchTrack(): void {
     const hass = this.hass;
-    if (!hass || !this.vacuum) return;
+    if (!hass || !this.vacuum || this.mode === "kompakt") return;
     if (!this._taskRunning()) {
       this._track = undefined;
       this._trackPose = "";
+      this._watchLast(hass);
       return;
     }
     if (this._trackMissing || !hass.callWS) return;
@@ -182,6 +205,38 @@ export class MovaControl extends LitElement {
     this._trackLoaded = Date.now();
     this._trackPose = pose;
     void this._loadTrack();
+  }
+
+  /** Den Weg der letzten Reinigung im Verlauf laden; fehlt er noch, später noch zweimal fragen. */
+  private _watchLast(hass: Hass): void {
+    if (!hass.callWS) return;
+    const id = this._resolved(hass).ids.cleaning_history;
+    const history = id ? hass.states[id]?.attributes : undefined;
+    if (history !== this._lastHistory) {
+      this._lastHistory = history;
+      const start = runs(history as Record<string, unknown> | undefined).pop()?.start;
+      if (start !== this._lastStart) {
+        this._lastStart = start;
+        this._last = undefined;
+        this._lastTries = 0;
+        this._lastAsked = 0;
+      }
+    }
+    if (this._lastStart === undefined || this._last || this._lastTries >= LAST_TRIES) return;
+    if (Date.now() - this._lastAsked < LAST_RETRY_MS) return;
+    this._lastAsked = Date.now();
+    this._lastTries++;
+    void this._loadLast(hass, this.vacuum, this._lastStart);
+  }
+
+  private async _loadLast(hass: Hass, vacuum: string, start: number): Promise<void> {
+    try {
+      const reply = await hass.callWS!<TrackReply>({ type: `${DOMAIN}/fahrweg`, sauger: vacuum, start });
+      const track = mergeTrack(undefined, reply, 0);
+      if (track && vacuum === this.vacuum && start === this._lastStart) this._last = { start, track, kind: reply.art };
+    } catch {
+      // Kein Weg: Die Karte bleibt ohne Linie.
+    }
   }
 
   private async _loadTrack(): Promise<void> {
@@ -202,12 +257,19 @@ export class MovaControl extends LitElement {
     }
   }
 
-  /** Fahrweg in Bildpixeln, bis zur aktuellen Position; leer, wenn er zu einer anderen Karte gehört. */
+  /** Der gezeigte Fahrweg: der laufende, sonst der letzte; undefined, wenn er zu einer anderen Karte gehört. */
+  private _shownTrack(map: MapInfo): Track | undefined {
+    const track = this._taskRunning() ? this._track : this._last?.track;
+    return track && (track.map === null || track.map === String(map.attrs.map_id ?? "")) ? track : undefined;
+  }
+
+  /** Fahrweg in Bildpixeln, bei einer laufenden Reinigung bis zur aktuellen Position. */
   private _trackD(map: MapInfo, pose: Pose | null | undefined): string {
-    const track = this._track;
-    if (!track || !this._taskRunning()) return "";
-    if (track.map !== null && track.map !== String(map.attrs.map_id ?? "")) return "";
-    const key = `${map.key}|${track.version}|${track.points.length}|${track.parts ? this._trackLoaded : ""}|${pose?.x},${pose?.y}`;
+    const track = this._shownTrack(map);
+    if (!track) return "";
+    const running = this._taskRunning();
+    if (!running) pose = undefined;
+    const key = `${running ? "" : this._last?.start}|${map.key}|${track.version}|${track.points.length}|${track.parts ? this._trackLoaded : ""}|${pose?.x},${pose?.y}`;
     if (key !== this._trackPathKey) {
       this._trackPathKey = key;
       this._trackPathD = trackD(track, map.toImage, pose);
@@ -511,7 +573,14 @@ export class MovaControl extends LitElement {
       <canvas></canvas>
       ${p.ready ? this._overlay(map) : nothing}
     </div>
-    ${this._taskRunning() ? nothing : this._mapTools(hass)} ${this._tidyToggle(hass)}`;
+    ${this._lastCaption(hass, map)} ${this._taskRunning() ? nothing : this._mapTools(hass)} ${this._tidyToggle(hass)}`;
+  }
+
+  /** Zu welcher Reinigung der Weg auf der Karte gehört, wenn gerade keine läuft. */
+  private _lastCaption(hass: Hass, map: MapInfo) {
+    if (this._taskRunning() || !this._last || !this._shownTrack(map)) return nothing;
+    const text = [when(hass, this._last.start), kindText(hass, this._last.kind)].filter(Boolean).join(" · ");
+    return html`<div class="last-run">${t(hass, "track_last")}: ${text}</div>`;
   }
 
   /** Umschalter „Aufgeräumte Karte“, nur wenn das Add-on sie liefert. */
@@ -618,7 +687,7 @@ export class MovaControl extends LitElement {
           }
         </g>`;
       })}
-      ${track ? svg`<path class="track" d=${track} stroke-width=${1.6 * scale}></path>` : nothing}
+      ${track ? svg`<path class="track ${this._taskRunning() ? "" : "last"}" d=${track} stroke-width=${1.6 * scale}></path>` : nothing}
       ${charger ? this._charger(map.toImage, charger, scale) : nothing}
       ${this._target === "zones" && !this._taskRunning() ? this._zoneShapes(map, scale) : nothing}
       ${this._target === "point" && this._point && !this._taskRunning() ? this._pointMarker(map, scale) : nothing}
@@ -1223,6 +1292,14 @@ export class MovaControl extends LitElement {
       stroke-opacity: 0.75;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+    .overlay .track.last {
+      stroke-opacity: 0.5;
+    }
+    .last-run {
+      margin: 0 18px 8px;
+      font-size: 0.8rem;
+      color: var(--secondary-text-color);
     }
     .overlay .label circle {
       fill: var(--mvc-accent);

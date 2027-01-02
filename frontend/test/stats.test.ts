@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { averages, duration, niceMax, runs, textKey } from "../src/stats";
+import { kindText } from "../src/stats-view";
+import { runLabel } from "../src/i18n";
+import type { Hass } from "../src/hass";
 
 const history = {
   "12-09 10:00": {
@@ -52,5 +55,19 @@ describe("Formate", () => {
     expect(niceMax(42)).toBe(50);
     expect(niceMax(21)).toBe(25);
     expect(niceMax(0)).toBe(10);
+  });
+});
+
+describe("Was getan wurde", () => {
+  const hass = { states: {}, language: "de" } as unknown as Hass;
+  it("nennt Saugen und Wischen, ohne genaue Spur nichts", () => {
+    expect(kindText(hass, "saugen")).toBe("Gesaugt");
+    expect(kindText(hass, "wischen")).toBe("Gewischt");
+    expect(kindText(hass, null)).toBeUndefined();
+  });
+
+  it("verwechselt eigene Werte je Raum nicht mit gewählten Räumen", () => {
+    expect(runLabel(hass, "cleaning")).toBe("Ganze Wohnung");
+    expect(runLabel(hass, "customized_cleaning")).toBe("Eigene Werte je Raum");
   });
 });

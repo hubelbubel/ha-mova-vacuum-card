@@ -745,14 +745,17 @@ export class MovaPanel extends LitElement {
           configured: robot.configured,
           now: new Date(),
         })}
-        <section class="group" data-group="letzte">
+        <section class="group" data-group="letzte" @mova-track=${(e: CustomEvent<{ start: number }>) => {
+          const key = String(Math.round(e.detail.start));
+          if (archive && !archive.wege?.some((s) => String(Math.round(s)) === key)) void this._loadArchive(robot.vacuum);
+        }}>
           <h2><ha-icon icon="mdi:history"></ha-icon>${t(hass, "recent")}</h2>
           ${recentRuns({
             hass,
             robot: resolved,
             selectedRun: this._selectedRun,
             selectRun: (i) => (this._selectedRun = i),
-            tracks: archive?.wege,
+            kinds: archive ? (archive.wege_art ?? {}) : undefined,
           })}
         </section>
         ${robot.configured

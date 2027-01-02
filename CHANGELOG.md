@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.6.1 – 02.01.2027
+
+- Behoben: Bei „Erst saugen, dann wischen“ fehlte der zweiten Reinigung der Fahrweg. Fehlt er einer früheren Reinigung, holt die Statistik ihn beim Antippen nach, solange MOVA Hub ihn noch kennt.
+- Steuerung und Karte zeigen jetzt auch nach der Fahrt den Weg der letzten Reinigung, darunter steht, welche es war.
+- Letzte Reinigungen: Neben der Uhrzeit steht „Gesaugt“, „Gewischt“ oder „Gesaugt und gewischt“, wenn es die genaue Spur gibt (MOVA Hub ab 0.4.0). Das Wegsymbol entfällt.
+- „Raumweise“ heißt jetzt „Eigene Werte je Raum“: Gemeint war der Schalter „Raumweise Einstellungen“, nicht eine Auswahl von Räumen.
+
 ## 1.6.0 – 30.12.2026
 
 - Neuer Umschalter „Aufgeräumte Karte“ unter der Karte in der Steuerung: zeigt die Wohnung ohne die falschen Flächen, die der Laser hinter Spiegeln und Fenstern sieht. Auch die Karte früherer Reinigungen in der Statistik folgt der Wahl. Er erscheint mit MOVA Hub ab 0.4.6, wenn dort die Option `map_clean` eingeschaltet ist, und gilt je Gerät (Handy, Tablet).

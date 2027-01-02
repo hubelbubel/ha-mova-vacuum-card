@@ -113,7 +113,7 @@ Erscheint nach der Einrichtung links in der Seitenleiste, für alle Benutzer. Ob
 
 | Reiter | Inhalt |
 |---|---|
-| Steuerung | Status, Karte der Wohnung mit dem Fahrweg der laufenden Reinigung, Räume, Zonen, Punkt, Reinigungsart, CleanGenius mit Ablauf, Saugkraft, Wasser, Route, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
+| Steuerung | Status, Karte der Wohnung mit dem Fahrweg der laufenden, sonst der letzten Reinigung, Räume, Zonen, Punkt, Reinigungsart, CleanGenius mit Ablauf, Saugkraft, Wasser, Route, Favoriten, Planen, Fortschritt. Dasselbe wie die große Karte. |
 | Karte | Karteneditor (siehe unten): ansehen mit Fahrspur, bearbeiten, Räume. Braucht das Add-on MOVA Hub. |
 | Pflege | Station (Frischwasser, Schmutzwasser, Staubbeutel, Reinigungsmittel) mit Mopps waschen, trocknen, Absaugen und Waschbrett reinigen (Stationsreinigung, wenn MOVA Hub den Knopf „Base Station Cleaning“ anbietet); dazu alle Teile, die der Roboter meldet, fällige zuerst. Je Teil eine Zeichnung, wo es sitzt, Prozent, Reststunden, ob wechseln, reinigen oder nachfüllen, ein Hinweis und der Knopf zum Zurücksetzen mit Rückfrage. |
 | Einstellungen | Zuerst die Räume (siehe unten), dann alle Einstellungen des Roboters nach Themen (Reinigung, Teppich, Hindernisse, Station, Nicht stören, Akku, Roboter), mit einem Satz Erklärung. Was die Steuerung schon hat (Modus, Saugkraft, Max, Wasser, CleanGenius mit Ablauf, Route bzw. Wischart), fehlt hier. Unbekannte Einstellungen stehen unter „Weitere“. |
@@ -179,7 +179,7 @@ Räume, die der Roboter als ausgeblendet meldet, fehlen hier.
 | Vergleich der Roboter | Summe der letzten 12 Wochen bzw. Monate je Roboter, der gewählte farbig | Langzeitstatistik; nur bei mindestens 2 Robotern |
 | Räume | Wie oft jeder Raum in den letzten 30 Tagen gereinigt wurde und wann zuletzt; am längsten nicht gereinigte zuerst | Archiv (gereinigte Räume je Lauf) |
 | Wann gereinigt wird | Starts je Wochentag und Zeitfeld, je dunkler, desto mehr. Feld antippen zeigt die Zahl. | Archiv und Verlauf des Add-ons |
-| Letzte Reinigungen | Diagramm und Liste der letzten 20; Reinigungen mit gespeichertem Fahrweg tragen ein Wegsymbol, angetippt zeigt eine Karte den Weg (grün der Start, gold das Ende) | Verlauf des Add-ons, Fahrweg aus dem Archiv |
+| Letzte Reinigungen | Diagramm und Liste der letzten 20; mit genauer Spur steht „Gesaugt“, „Gewischt“ oder „Gesaugt und gewischt“ dabei (eine Art zählt ab 10 % der Strecke). Angetippt zeigt eine Karte den Weg (grün der Start, gold das Ende). „Eigene Werte je Raum“ heißt: „Raumweise Einstellungen“ war an | Verlauf des Add-ons, Fahrweg aus dem Archiv |
 
 | Schwelle | Wert |
 |---|---|
@@ -205,7 +205,9 @@ Beim ersten Start übernimmt die Integration die 20 Reinigungen, die das Add-on 
 
 ### Fahrweg
 
-Mit MOVA Hub ab 0.4.0 zeigt die Integration die Spur, die der Roboter selbst aufzeichnet: in der Steuerung während der Reinigung, in der Statistik je Lauf und im Reiter „Karte“ mit Farben für Saugen, Wischen und beides. Nach jeder Reinigung merkt sie sich die Spur im Archiv.
+Mit MOVA Hub ab 0.4.0 zeigt die Integration die Spur, die der Roboter selbst aufzeichnet: in der Steuerung während der Reinigung und danach die der letzten, in der Statistik je Lauf und im Reiter „Karte“ mit Farben für Saugen, Wischen und beides. Nach jeder Reinigung merkt sie sich die Spur im Archiv. Fehlt sie dort, fragt sie beim Antippen noch einmal das Add-on.
+
+„Erst saugen, dann wischen“ meldet der Roboter als zwei Reinigungen, deshalb stehen zwei Einträge im Verlauf. Jeder bekommt nur seinen Teil der Spur. Die Karte zeigt den zweiten, also das Wischen.
 
 Fehlt die genaue Spur oder läuft das ursprüngliche Add-on, gilt der gesammelte Weg: Dieses Add-on gibt nur seine Position heraus (`vacuum_position` der Kartenkamera, etwa alle 2 Sekunden neu). Die Integration sammelt diese Positionen, solange der Sauger reinigt, pausiert, zurückfährt oder einen Fehler meldet, und gibt den Weg dem Lauf, der danach im Verlauf des Add-ons erscheint. Steuerung und Karte zeigen ihn während der Reinigung als goldene Linie bis zum Roboter, die Statistik je gespeicherter Reinigung.
 
@@ -215,6 +217,7 @@ Fehlt die genaue Spur oder läuft das ursprüngliche Add-on, gilt der gesammelte
 | Punkte je Reinigung | höchstens 4000; darüber fällt jeder zweite weg |
 | Gemerkte Fahrwege | die letzten 60 Reinigungen |
 | Offener Weg ohne Eintrag im Verlauf | wird nach 12 Stunden verworfen |
+| Zweiter Lauf nach „Erst saugen, dann wischen“ | der gesammelte Weg beginnt neu, sobald der Sauger höchstens 600 mm von der Station entfernt ist |
 | Anderer Kartenstand (Etage) | der Weg beginnt neu; gespeicherte Wege anderer Karten zeigt die Statistik nicht |
 
 Weil beim gesammelten Weg nur alle paar Sekunden eine Position kommt, sind Ecken abgerundet und schmale Bahnen nicht genau getroffen. Reinigungen vor dieser Version haben keinen Fahrweg.
@@ -400,4 +403,4 @@ python dev/simulator.py                  # nur der Simulator (MQTT-Broker + zwei
 
 ## Stand
 
-Version 1.6.0: Umschalter „Aufgeräumte Karte“ und Restzeit des Entkalkers, an echten Robotern noch nicht geprüft. Seit 1.5.2: Das Add-on heißt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.
+Version 1.6.1: Fahrweg auch für den zweiten Lauf bei „Erst saugen, dann wischen“, letzter Weg in der Steuerung, „Gesaugt“/„Gewischt“ im Verlauf, an echten Robotern noch nicht geprüft. Seit 1.6.0: Umschalter „Aufgeräumte Karte“ und Restzeit des Entkalkers, an echten Robotern noch nicht geprüft. Seit 1.5.2: Das Add-on heißt MOVA Hub. Seit 1.5.1: Raumnamen überall deutsch, Fahrspur gehört zur richtigen Karte. Seit 1.5.0: Karteneditor für jeden Roboter, genaue Fahrspur und Räume für alle Roboter, zusammen mit dem Add-on MOVA Hub ab 0.4.0. Geprüft mit simulierten Robotern, nicht an echten. Seit 1.4.2: Kopf der Seitenleiste bleibt am iPhone beim Scrollen sichtbar. Seit 1.4.1: Favoriten und geplante Läufe erscheinen und verschwinden sofort, Pop-ups im Design der Seitenleiste. Seit 1.4.0: Benachrichtigung bei ungeplanter Pause. Seit 1.3.2: Diagnose-Datei mit allen Entitäten und Verlauf. Seit 1.3.1: Räume alphabetisch in der Steuerung. Seit 1.3.0: Fahrweg auf der Karte und je Reinigung, Route und CleanGenius-Ablauf in der Steuerung. Aussehen „Anthrazit & Gold“.

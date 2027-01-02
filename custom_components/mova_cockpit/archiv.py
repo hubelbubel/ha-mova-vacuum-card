@@ -64,10 +64,12 @@ class Archiv:
         self.weg_fassung = 0
         """Steigt, wenn der laufende Weg neu beginnt oder ausgedünnt wird."""
         self._weg_seit = 0.0
-        self._weg_warten = False
+        self.weg_wartet = False
         """Nach einem übernommenen Lauf: erst wieder sammeln, wenn der Sauger nicht mehr fährt."""
         self.bei_lauf: Callable[[float], None] | None = None
         """Wird mit dem Start aufgerufen, wenn eine eben beendete Reinigung im Verlauf steht."""
+        self.letzte_spur: dict[str, Any] | None = None
+        """Für die Diagnose: woher die zuletzt geholte Spur kam oder warum es keine gibt."""
         self._alt = alt
         self.laeufe: list[dict[str, Any]] = []
         self.wechsel: dict[str, list[str]] = {}
@@ -86,20 +88,21 @@ class Archiv:
             "wechsel": self.wechsel,
             "raumnamen": self.raumnamen,
             "wege": sorted(float(k) for k in self.wege),
+            "wege_art": {k: art for k, w in self.wege.items() if (art := w.get("art"))},
         }
 
     def fahrweg(self, start: float | None = None, ab: int = 0) -> dict[str, Any] | None:
         """Weg eines Laufs (`start`) oder der laufenden Reinigung, Punkte ab dem Punkt `ab`."""
-        spur = None
+        spur = art = None
         if start is not None:
             weg = self.wege.get(_schluessel(start))
             if weg is None:
                 return None
-            spur = weg.get("spur")
+            spur, art = weg.get("spur"), weg.get("art")
             punkte, karte, aktiv, fassung = weg["punkte"], weg.get("karte"), False, 0
         else:
             punkte, karte, fassung = self.weg, self.weg_karte, self.weg_fassung
-            aktiv = bool(punkte) and not self._weg_warten
+            aktiv = bool(punkte) and not self.weg_wartet
         ab = max(0, ab)
         antwort = {
             "karte": karte,
@@ -108,11 +111,19 @@ class Archiv:
             "fassung": fassung,
             "aktiv": aktiv,
         }
-        return {**antwort, "spur": spur} if spur else antwort
+        return {**antwort, "spur": spur, "art": art} if spur else antwort
+
+    def eigene_spur(self, start: float, spur: Fahrspur) -> Fahrspur | None:
+        """Nur der Teil der Spur, der zu diesem Lauf gehört; None, wenn nichts übrig bleibt."""
+        teile = regeln.spur_ausduennen(spur.teile)
+        davor = [lauf["start"] for lauf in self.laeufe if lauf["start"] < start - 1]
+        vorige = self.wege.get(_schluessel(max(davor)), {}).get("spur") if davor else None
+        teile = regeln.spur_rest(teile, vorige or [])
+        return Fahrspur(spur.karte, teile) if teile else None
 
     @callback
     def spur_merken(self, start: float, spur: Fahrspur) -> None:
-        """Genaue Spur zu einem Lauf; sie ersetzt die gesammelten Punkte.
+        """Genaue Spur zu einem Lauf (aus `eigene_spur`); sie ersetzt die gesammelten Punkte.
 
         Die Karte bleibt die der gesammelten Punkte: MOVA Local 0.4.0 nannte bei der Spur einen
         Sitzungszähler des Roboters statt der Karte.
@@ -122,7 +133,8 @@ class Archiv:
             "karte": self.wege.get(schluessel, {}).get("karte") or spur.karte,
             "karte_gilt": True,
             "punkte": [],
-            "spur": regeln.spur_ausduennen(spur.teile),
+            "spur": spur.teile,
+            "art": regeln.spur_art(spur.teile),
         }
         self._wege_kuerzen()
         self._wege_speichern()
@@ -151,6 +163,9 @@ class Archiv:
             k: {**w, "karte": None} if w.get("spur") and not w.get("karte_gilt") else w
             for k, w in wege.get("wege", {}).items()
         }
+        for w in self.wege.values():
+            if w.get("spur") and "art" not in w:  # bis 1.6.0 nicht gespeichert
+                w["art"] = regeln.spur_art(w["spur"])
         offen = wege.get("offen") or {}
         self.weg = list(offen.get("punkte", []))
         self.weg_karte = offen.get("karte")
@@ -255,9 +270,13 @@ class Archiv:
         """Position des Saugers an den laufenden Weg hängen; True, wenn er sich geändert hat."""
         sauger = self.hass.states.get(self.planer.vacuum)
         if sauger is None or sauger.state not in regeln.WEG_FAHRT:
-            self._weg_warten = False
+            self.weg_wartet = False
             return False
-        if self._weg_warten:
+        if self.weg_wartet and sauger.state == "cleaning" and regeln.an_station(attributes):
+            # „Erst saugen, dann wischen“: Zwischen den zwei Läufen wäscht der Roboter in der
+            # Station die Mopps, der Zustand bleibt „cleaning“. Ab hier beginnt der zweite Lauf.
+            self.weg_wartet = False
+        if self.weg_wartet:
             return False
         punkt = regeln.weg_punkt(attributes.get("vacuum_position"))
         if punkt is None:
@@ -284,7 +303,7 @@ class Archiv:
         self.weg = []
         self.weg_fassung += 1
         sauger = self.hass.states.get(self.planer.vacuum)
-        self._weg_warten = sauger is not None and sauger.state in regeln.WEG_FAHRT
+        self.weg_wartet = sauger is not None and sauger.state in regeln.WEG_FAHRT
         self._wege_speichern()
 
     def _uebernehmen(self, attributes: Any) -> bool:
@@ -302,11 +321,12 @@ class Archiv:
             self._warten = True
         if self.weg:
             self._weg_abgeben(neu[-1]["start"])
-            if self.bei_lauf is not None:
-                self.bei_lauf(neu[-1]["start"])
         self.laeufe.extend(neu)
         self.laeufe.sort(key=lambda lauf: lauf["start"])
         del self.laeufe[:-MAX_LAEUFE]
+        # Auch ohne gesammelte Punkte: Die genaue Spur kennt das Add-on trotzdem.
+        if self.bei_lauf is not None:
+            self.bei_lauf(neu[-1]["start"])
         return True
 
 

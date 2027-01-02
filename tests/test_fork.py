@@ -218,6 +218,52 @@ async def test_spur_nach_dem_lauf_ins_archiv(
     assert [t["art"] for t in archiv.wege["5000"]["spur"]] == ["saugen", "wischen"]
 
 
+async def test_zweiter_lauf_bekommt_nur_seine_spur(
+    hass: HomeAssistant,
+    zwei: MockConfigEntry,
+    hass_ws_client: WebSocketGenerator,
+    aioclient_mock: AiohttpClientMocker,
+) -> None:
+    """Erst saugen, dann wischen: Das Add-on hängt die zweite Spur an die erste."""
+    saugen = {"type": "sweep", "points": [[0, 0], [1000, 0], [1000, 500]]}
+    rueckweg = {"type": "sweep", "points": [*saugen["points"], [0, 500]]}
+    wischen = {"type": "mop", "points": [[0, 0], [0, 900]]}
+    archiv = zwei.runtime_data.roboter[DID].archiv
+    archiv.laeufe = [{"start": 1000.0}, {"start": 5000.0}]
+    aioclient_mock.get(f"{URL}/api/robots", json=ROBOTER)
+    aioclient_mock.get(f"{URL}/api/gallery", json={"history_maps": []})
+    spur = f"{URL}/api/map/path"
+    aioclient_mock.get(spur, json={**SPUR, "segments": [saugen]})
+    archiv.bei_lauf(1000.0)
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+    # Nichts gesammelt und das Add-on kennt nur die alte Spur: kein falscher Weg.
+    frage = {"type": "mova_cockpit/fahrweg", "sauger": VACUUM, "start": 5000.0}
+    hass.states.async_set(VACUUM, "docked")
+    assert (await _ws(hass_ws_client, hass, **frage))["error"]["code"] == "not_found"
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{URL}/api/robots", json=ROBOTER)
+    aioclient_mock.get(spur, json={**SPUR, "segments": [rueckweg, wischen]})
+    r = (await _ws(hass_ws_client, hass, **frage))["result"]
+    assert r["spur"] == [{"art": "wischen", "punkte": [0, 0, 0, 900]}]
+    assert r["art"] == "wischen"
+    assert archiv.daten["wege_art"] == {"1000": "saugen", "5000": "wischen"}
+    frage["start"] = 7777.0
+    assert (await _ws(hass_ws_client, hass, **frage))["error"]["code"] == "not_found"
+
+
+def test_art_und_rest_der_spur() -> None:
+    saugen = {"art": "saugen", "punkte": [0, 0, 1000, 0]}
+    kurz = {"art": "wischen", "punkte": [0, 0, 0, 50]}
+    lang = {"art": "wischen", "punkte": [0, 0, 0, 900]}
+    assert regeln.spur_art([saugen, kurz]) == "saugen"
+    assert regeln.spur_art([saugen, lang]) == "beides"
+    assert regeln.spur_art([]) is None
+    assert regeln.spur_rest([saugen, lang], [lang]) == [saugen, lang]
+    assert regeln.spur_rest([lang], [saugen, lang]) == [lang]
+
+
 async def test_ohne_genaue_spur_bleiben_die_punkte(
     hass: HomeAssistant,
     zwei: MockConfigEntry,

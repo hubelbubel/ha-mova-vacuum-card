@@ -59,7 +59,10 @@ export class MovaRunMap extends LitElement {
     } catch {
       track = null;
     }
-    if (key === this._loadedFor) this._track = track;
+    if (key !== this._loadedFor) return;
+    this._track = track;
+    // Die Spur kann eben erst vom Add-on gekommen sein: Dann kennt das Archiv jetzt auch die Art.
+    if (track) this.dispatchEvent(new CustomEvent("mova-track", { detail: { start: this.start }, bubbles: true, composed: true }));
   }
 
   private _camera() {

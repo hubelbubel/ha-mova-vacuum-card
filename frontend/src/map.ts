@@ -217,9 +217,12 @@ export const MAP_DARK = {
   floor: "#2d3238",
 };
 
+/** Was der Roboter auf einer Spur getan hat. */
+export type TrackKind = "saugen" | "wischen" | "beides";
+
 /** Ein Stück der genauen Spur (Fork des Add-ons ab 0.4.0): Zwischen den Stücken ist der Roboter anders gefahren. */
 export interface TrackPart {
-  art: "saugen" | "wischen" | "beides";
+  art: TrackKind;
   punkte: number[];
 }
 
@@ -233,6 +236,8 @@ export interface TrackReply {
   aktiv: boolean;
   /** Genaue Spur, immer ganz; fehlt beim ursprünglichen Add-on. */
   spur?: TrackPart[];
+  /** Art des ganzen Laufs; nur bei einem fertigen Lauf mit genauer Spur. */
+  art?: TrackKind | null;
 }
 
 /** Fahrweg, wie ihn die Oberfläche hält. */

@@ -81,10 +81,13 @@ def _roboter(hass: HomeAssistant, r: Roboter) -> dict[str, Any]:
                     "karte": w.get("karte"),
                     "punkte": len(w["punkte"]) // 2,
                     "genau": "spur" in w,
+                    "art": w.get("art"),
                 }
                 for start, w in archiv.wege.items()
             },
+            "letzte_spur": archiv.letzte_spur,
             "laufender_weg": {
+                "wartet": archiv.weg_wartet,
                 "karte": archiv.weg_karte,
                 "anzahl": len(archiv.weg) // 2,
                 "letzte_punkte": str(archiv.weg[-40:]),

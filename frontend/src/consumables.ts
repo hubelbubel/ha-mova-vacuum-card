@@ -3,6 +3,7 @@
  * sitzt (für die Zeichnung), wann es voraussichtlich fällig wird und wann es zuletzt gewechselt wurde.
  * Ohne Lit, damit testbar.
  */
+import type { TrackKind } from "./map";
 import { lookup, type Robot } from "./entities";
 import { numberOf, stateOf, type Hass } from "./hass";
 import { PARTS, levelOf, type Level } from "./maintenance";
@@ -60,6 +61,8 @@ export interface Archive {
   raumnamen: Record<string, string>;
   /** Starts der Läufe mit gespeichertem Fahrweg (die jüngsten). */
   wege?: number[];
+  /** Was auf diesen Fahrwegen getan wurde: Start (ganze Sekunden) → Art; nur mit genauer Spur. */
+  wege_art?: Record<string, TrackKind>;
 }
 
 const DAY = 86400;

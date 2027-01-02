@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+import math
 import re
 from typing import Any, Literal
 
@@ -357,6 +358,53 @@ def weg_anhaengen(punkte: list[int], punkt: tuple[int, int]) -> int:
         behalten.append(paare[-1])
     punkte[:] = [v for paar in behalten for v in paar]
     return 2
+
+
+STATION_MM = 600
+"""So nah an der Station gilt der Sauger als in der Station."""
+
+
+def an_station(attributes: Mapping[str, Any]) -> bool:
+    """True, wenn die Karte den Sauger in der Station zeigt."""
+    sauger = weg_punkt(attributes.get("vacuum_position"))
+    station = weg_punkt(attributes.get("charger_position"))
+    if sauger is None or station is None:
+        return False
+    return math.dist(sauger, station) <= STATION_MM
+
+
+def spur_rest(teile: list[dict[str, Any]], vorige: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Die Spur ohne die des vorigen Laufs, mit der sie beginnt; beide ausgedünnt.
+
+    „Erst saugen, dann wischen“ fährt der Roboter als zwei Läufe, das Add-on hängt die Spur des
+    zweiten an die des ersten. Der letzte Teil des ersten Laufs kann danach noch gewachsen sein
+    (Rückweg zur Station). Beginnt die Spur anders, bleibt sie ganz.
+    """
+    n = len(vorige)
+    if not n or len(teile) < n or teile[: n - 1] != vorige[:-1]:
+        return teile
+    # Der letzte Punkt bleibt beim Ausdünnen immer stehen, auch wenn er später wegfiele.
+    ende = vorige[-1]["punkte"][:-2]
+    gleich = teile[n - 1]["art"] == vorige[-1]["art"]
+    if not gleich or teile[n - 1]["punkte"][: len(ende)] != ende:
+        return teile
+    return teile[n:]
+
+
+SPUR_ANTEIL = 0.1
+"""Ab diesem Anteil an der gefahrenen Strecke zählt eine Art (saugen, wischen)."""
+
+
+def spur_art(teile: list[dict[str, Any]]) -> str | None:
+    """Was der Roboter auf dieser Spur getan hat: saugen, wischen oder beides."""
+    strecke: dict[str, float] = {}
+    for teil in teile:
+        p = teil["punkte"]
+        meter = sum(math.dist(p[i : i + 2], p[i + 2 : i + 4]) for i in range(0, len(p) - 2, 2))
+        strecke[teil["art"]] = strecke.get(teil["art"], 0.0) + meter
+    gesamt = sum(strecke.values())
+    arten = {art for art, meter in strecke.items() if gesamt and meter >= SPUR_ANTEIL * gesamt}
+    return None if not arten else arten.pop() if len(arten) == 1 else "beides"
 
 
 def spur_ausduennen(teile: list[dict[str, Any]]) -> list[dict[str, Any]]:

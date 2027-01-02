@@ -3,6 +3,7 @@ import { css, html, nothing, svg } from "lit";
 import type { Robot } from "./entities";
 import { numberOf, stateOf, type Hass } from "./hass";
 import { lang, runLabel, t } from "./i18n";
+import type { TrackKind } from "./map";
 import { averages, duration, niceMax, runs, type Run } from "./stats";
 
 export interface StatsHost {
@@ -11,16 +12,16 @@ export interface StatsHost {
   /** Im Diagramm angetippte Reinigung (Index in der Liste, älteste zuerst). */
   selectedRun?: number;
   selectRun(index: number | undefined): void;
-  /** Starts der Reinigungen mit gespeichertem Fahrweg (aus dem Archiv der Integration). */
-  tracks?: number[];
+  /** Was je Reinigung getan wurde (aus dem Archiv der Integration); undefined: kein Archiv, keine Fahrwege. */
+  kinds?: Record<string, TrackKind>;
 }
 
-/** Hat die Reinigung mit diesem Start einen gespeicherten Fahrweg? */
-export function hasTrack(tracks: number[] | undefined, start: number): boolean {
-  return !!tracks?.some((s) => Math.round(s) === Math.round(start));
+/** „Gesaugt“, „Gewischt“ oder beides; undefined, wenn es keine genaue Spur gibt. */
+export function kindText(hass: Hass, kind: TrackKind | null | undefined): string | undefined {
+  return kind ? t(hass, `done_${kind}`) : undefined;
 }
 
-function when(hass: Hass, start: number, withTime = true): string {
+export function when(hass: Hass, start: number, withTime = true): string {
   const d = new Date(start * 1000);
   const locale = lang(hass) === "de" ? "de-DE" : "en-GB";
   const date = d.toLocaleDateString(locale, { weekday: "short", day: "2-digit", month: "2-digit" });
@@ -136,15 +137,16 @@ export function recentRuns(host: StatsHost) {
   const sel = host.selectedRun !== undefined ? list[host.selectedRun] : undefined;
   return html`<div class="stats">
     ${chart(host, list)}
-    ${sel && hasTrack(host.tracks, sel.start)
+    ${sel && host.kinds
       ? html`<figure class="run-track">
-          <figcaption><ha-icon icon="mdi:map-marker-path"></ha-icon>${t(hass, "track_title")} · ${when(hass, sel.start)}</figcaption>
+          <figcaption>${t(hass, "track_title")} · ${when(hass, sel.start)}</figcaption>
           <mova-run-map .hass=${hass} vacuum=${robot.vacuum} .start=${sel.start}></mova-run-map>
         </figure>`
       : nothing}
     <div class="runs">
       ${[...list].reverse().map((r) => {
         const i = list.indexOf(r);
+        const kind = kindText(hass, host.kinds?.[String(Math.round(r.start))]);
         return html`<button
           class="run ${host.selectedRun === i ? "on" : ""}"
           @click=${() => host.selectRun(host.selectedRun === i ? undefined : i)}
@@ -155,9 +157,7 @@ export function recentRuns(host: StatsHost) {
             title=${t(hass, r.completed === false ? "aborted" : "finished")}
           ></ha-icon>
           <span class="run-main">
-            <span class="run-when">${when(hass, r.start)}${hasTrack(host.tracks, r.start)
-                ? html` <ha-icon class="has-track" icon="mdi:map-marker-path" title=${t(hass, "track_title")}></ha-icon>`
-                : nothing}</span>
+            <span class="run-when">${when(hass, r.start)}${kind ? ` · ${kind}` : nothing}</span>
             <span class="run-what">
               ${runText(hass, r)}${r.completed === false ? ` · ${t(hass, "aborted")}` : ""}
               ${r.blocked
@@ -214,11 +214,6 @@ export const statsStyles = css`
     font-size: 0.85rem;
     font-weight: 500;
     margin-bottom: 6px;
-  }
-  .run-track figcaption ha-icon,
-  .has-track {
-    --mdc-icon-size: 16px;
-    color: var(--mvc-accent, var(--primary-color));
   }
   .chart figcaption {
     font-size: 0.85rem;

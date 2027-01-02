@@ -13,6 +13,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 
+from .archiv import Archiv
 from .geraet import AddonApi, AddonFehler, Fahrspur
 from .roboter import MovaDaten
 from .zuordnung import async_api_fuer
@@ -38,13 +39,44 @@ def verlauf_zu(start: float, starts: list[float], verlauf: list[tuple[int, float
     return min(passend)[1] if passend else None
 
 
+async def _spur_zum_lauf(
+    api: AddonApi, archiv: Archiv, start: float, *, live: bool
+) -> Fahrspur | None:
+    """Spur eines fertigen Laufs: `live` aus der letzten Fahrt, sonst von seiner Verlaufskarte.
+
+    Merkt sie im Archiv. Die letzte Fahrt kann schon eine andere sein oder den Lauf davor
+    enthalten; `eigene_spur` lässt nur übrig, was zu diesem Lauf gehört.
+    """
+    quelle = "live"
+    spur = await api.async_fahrspur() if live else None
+    eigene = archiv.eigene_spur(start, spur) if spur is not None else None
+    if eigene is None:
+        quelle = "verlauf"
+        starts = [lauf["start"] for lauf in archiv.laeufe]
+        n = verlauf_zu(start, starts, await api.async_verlauf())
+        spur = await api.async_fahrspur(n) if n is not None else None
+        eigene = archiv.eigene_spur(start, spur) if spur is not None else None
+    archiv.letzte_spur = {"start": start, "quelle": quelle if eigene else None}
+    if eigene is not None:
+        archiv.spur_merken(start, eigene)
+    return eigene
+
+
 async def async_fahrweg(
     hass: HomeAssistant, daten: MovaDaten, did: str, start: float | None, ab: int
 ) -> dict[str, Any] | None:
     """Antwort für `mova_cockpit/fahrweg`; `spur` fehlt, wenn es nur die Punkte gibt."""
-    archiv = daten.roboter[did].archiv
+    roboter = daten.roboter[did]
+    archiv = roboter.archiv
     weg = archiv.fahrweg(start, ab)
-    if weg is None or weg.get("spur") or (start is None and not weg["aktiv"]):
+    if start is None:
+        if weg is None or not weg["aktiv"]:
+            return weg
+    elif weg is None:
+        # Nichts gesammelt: Kennt das Archiv den Lauf, hat das Add-on seine Spur vielleicht noch.
+        if not any(round(lauf["start"]) == round(start) for lauf in archiv.laeufe):
+            return None
+    elif weg.get("spur"):
         return weg
     spur: Fahrspur | None = None
     try:
@@ -52,25 +84,28 @@ async def async_fahrweg(
             if start is None:
                 spur = await api.async_fahrspur()
             else:
-                starts = [lauf["start"] for lauf in archiv.laeufe]
-                n = verlauf_zu(start, starts, await api.async_verlauf())
-                spur = await api.async_fahrspur(n) if n is not None else None
+                sauger = hass.states.get(roboter.info.vacuum)
+                steht = sauger is not None and sauger.state in ("docked", "idle")
+                letzter = round(archiv.laeufe[-1]["start"]) == round(start)
+                spur = await _spur_zum_lauf(api, archiv, start, live=steht and letzter)
     except AddonFehler as err:
         _LOGGER.debug("Fahrspur nicht lesbar: %s", err)
+        if start is not None:
+            archiv.letzte_spur = {"start": start, "fehler": str(err)}
     if spur is None:
         return weg
     if start is not None:
-        archiv.spur_merken(start, spur)
+        return archiv.fahrweg(start, ab) or weg
+    assert weg is not None
     return {**weg, "karte": weg["karte"] or spur.karte, "spur": spur.teile}
 
 
 async def async_spur_sichern(hass: HomeAssistant, daten: MovaDaten, did: str, start: float) -> None:
     """Nach einer Reinigung: ihre genaue Spur ins Archiv, solange das Add-on sie noch hat."""
+    archiv = daten.roboter[did].archiv
     try:
-        api = await _api(hass, daten, did)
-        spur = await api.async_fahrspur() if api is not None else None
+        if (api := await _api(hass, daten, did)) is not None:
+            await _spur_zum_lauf(api, archiv, start, live=True)
     except AddonFehler as err:
         _LOGGER.debug("Fahrspur nicht lesbar: %s", err)
-        return
-    if spur is not None:
-        daten.roboter[did].archiv.spur_merken(start, spur)
+        archiv.letzte_spur = {"start": start, "fehler": str(err)}

@@ -198,6 +198,33 @@ async def test_fahrweg_aufzeichnen_und_dem_lauf_geben(
     assert (await _fahrweg(hass, hass_ws_client))["result"]["punkte"] == [900, 900]
 
 
+async def test_erst_saugen_dann_wischen_sind_zwei_wege(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    sauger: str,
+    hass_ws_client: WebSocketGenerator,
+) -> None:
+    """Zwischen den Läufen wäscht der Roboter die Mopps und bleibt dabei „cleaning“."""
+    station = {"charger_position": {"x": 0, "y": 0, "a": 0}}
+    hass.states.async_set(VERLAUF, "t1", {"05-01 10:00": _lauf(100.0, 30)})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set(VACUUM, "cleaning")
+    for x in (1000, 2000):
+        hass.states.async_set(KARTE, "idle", {**_pos(x, 0), **station})
+    hass.states.async_set(VERLAUF, "t2", {"05-02 10:00": _lauf(200.0, 42)})
+    # Noch unterwegs zur Station: gehört zu keinem Lauf.
+    hass.states.async_set(KARTE, "idle", {**_pos(1500, 0), **station})
+    for x, y in ((100, 0), (1000, 900), (2000, 900)):
+        hass.states.async_set(KARTE, "idle", {**_pos(x, y), **station})
+    hass.states.async_set(VERLAUF, "t3", {"05-02 11:00": _lauf(300.0, 38)})
+    await hass.async_block_till_done()
+    assert (await _archiv(hass, hass_ws_client))["result"]["wege"] == [200.0, 300.0]
+    zweiter = (await _fahrweg(hass, hass_ws_client, start=300.0))["result"]
+    assert zweiter["punkte"] == [100, 0, 1000, 900, 2000, 900]
+
+
 def test_weg_punkt_und_ausduennen() -> None:
     assert regeln.weg_punkt({"x": 1.6, "y": -2}) == (2, -2)
     assert regeln.weg_punkt({"x": True, "y": 1}) is None
