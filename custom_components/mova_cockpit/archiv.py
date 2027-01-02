@@ -118,8 +118,21 @@ class Archiv:
         teile = regeln.spur_ausduennen(spur.teile)
         davor = [lauf["start"] for lauf in self.laeufe if lauf["start"] < start - 1]
         vorige = self.wege.get(_schluessel(max(davor)), {}).get("spur") if davor else None
-        teile = regeln.spur_rest(teile, vorige or [])
-        return Fahrspur(spur.karte, teile) if teile else None
+        rest = regeln.spur_rest(teile, vorige or [])
+        folgt = max(davor) if len(rest) < len(teile) else None
+        return Fahrspur(spur.karte, rest, folgt) if rest else None
+
+    def lauf_davor(self, start: float) -> float | None:
+        """Start des Laufs davor, wenn beide zum selben Auftrag gehören."""
+        lauf = next((x for x in self.laeufe if round(x["start"]) == round(start)), None)
+        davor = [x for x in self.laeufe if x["start"] < start - 1]
+        if lauf is None or not davor:
+            return None
+        voriger = max(davor, key=lambda x: x["start"])
+        folgt = self.wege.get(_schluessel(start), {}).get("folgt")
+        if folgt == voriger["start"] or regeln.gleicher_auftrag(voriger, lauf):
+            return float(voriger["start"])
+        return None
 
     @callback
     def spur_merken(self, start: float, spur: Fahrspur) -> None:
@@ -135,6 +148,7 @@ class Archiv:
             "punkte": [],
             "spur": spur.teile,
             "art": regeln.spur_art(spur.teile),
+            "folgt": spur.folgt,
         }
         self._wege_kuerzen()
         self._wege_speichern()

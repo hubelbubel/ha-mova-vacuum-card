@@ -100,6 +100,26 @@ async def async_fahrweg(
     return {**weg, "karte": weg["karte"] or spur.karte, "spur": spur.teile}
 
 
+async def async_auftrag_weg(
+    hass: HomeAssistant, daten: MovaDaten, did: str, start: float
+) -> dict[str, Any] | None:
+    """Weg des Laufs; war es das Wischen nach dem Saugen, kommt das Saugen davor dazu.
+
+    Im Verlauf bleiben es zwei Läufe, die Karte in der Steuerung zeigt den ganzen Auftrag.
+    `seit` ist dann der Start des Saugens.
+    """
+    weg = await async_fahrweg(hass, daten, did, start, 0)
+    if weg is None or weg.get("art") != "wischen":
+        return weg
+    davor = daten.roboter[did].archiv.lauf_davor(start)
+    erster = await async_fahrweg(hass, daten, did, davor, 0) if davor is not None else None
+    if erster is None or erster.get("art") != "saugen":
+        return weg
+    if None not in (erster["karte"], weg["karte"]) and erster["karte"] != weg["karte"]:
+        return weg
+    return {**weg, "spur": [*erster["spur"], *weg["spur"]], "art": "beides", "seit": davor}
+
+
 async def async_spur_sichern(hass: HomeAssistant, daten: MovaDaten, did: str, start: float) -> None:
     """Nach einer Reinigung: ihre genaue Spur ins Archiv, solange das Add-on sie noch hat."""
     archiv = daten.roboter[did].archiv

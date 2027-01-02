@@ -19,7 +19,7 @@ from .const import DOMAIN, NAME, PANEL_PFAD
 from .karte import async_karte_anmelden
 from .raeume import async_raeume_anmelden
 from .roboter import MovaConfigEntry
-from .spur import async_fahrweg
+from .spur import async_auftrag_weg, async_fahrweg
 from .zuordnung import finden
 
 
@@ -64,17 +64,24 @@ def ws_archiv(
         vol.Required("sauger"): str,
         vol.Optional("start"): vol.Coerce(float),
         vol.Optional("ab", default=0): vol.All(int, vol.Range(min=0)),
+        vol.Optional("auftrag", default=False): bool,
     }
 )
 @websocket_api.async_response
 async def ws_fahrweg(
     hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
 ) -> None:
-    """Fahrweg eines Laufs (`start`) oder der laufenden Reinigung, ab dem Punkt `ab`."""
+    """Fahrweg eines Laufs (`start`) oder der laufenden Reinigung, ab dem Punkt `ab`.
+
+    Mit `auftrag` gehört bei „Erst saugen, dann wischen“ das Saugen vor dem Lauf dazu.
+    """
     if (gefunden := finden(hass, msg["sauger"])) is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Roboter nicht gefunden")
         return
-    weg = await async_fahrweg(hass, *gefunden, msg.get("start"), msg["ab"])
+    if msg["auftrag"] and "start" in msg:
+        weg = await async_auftrag_weg(hass, *gefunden, msg["start"])
+    else:
+        weg = await async_fahrweg(hass, *gefunden, msg.get("start"), msg["ab"])
     if weg is None:
         connection.send_error(msg["id"], websocket_api.ERR_NOT_FOUND, "Kein Fahrweg")
     else:

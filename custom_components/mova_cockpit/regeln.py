@@ -399,6 +399,16 @@ def spur_rest(teile: list[dict[str, Any]], vorige: list[dict[str, Any]]) -> list
     return teile[n:]
 
 
+AUFTRAG_PAUSE_MIN = 30
+"""Minuten: Beginnt das Wischen so bald nach dem Saugen, zeigt die Karte beides zusammen."""
+
+
+def gleicher_auftrag(saugen: Mapping[str, Any], wischen: Mapping[str, Any]) -> bool:
+    """Gehören zwei aufeinanderfolgende Läufe nach ihren Zeiten zu „Erst saugen, dann wischen“?"""
+    pause = (wischen["start"] - saugen["start"]) / 60 - (saugen.get("minuten") or 0)
+    return bool(pause <= AUFTRAG_PAUSE_MIN)
+
+
 SPUR_ANTEIL = 0.1
 """Ab diesem Anteil an der gefahrenen Strecke zählt eine Art (saugen, wischen)."""
 

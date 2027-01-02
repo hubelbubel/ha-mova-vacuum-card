@@ -19,13 +19,14 @@ import {
   apply,
   mergeTrack,
   parseColour,
-  trackD,
   trackEnds,
+  trackLines,
   type CalibrationPoint,
   type Palette,
   type Track,
   type TrackReply,
 } from "./map";
+import { trackLegend, trackShapes, trackStyles } from "./track-view";
 import { MapPainter } from "./map-painter";
 import type { Room } from "./types";
 
@@ -99,14 +100,16 @@ export class MovaRunMap extends LitElement {
     if (!p.ready) return html`<p class="note">${t(hass, "track_loading")}</p>`;
     const scale = Math.max(p.width, p.height) / 360;
     const [first, last] = trackEnds(track)!.map((p) => apply(cam.toImage, p));
+    const lines = trackLines(track, cam.toImage);
     return html`<div class="map" style="aspect-ratio: ${p.width} / ${p.height}">
         <canvas></canvas>
         <svg class="overlay" viewBox="0 0 ${p.width} ${p.height}" preserveAspectRatio="xMidYMid meet">
-          ${svg`<path class="track" d=${trackD(track, cam.toImage)} stroke-width=${1.4 * scale}></path>
+          ${svg`${trackShapes(lines, cam.toImage, 1.4 * scale)}
             <circle class="start" cx=${first.x} cy=${first.y} r=${4 * scale}></circle>
             <circle class="end" cx=${last.x} cy=${last.y} r=${4 * scale}></circle>`}
         </svg>
       </div>
+      ${trackLegend(hass, lines)}
       <p class="note">${t(hass, track.parts ? "track_exact" : "track_note")}</p>`;
   }
 
@@ -128,7 +131,7 @@ export class MovaRunMap extends LitElement {
     this._painter.draw(canvas, palette);
   }
 
-  static styles = css`
+  static styles = [trackStyles, css`
     :host {
       display: block;
     }
@@ -147,12 +150,8 @@ export class MovaRunMap extends LitElement {
       height: calc(100% - 12px);
       object-fit: contain;
     }
-    .track {
-      fill: none;
-      stroke: var(--mvc-accent, var(--primary-color));
-      stroke-opacity: 0.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
+    .track-legend {
+      margin: 8px 2px 0;
     }
     .start {
       fill: var(--success-color, #43a047);
@@ -169,5 +168,5 @@ export class MovaRunMap extends LitElement {
       font-size: 0.8rem;
       color: var(--secondary-text-color);
     }
-  `;
+  `];
 }

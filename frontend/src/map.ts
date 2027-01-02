@@ -238,6 +238,8 @@ export interface TrackReply {
   spur?: TrackPart[];
   /** Art des ganzen Laufs; nur bei einem fertigen Lauf mit genauer Spur. */
   art?: TrackKind | null;
+  /** Nur mit `auftrag`: Start des Saugens, wenn es vor diesem Wischen zum selben Auftrag gehört. */
+  seit?: number;
 }
 
 /** Fahrweg, wie ihn die Oberfläche hält. */
@@ -279,13 +281,25 @@ export function trackPath(points: readonly number[], toImage: Affine): string {
   return parts.join(" ");
 }
 
-/** SVG-Pfad eines Fahrwegs, bei der genauen Spur mit Lücken; `pose` verlängert ihn bis zum Roboter. */
-export function trackD(track: Track, toImage: Affine, pose?: Point | null): string {
-  const lines = track.parts ? track.parts.map((p) => p.punkte) : [track.points];
-  return lines
-    .map((points, i) => trackPath(pose && i === lines.length - 1 ? [...points, pose.x, pose.y] : points, toImage))
-    .filter(Boolean)
-    .join(" ");
+/** Linie auf der Karte; `kind` fehlt beim gesammelten Weg, der die Art nicht kennt. */
+export interface TrackLine {
+  kind?: TrackKind;
+  d: string;
+}
+
+/** Zeichenfolge: Der Wischweg liegt über dem Saugweg. */
+const TRACK_KINDS: readonly TrackKind[] = ["beides", "saugen", "wischen"];
+
+/** SVG-Pfade eines Fahrwegs, bei der genauen Spur einer je Art; `pose` verlängert ihn bis zum Roboter. */
+export function trackLines(track: Track, toImage: Affine, pose?: Point | null): TrackLine[] {
+  const parts: { art?: TrackKind; punkte: number[] }[] = track.parts ?? [{ punkte: track.points }];
+  const lines = parts.map((p, i) => ({
+    kind: p.art,
+    d: trackPath(pose && i === parts.length - 1 ? [...p.punkte, pose.x, pose.y] : p.punkte, toImage),
+  }));
+  return [undefined, ...TRACK_KINDS]
+    .map((kind) => ({ kind, d: lines.filter((l) => l.kind === kind && l.d).map((l) => l.d).join(" ") }))
+    .filter((l) => l.d);
 }
 
 /** Erster und letzter Punkt; undefined, wenn es keinen Weg gibt. */

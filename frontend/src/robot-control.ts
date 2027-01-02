@@ -52,15 +52,17 @@ import {
   mix,
   parseColour,
   trackFrom,
-  trackD,
+  trackLines,
   type Affine,
   type CalibrationPoint,
   type Palette,
   type Rgb,
   type Track,
   type TrackKind,
+  type TrackLine,
   type TrackReply,
 } from "./map";
+import { trackLegend, trackShapes, trackStyles } from "./track-view";
 import { MapPainter } from "./map-painter";
 import { runs } from "./stats";
 import { settingOption } from "./settings-catalog";
@@ -173,7 +175,7 @@ export class MovaControl extends LitElement {
   /** Gezogene Regler, bis der Roboter den Wert bestätigt. */
   @state() private _draft: Partial<Record<Key, number>> = {};
   private _trackPathKey = "";
-  private _trackPathD = "";
+  private _trackPathLines: TrackLine[] = [];
 
   /** Anderer Roboter: Auswahl, Zonen und Punkt gelten nicht mehr. */
   protected willUpdate(changed: PropertyValues): void {
@@ -242,9 +244,10 @@ export class MovaControl extends LitElement {
 
   private async _loadLast(hass: Hass, vacuum: string, start: number): Promise<void> {
     try {
-      const reply = await hass.callWS!<TrackReply>({ type: `${DOMAIN}/fahrweg`, sauger: vacuum, start });
+      const reply = await hass.callWS!<TrackReply>({ type: `${DOMAIN}/fahrweg`, sauger: vacuum, start, auftrag: true });
       const track = mergeTrack(undefined, reply, 0);
-      if (track && vacuum === this.vacuum && start === this._lastStart) this._last = { start, track, kind: reply.art };
+      if (track && vacuum === this.vacuum && start === this._lastStart)
+        this._last = { start: reply.seit ?? start, track, kind: reply.art };
     } catch {
       // Kein Weg: Die Karte bleibt ohne Linie.
     }
@@ -275,17 +278,17 @@ export class MovaControl extends LitElement {
   }
 
   /** Fahrweg in Bildpixeln, bei einer laufenden Reinigung bis zur aktuellen Position. */
-  private _trackD(map: MapInfo, pose: Pose | null | undefined): string {
+  private _trackLines(map: MapInfo, pose: Pose | null | undefined): TrackLine[] {
     const track = this._shownTrack(map);
-    if (!track) return "";
+    if (!track) return [];
     const running = this._taskRunning();
     if (!running) pose = undefined;
     const key = `${running ? "" : this._last?.start}|${map.key}|${track.version}|${track.points.length}|${track.parts ? this._trackLoaded : ""}|${pose?.x},${pose?.y}`;
     if (key !== this._trackPathKey) {
       this._trackPathKey = key;
-      this._trackPathD = trackD(track, map.toImage, pose);
+      this._trackPathLines = trackLines(track, map.toImage, pose);
     }
-    return this._trackPathD;
+    return this._trackPathLines;
   }
 
   /** Entitäten nur neu suchen, wenn sich die Menge der Entitäten geändert hat. */
@@ -584,6 +587,7 @@ export class MovaControl extends LitElement {
       <canvas></canvas>
       ${p.ready ? this._overlay(map) : nothing}
     </div>
+    ${p.ready ? trackLegend(hass, this._trackLines(map, map.attrs.vacuum_position as Pose | null | undefined)) : nothing}
     ${this._lastCaption(hass, map)} ${this._taskRunning() ? nothing : this._mapTools(hass)} ${this._tidyToggle(hass)}`;
   }
 
@@ -673,7 +677,7 @@ export class MovaControl extends LitElement {
     const pose = map.attrs.vacuum_position as Pose | null | undefined;
     const charger = map.attrs.charger_position as Pose | null | undefined;
     const editing = !this._taskRunning() && this._target === "zones";
-    const track = this._trackD(map, pose);
+    const track = this._trackLines(map, pose);
     return html`<svg
       class="overlay ${editing ? "drawing" : ""}"
       viewBox="0 0 ${w} ${h}"
@@ -684,6 +688,7 @@ export class MovaControl extends LitElement {
       @pointerup=${(ev: PointerEvent) => this._pointerUp(ev)}
       @pointercancel=${(ev: PointerEvent) => this._pointerUp(ev)}
     >
+      ${trackShapes(track, map.toImage, 1.6 * scale, this._taskRunning() ? "" : "last")}
       ${map.rooms.map((room) => {
         const p = apply(map.toImage, { x: room.x, y: room.y });
         const order = selected.indexOf(room.room_id);
@@ -698,7 +703,6 @@ export class MovaControl extends LitElement {
           }
         </g>`;
       })}
-      ${track ? svg`<path class="track ${this._taskRunning() ? "" : "last"}" d=${track} stroke-width=${1.6 * scale}></path>` : nothing}
       ${charger ? this._charger(map.toImage, charger, scale) : nothing}
       ${this._target === "zones" && !this._taskRunning() ? this._zoneShapes(map, scale) : nothing}
       ${this._target === "point" && this._point && !this._taskRunning() ? this._pointMarker(map, scale) : nothing}
@@ -1324,6 +1328,7 @@ export class MovaControl extends LitElement {
 
   static styles = [
     baseStyles,
+    trackStyles,
     headerStyles,
     jobStyles,
     css`
@@ -1416,19 +1421,11 @@ export class MovaControl extends LitElement {
     .overlay .chosen text {
       font-weight: 700;
     }
-    .overlay circle,
-    .overlay .track {
+    .overlay circle {
       pointer-events: none;
     }
-    .overlay .track {
-      fill: none;
-      stroke: var(--mvc-accent);
-      stroke-opacity: 0.75;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .overlay .track.last {
-      stroke-opacity: 0.5;
+    .track-legend {
+      margin: 0 18px 6px;
     }
     .last-run {
       margin: 0 18px 8px;

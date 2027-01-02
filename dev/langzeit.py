@@ -254,6 +254,25 @@ def speicher_schreiben(konfig: Path, jetzt: float | None = None) -> None:
             "data": archiv(r, laeufe(r, jetzt), jetzt),
         }
         (ordner / key).write_text(json.dumps(inhalt, ensure_ascii=False))
+        key = f"mova_cockpit.{r.did}.wege"
+        inhalt = {**inhalt, "key": key, "data": {"wege": wege(r, laeufe(r, jetzt)), "offen": {}}}
+        (ordner / key).write_text(json.dumps(inhalt))
+
+
+def wege(roboter: Any, liste: list[Lauf]) -> dict[str, dict[str, Any]]:
+    """Fahrwege der letzten zwei Läufe, als wären sie „Erst saugen, dann wischen“."""
+    import kartenbild as kb
+
+    w = roboter.wohnung
+    out: dict[str, dict[str, Any]] = {}
+    for lauf, art, abstand in zip(liste[-2:], ("saugen", "wischen"), (6, 8), strict=True):
+        teile = [
+            {"art": art, "punkte": [v for p in kb.bahn(w, raum, abstand) for v in p]}
+            for raum in w.raeume[:4]
+        ]
+        out[str(lauf.start)] = {"karte": None, "karte_gilt": True, "punkte": [], "spur": teile}
+    out[str(liste[-1].start)]["folgt"] = float(liste[-2].start)
+    return out
 
 
 def main() -> int:

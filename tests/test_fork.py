@@ -249,8 +249,22 @@ async def test_zweiter_lauf_bekommt_nur_seine_spur(
     assert r["spur"] == [{"art": "wischen", "punkte": [0, 0, 0, 900]}]
     assert r["art"] == "wischen"
     assert archiv.daten["wege_art"] == {"1000": "saugen", "5000": "wischen"}
+    # Die Steuerung fragt nach dem ganzen Auftrag: Saugen und Wischen zusammen.
+    r = (await _ws(hass_ws_client, hass, **frage, auftrag=True))["result"]
+    assert [t["art"] for t in r["spur"]] == ["saugen", "wischen"]
+    assert (r["art"], r["seit"]) == ("beides", 1000.0)
+    archiv.wege["5000"]["folgt"] = None  # nicht angehängt und über eine Stunde später: einzeln
+    r = (await _ws(hass_ws_client, hass, **frage, auftrag=True))["result"]
+    assert r["art"] == "wischen"
+    assert "seit" not in r
     frage["start"] = 7777.0
     assert (await _ws(hass_ws_client, hass, **frage))["error"]["code"] == "not_found"
+
+
+def test_gleicher_auftrag() -> None:
+    saugen = {"start": 0.0, "minuten": 40}
+    assert regeln.gleicher_auftrag(saugen, {"start": 45 * 60.0})
+    assert not regeln.gleicher_auftrag(saugen, {"start": 80 * 60.0})
 
 
 def test_art_und_rest_der_spur() -> None:

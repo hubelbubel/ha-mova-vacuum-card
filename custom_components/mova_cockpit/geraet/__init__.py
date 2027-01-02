@@ -109,6 +109,8 @@ class Fahrspur:
     karte: str | None
     teile: list[dict[str, Any]]
     """[{"art": "saugen" | "wischen" | "beides", "punkte": [x0, y0, x1, y1, …]}] in mm."""
+    folgt: float | None = None
+    """Start des Laufs, an dessen Spur das Add-on diese angehängt hat (setzt das Archiv)."""
 
 
 SPUR_ARTEN = {"sweep": "saugen", "mop": "wischen", "sweep_and_mop": "beides"}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { affineFrom, apply, mergeTrack, trackD, trackEnds, trackFrom, trackPath, type TrackReply } from "../src/map";
+import { affineFrom, apply, mergeTrack, trackEnds, trackFrom, trackLines, trackPath, type TrackReply } from "../src/map";
 
 // Kalibrierung wie das Add-on: Punkte (0,0), (1000,0), (0,1000), Bild gespiegelt (y nach unten).
 const left = -2000, top = -1500, grid = 50, height = 120, S = 4;
@@ -117,7 +117,13 @@ describe("genaue Spur", () => {
       spur: [{ art: "saugen", punkte: [0, 0, 1000, 0] }, { art: "wischen", punkte: [0, 500, 500, 500] }],
     }, 3)!;
     expect(trackFrom(track)).toBe(0);
-    expect(trackD(track, t, { x: 500, y: 0 })).toBe("M0.0 100.0 L100.0 100.0 M0.0 50.0 L50.0 50.0 L50.0 100.0");
+    expect(trackLines(track, t, { x: 500, y: 0 })).toEqual([
+      { kind: "saugen", d: "M0.0 100.0 L100.0 100.0" },
+      { kind: "wischen", d: "M0.0 50.0 L50.0 50.0 L50.0 100.0" },
+    ]);
+    expect(trackLines({ points: [0, 0, 1000, 0], version: 1, map: null, active: false }, t)).toEqual([
+      { kind: undefined, d: "M0.0 100.0 L100.0 100.0" },
+    ]);
     expect(trackEnds(track)).toEqual([{ x: 0, y: 0 }, { x: 500, y: 500 }]);
   });
 });

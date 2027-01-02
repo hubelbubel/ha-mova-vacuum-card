@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.8.0 – 02.01.2027
+
+- Steuerung und Dashboard-Karte: Nach „Erst saugen, dann wischen“ liegen Saugweg und Wischweg übereinander auf der Karte, mit Legende. Gewischtes hat ein helles blaues Band in der Breite der Mopps. Auch während der Reinigung sind die Wege nach Saugen und Wischen getrennt.
+- Die Raumnamen stehen jetzt über dem Fahrweg und bleiben lesbar.
+- Statistik: Im Verlauf bleiben es zwei Reinigungen, jede mit ihrem eigenen Weg, jetzt in denselben Farben und mit Legende.
+- Die Farben brauchen die genaue Spur (MOVA Hub ab 0.4.0). Ohne sie bleibt es bei der goldenen Linie.
+
 ## 1.7.0 – 02.01.2027
 
 - Steuerung, Wasser: Regler von 1 bis 32 wie in der MOVA-App, mit den Bereichen „Leicht feucht“, „Feucht“ und „Nass“ zum Antippen. Favoriten und geplante Läufe merken sich den genauen Wert.
