@@ -5,7 +5,7 @@
 - Behoben: Bei „Erst saugen, dann wischen“ fehlte der zweiten Reinigung der Fahrweg. Fehlt er einer früheren Reinigung, holt die Statistik ihn beim Antippen nach, solange MOVA Hub ihn noch kennt.
 - Steuerung und Karte zeigen jetzt auch nach der Fahrt den Weg der letzten Reinigung, darunter steht, welche es war.
 - Letzte Reinigungen: Neben der Uhrzeit steht „Gesaugt“, „Gewischt“ oder „Gesaugt und gewischt“, wenn es die genaue Spur gibt (MOVA Hub ab 0.4.0). Das Wegsymbol entfällt.
-- „Raumweise“ heißt jetzt „Eigene Werte je Raum“: Gemeint war der Schalter „Raumweise Einstellungen“, nicht eine Auswahl von Räumen.
+- Letzte Reinigungen: „Raumweise“ entfällt. E40 und E30 melden das bei jeder Reinigung, auch wenn „Raumweise Einstellungen“ aus ist.
 
 ## 1.6.0 – 30.12.2026
 

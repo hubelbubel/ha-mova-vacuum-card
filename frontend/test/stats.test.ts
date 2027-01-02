@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { averages, duration, niceMax, runs, textKey } from "../src/stats";
-import { kindText } from "../src/stats-view";
-import { runLabel } from "../src/i18n";
+import { kindText, runText } from "../src/stats-view";
 import type { Hass } from "../src/hass";
 
 const history = {
@@ -66,8 +65,9 @@ describe("Was getan wurde", () => {
     expect(kindText(hass, null)).toBeUndefined();
   });
 
-  it("verwechselt eigene Werte je Raum nicht mit gewählten Räumen", () => {
-    expect(runLabel(hass, "cleaning")).toBe("Ganze Wohnung");
-    expect(runLabel(hass, "customized_cleaning")).toBe("Eigene Werte je Raum");
+  it("lässt das Verfahren weg, das E40 und E30 bei jeder Reinigung melden", () => {
+    const run = { start: 1, minutes: 79, area: 38, status: "cleaning", blocked: 0 };
+    expect(runText(hass, { ...run, method: "customized_cleaning" })).toBe("38 m² · 1 h 19 min · Ganze Wohnung");
+    expect(runText(hass, { ...run, method: "cleangenius" })).toBe("38 m² · 1 h 19 min · Ganze Wohnung · CleanGenius");
   });
 });

@@ -35,8 +35,14 @@ function tile(label: string, value: string, data: string) {
   </div>`;
 }
 
-function runText(hass: Hass, r: Run): string {
-  const kind = [r.status, r.method && r.method !== "default_mode" ? r.method : undefined]
+/**
+ * Verfahren, die nichts sagen: E40 und E30 melden jede Reinigung als `customized_cleaning`, auch wenn
+ * „Raumweise Einstellungen“ aus ist (Diagnosen vom 22. und 23.12.2026).
+ */
+const SILENT_METHODS = new Set(["default_mode", "customized_cleaning"]);
+
+export function runText(hass: Hass, r: Run): string {
+  const kind = [r.status, r.method && !SILENT_METHODS.has(r.method) ? r.method : undefined]
     .filter((k): k is string => Boolean(k))
     .map((k) => runLabel(hass, k));
   return [`${r.area} m²`, duration(r.minutes), ...kind].join(" · ");

@@ -179,7 +179,7 @@ Räume, die der Roboter als ausgeblendet meldet, fehlen hier.
 | Vergleich der Roboter | Summe der letzten 12 Wochen bzw. Monate je Roboter, der gewählte farbig | Langzeitstatistik; nur bei mindestens 2 Robotern |
 | Räume | Wie oft jeder Raum in den letzten 30 Tagen gereinigt wurde und wann zuletzt; am längsten nicht gereinigte zuerst | Archiv (gereinigte Räume je Lauf) |
 | Wann gereinigt wird | Starts je Wochentag und Zeitfeld, je dunkler, desto mehr. Feld antippen zeigt die Zahl. | Archiv und Verlauf des Add-ons |
-| Letzte Reinigungen | Diagramm und Liste der letzten 20; mit genauer Spur steht „Gesaugt“, „Gewischt“ oder „Gesaugt und gewischt“ dabei (eine Art zählt ab 10 % der Strecke). Angetippt zeigt eine Karte den Weg (grün der Start, gold das Ende). „Eigene Werte je Raum“ heißt: „Raumweise Einstellungen“ war an | Verlauf des Add-ons, Fahrweg aus dem Archiv |
+| Letzte Reinigungen | Diagramm und Liste der letzten 20; mit genauer Spur steht „Gesaugt“, „Gewischt“ oder „Gesaugt und gewischt“ dabei (eine Art zählt ab 10 % der Strecke). Angetippt zeigt eine Karte den Weg (grün der Start, gold das Ende). Das Verfahren „Customized cleaning“ bleibt weg, weil E40 und E30 es bei jeder Reinigung melden | Verlauf des Add-ons, Fahrweg aus dem Archiv |
 
 | Schwelle | Wert |
 |---|---|

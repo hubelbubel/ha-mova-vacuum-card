@@ -514,7 +514,6 @@ const RUN_NAMES: Record<Lang, Record<string, string>> = {
     spot_cleaning: "Punkt",
     fast_mapping: "Kartierung",
     default_mode: "Standard",
-    customized_cleaning: "Eigene Werte je Raum",
     cleangenius: "CleanGenius",
     water_stain_cleaning: "Wasserflecken",
     other: "Sonstiges",
@@ -525,7 +524,6 @@ const RUN_NAMES: Record<Lang, Record<string, string>> = {
     zone_cleaning: "Zone",
     spot_cleaning: "Spot",
     default_mode: "Standard",
-    customized_cleaning: "Own settings per room",
   },
 };
 
